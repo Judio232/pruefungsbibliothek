@@ -72,7 +72,7 @@ const VK = (() => {
   const auWarm = texts => auIdx().then(() => { const gs = new Set(); texts.forEach(t => { const r = AU.idx[auKey(t)]; if (r) gs.add(r[0]) }); [...gs].slice(0, 4).forEach(g => auPack(g).catch(() => { })) });
   function vkToast(t) { let el = document.getElementById('vktoast'); if (!el) { el = document.createElement('div'); el.id = 'vktoast'; el.className = 'vk-toast'; document.body.append(el) } el.textContent = t; el.classList.add('on'); clearTimeout(vkToast.t); vkToast.t = setTimeout(() => el.classList.remove('on'), 2200) }
   const noVoice = () => vkToast('Для этого текста озвучки пока нет');
-  const AU_RATE = .8;   /* скорость озвучки: голос Piper записан в быстром темпе, для ученика замедляем без изменения высоты */
+  const AU_RATE = .68;   /* скорость озвучки: голос Piper записан в быстром темпе, для ученика замедляем без изменения высоты */
   function pipSay(t, orig, rate) {
     orig = noVoice;                       /* голос браузера не используем совсем */
     const k = auKey(t), my = ++AU.n;
@@ -338,7 +338,25 @@ const VK = (() => {
     el.classList.toggle('up', !!document.querySelector('.actions'));
   }
   const noStar = r => { $$('img[src$="img/ui_star.webp"]', r || document).forEach(im => { im.src = 'img/vk_test.webp' }); ['a1', 'a2', 'b1', 'b2'].forEach(k => $$(`img[src$="img/lvl_${k}.webp"]`, r || document).forEach(im => { im.src = `img/lvl_${k}s.webp` })) };
-  addEventListener('DOMContentLoaded', () => { const app = document.getElementById('app'); if (!app) return; noStar(app); const tick = () => { noStar(app); addHome(app); dictCards(app); extLinks(app) }; tick(); new MutationObserver(tick).observe(app, { childList: true, subtree: true }) });
+  const isDash = t => /^\s*[-–—]{1,3}\s*$/.test(t);
+  const isHead = t => { t = t.trim(); return t.length > 0 && t.length <= 48 && !/\n/.test(t) && !/^[-–—•]\s/.test(t) && (!/[.,;!]$/.test(t) || /^(Text|Teil|Anzeige|Situation|Aufgabe)\s*\d+\.$/i.test(t)) };
+  function dashFix(app) {
+    $$('p:not([data-vd])', app).forEach(p => {
+      p.setAttribute('data-vd', '1'); if (p.children.length || !isDash(p.textContent)) return;
+      const n = p.nextElementSibling, nn = n && n.nextElementSibling;
+      if (n && n.tagName === 'P' && !n.children.length && isHead(n.textContent) && nn && !isDash(nn.textContent)) { p.classList.add('vk-dash'); n.classList.add('vk-rh') }
+      else p.classList.add(n ? 'vk-rule' : 'vk-dash');
+    });
+    $$('.pins:not([data-vd]),.gx:not([data-vd])', app).forEach(el => {
+      el.setAttribute('data-vd', '1'); if (el.childNodes.length !== 1 || el.firstChild.nodeType !== 3) return;
+      const ps = el.textContent.split(/\n{2,}/); if (!ps.some(isDash)) return;
+      const fr = document.createDocumentFragment(); let first = true;
+      ps.forEach((t, i) => { if (isDash(t)) return; if (!first) fr.append('\n\n'); first = false;
+        if (i && isDash(ps[i - 1]) && isHead(t) && ps[i + 1] != null && !isDash(ps[i + 1])) { const b = document.createElement('b'); b.textContent = t; fr.append(b) } else fr.append(t) });
+      el.replaceChildren(fr);
+    });
+  }
+  addEventListener('DOMContentLoaded', () => { const app = document.getElementById('app'); if (!app) return; noStar(app); const tick = () => { noStar(app); addHome(app); dictCards(app); extLinks(app); dashFix(app) }; tick(); new MutationObserver(tick).observe(app, { childList: true, subtree: true }) });
   /* словарь + карточки слов: на странице «Мой словарь» сверху карточки по уровням и кнопка «учить мои слова карточками» */
   function dictCards(app) {
     if (location.hash !== '#dict' || app.querySelector('#vkdict')) return;
@@ -1268,6 +1286,11 @@ const VK = (() => {
 
   /* колода карточек: общая для «Карточек слов» и вкладки «Слова» урока.
      o.rate(w, ok, again) → функция отмены или null; o.end(okL, noL, againFn) → элемент конца круга */
+  let WIMG = null, WEMO = {};
+  const wJson = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const wimgLoad = () => WIMG ? Promise.resolve(WIMG) : Promise.all([wJson('vk/wimg.json'), wJson('vk/wemo.json')]).then(([j, e]) => { WIMG = {}; for (const [lv, a] of Object.entries(j || {})) WIMG[lv] = new Set(a); WEMO = e || {}; return WIMG });
+  const wImg = w => { if (!WIMG || !w.lv) return ''; const e = WEMO[w.lv] && WEMO[w.lv][w.n], ph = WIMG[w.lv] && WIMG[w.lv].has(w.n); if (!e && !ph) return '';
+    return `<div class="fc-img vk-wim${e ? ' emo' : ''}"><img src="${e ? 'vk/wemo/' + esc(e) : 'vk/wimg/' + w.lv + '/' + w.n}.webp" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` };
   function fcDeck(host, round, o) {
     const hover = matchMedia('(hover:hover)').matches, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     host.innerHTML = `<div class="fc"><div class="fc-top"><span class="fc-cnt no"><b>0</b>Не знаю</span><span class="fc-pos"></span><span class="fc-cnt ok">Знаю<b>0</b></span></div><div class="bar thin"><i style="width:0%"></i></div>
@@ -1279,8 +1302,8 @@ const VK = (() => {
     const face = w => { const ex = w.ex ? `<div class="vk-fex"><div lang="de">${esc(w.ex)} <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${esc(w.exru)}</div></div>` : '';
       const les = w.les || [], lk = [les.length ? 'В уроках: ' + les.slice(0, 3).map(k => `<a href="#vk-${k}">${kLabel(k)}</a>`).join(', ') : '', w.lv && ytAt(w.lv, w.t) ? `<a href="${ytAt(w.lv, w.t)}" target="_blank" rel="noopener">в видео ${fmtT(w.t)}</a>` : ''].filter(Boolean).join(' · ');
       const foot = `${ex}${lk ? `<div class="tiny muted vk-flk">${lk}</div>` : ''}`;
-      return wcDir() === 'ru' ? { f: `${POSN[w.pos] ? `<div class="fc-q">${esc(POSN[w.pos])}</div>` : ''}<div class="fc-r">${esc(w.ru)}</div><div class="fc-q">Как по-немецки?</div>`, b: `${deSide(w)}<div class="fc-r" style="font-size:19px">${esc(w.ru)}</div>${foot}` }
-        : { f: `${deSide(w)}<div class="fc-q">Что это значит?</div>`, b: `<div class="fc-w" lang="de" style="font-size:24px">${wDe(w.de)}</div><div class="fc-r">${esc(w.ru)}</div>${foot}` } };
+      return wcDir() === 'ru' ? { f: `${POSN[w.pos] ? `<div class="fc-q">${esc(POSN[w.pos])}</div>` : ''}${wImg(w)}<div class="fc-r">${esc(w.ru)}</div><div class="fc-q">Как по-немецки?</div>`, b: `${deSide(w)}<div class="fc-r" style="font-size:19px">${esc(w.ru)}</div>${foot}` }
+        : { f: `${deSide(w)}<div class="fc-q">Что это значит?</div>`, b: `${wImg(w)}<div class="fc-w" lang="de" style="font-size:24px">${wDe(w.de)}</div><div class="fc-r">${esc(w.ru)}</div>${foot}` } };
     const upd = () => { cNo.textContent = noL.length; cOk.textContent = okL.length; pos.textContent = Math.min(i + 1, round.length) + ' / ' + round.length; barI.style.width = (Math.min(i, round.length) / round.length * 100) + '%'; bUndo.disabled = !hist.length };
     function show(bk) { upd(); if (i >= round.length) { finish(); return } ctl.hidden = hint.hidden = false; const w = round[i], f = face(w);
       card = mkEl(`<div class="fc-card${bk ? ' back-in' : ''}" tabindex="0" role="button" aria-label="Карточка ${i + 1} из ${round.length}. Нажми, чтобы перевернуть"><div class="fc-in"><div class="fc-face fc-f">${f.f}</div><div class="fc-face fc-b">${f.b}</div></div><div class="fc-tag" aria-hidden="true"></div></div>`);
@@ -1317,7 +1340,7 @@ const VK = (() => {
   }
 
   async function runWC(lv) {
-    let ds; try { await wcIdx(); ds = lv ? { [lv]: await wcDeck(lv) } : await allDecks() } catch (e) { return fail() }
+    let ds; try { await wcIdx(); await wimgLoad(); ds = lv ? { [lv]: await wcDeck(lv) } : await allDecks() } catch (e) { return fail() }
     const hash = location.hash; if (!hash.startsWith('#vk-w-')) return;
     const all = Object.values(ds).flat(), back = lv ? 'vk-w-' + lv : 'vk-w';
     const due = all.filter(isDue).sort((a, b) => wst(a).t - wst(b).t || wst(a).s - wst(b).s);
@@ -1343,6 +1366,8 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+#app p.vk-dash{display:none}#app p.vk-rule{font-size:0;line-height:0;height:0;margin:16px 0;border-top:2px solid var(--line)}#app p.vk-rh{font-weight:800;margin:18px 0 4px}#app p.vk-rh:first-child{margin-top:0}
+.vk-wim.emo{width:min(132px,40%)}.vk-wim.emo img{border-radius:0}.vk-wim{width:min(190px,54%)}.vk-wim img{aspect-ratio:auto;max-height:150px;object-fit:contain;background:none}
 @media(max-width:640px){
 #app .vk-bn{display:grid;grid-template-columns:minmax(0,1fr) 42%;align-content:start;gap:0;min-height:0;padding:16px;background:linear-gradient(90deg,#1c1b19 calc(100% - 190px),rgba(28,27,25,0) calc(100% - 120px)),linear-gradient(180deg,rgba(28,27,25,0) 96px,#1c1b19 134px),url(img/vk_bn_bg.webp) right top/auto 134px no-repeat,#1c1b19}
 #app .vk-bn img{height:134px;top:0;right:0}
