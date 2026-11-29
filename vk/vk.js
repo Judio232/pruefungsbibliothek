@@ -70,8 +70,11 @@ const VK = (() => {
     ? fetch('/_blob/' + AU.ids[g]).then(r => { if (!r.ok) throw 0; return r.text() }).then(t => b64buf(t.trim().replace(/^"|"$/g, ''))).catch(() => auMp3(g))
     : auMp3(g)).catch(e => { delete AU.packs[g]; throw e }));
   const auWarm = texts => auIdx().then(() => { const gs = new Set(); texts.forEach(t => { const r = AU.idx[auKey(t)]; if (r) gs.add(r[0]) }); [...gs].slice(0, 4).forEach(g => auPack(g).catch(() => { })) });
+  function vkToast(t) { let el = document.getElementById('vktoast'); if (!el) { el = document.createElement('div'); el.id = 'vktoast'; el.className = 'vk-toast'; document.body.append(el) } el.textContent = t; el.classList.add('on'); clearTimeout(vkToast.t); vkToast.t = setTimeout(() => el.classList.remove('on'), 2200) }
+  const noVoice = () => vkToast('Для этого текста озвучки пока нет');
   const AU_RATE = .8;   /* скорость озвучки: голос Piper записан в быстром темпе, для ученика замедляем без изменения высоты */
-  function pipSay(t, orig) {
+  function pipSay(t, orig, rate) {
+    orig = noVoice;                       /* голос браузера не используем совсем */
     const k = auKey(t), my = ++AU.n;
     try { if (!AU.ctx) AU.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (AU.ctx.state === 'suspended') AU.ctx.resume() } catch (e) { return orig(t) }
     if (window.speechSynthesis) speechSynthesis.cancel(); try { AU.src && AU.src.stop() } catch (e) { } try { AU.el && AU.el.pause() } catch (e) { }
@@ -79,13 +82,13 @@ const VK = (() => {
     const viaBuffer = (buf, r) => new Promise((ok, no) => AU.ctx.decodeAudioData(buf.slice(r[1], r[1] + r[2]), ok, no)).then(ab => { if (my !== AU.n) return; const sn = AU.ctx.createBufferSource(); sn.buffer = ab; sn.playbackRate.value = .92; sn.connect(AU.ctx.destination); sn.start(); AU.src = sn });
     const viaAudio = (buf, r) => { const a = AU.el; if (!a) return Promise.reject(0);
       if (AU.url) URL.revokeObjectURL(AU.url); AU.url = URL.createObjectURL(new Blob([buf.slice(r[1], r[1] + r[2])], { type: 'audio/mpeg' }));
-      a.src = AU.url; a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true; a.defaultPlaybackRate = AU_RATE; a.playbackRate = AU_RATE;
+      a.src = AU.url; a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true; a.defaultPlaybackRate = rate || AU_RATE; a.playbackRate = rate || AU_RATE;
       return a.play() };
     const go = () => { const r = AU.idx && AU.idx[k]; if (!r) return orig(t);
       auPack(r[0]).then(buf => { if (my !== AU.n) return; return viaAudio(buf, r).catch(() => viaBuffer(buf, r)) }).catch(() => { if (my === AU.n) orig(t) }) };
     AU.idx ? go() : auIdx().then(go);
   }
-  const auInstall = () => { if (typeof window.sayWord === 'function' && !window.sayWord.pip) { const orig = window.sayWord; window.sayWord = Object.assign(t => pipSay(t, orig), { pip: 1 }) } };
+  const auInstall = () => { if (typeof window.sayWord === 'function' && !window.sayWord.pip) { const orig = window.sayWord; window.sayWord = Object.assign((t, rate) => pipSay(t, orig, rate), { pip: 1 }); try { window.speak = (text, btn) => pipSay(text, orig) } catch (e) { } } };
   setTimeout(auInstall, 0); document.addEventListener('DOMContentLoaded', auInstall);
   /* ---------- progress ---------- */
   const watched = k => !!(pr('vw' + k) && pr('vw' + k).done);
@@ -108,6 +111,21 @@ const VK = (() => {
   const lastKey = () => LS.get('vklast:' + nkey(NICK));
   const setLastKey = k => LS.set('vklast:' + nkey(NICK), k);
 
+  /* неверные варианты должны быть правдоподобными: та же часть речи, похожая длина, сначала слова этого же урока.
+     Иначе ответ угадывается без знания слова (глагол против существительного, фраза против слова). */
+  const wKind = v => { const d = String(v.de || '').trim(), r = String(v.ru || '').trim().split(/[,;(]/)[0].trim(), last = d.split(/\s+/).pop();
+    if (/^(ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|сорок|сто|тысяча|\S+дцать|\S+десят|\S+надцать)(\s|$)/i.test(r)) return 'm';
+    if (/(ть|ться|чь|ти|тись)$/.test(r) && /^[a-zäöüß]/.test(last)) return 'v';
+    if (/^(der|die|das)\s/i.test(d) || (/^[A-ZÄÖÜ]/.test(d) && d.split(/\s+/).length <= 2)) return 'n';
+    if (d.split(/\s+/).length > 2) return 'p';
+    return 'a' };
+  function decoys(v, own, pool, n, field) {
+    const kind = wKind(v), base = String(v[field]), seen = new Set([base]), ownSet = new Set(own);
+    const pre = x => { let i = 0; const y = String(x); while (i < y.length && i < base.length && y[i].toLowerCase() === base[i].toLowerCase()) i++; return i };
+    const cand = [...own, ...pool].filter(x => x && x.ru !== v.ru && x.de !== v.de && x[field]).map(x => [(wKind(x) === kind ? 0 : 6) + Math.min(3, Math.abs(String(x[field]).length - base.length) / 4) + (ownSet.has(x) ? 0 : .8) - (field === 'de' ? Math.min(1.5, pre(x.de.replace(/^(der|die|das)\s+/i, '')) * .5) : 0) + Math.random() * 1.2, x]).sort((a, b) => a[0] - b[0]);
+    const out = []; for (const [, x] of cand) { const t = String(x[field]); if (seen.has(t)) continue; seen.add(t); out.push(t); if (out.length >= n) break }
+    return out;
+  }
   /* ---------- items → questions ---------- */
   function buildable(j) { return j.sents.filter(s => { const n = s.de.split(/\s+/).length; return n >= 3 && n <= 10 }) }
   function itemQ(key, j, item, lvData) {
@@ -117,9 +135,8 @@ const VK = (() => {
     if (t === 'g') { const g = j.gaps[i]; if (!g) return null; return { id, key, kind: 'mc', gap: g.s, sub: g.ru, opts: shuf([g.a, ...g.w]), a: g.a, de: 1 } }
     if (t === 'v') {
       const v = j.vocab[i]; if (!v) return null;
-      const pool = [...j.vocab, ...Object.values(lvData || {}).flatMap(x => x.vocab || [])].filter(x => x.ru !== v.ru && x.de !== v.de);
       const dir = Math.random() < .5;
-      const wrong = pick([...new Map(pool.map(x => [dir ? x.ru : x.de, x])).values()], 3).map(x => dir ? x.ru : x.de);
+      const wrong = decoys(v, j.vocab, Object.values(lvData || {}).flatMap(x => x.vocab || []), 3, dir ? 'ru' : 'de');
       return dir ? { id, key, kind: 'mc', p: 'Как переводится?', big: v.de, say: v.de, opts: shuf([v.ru, ...wrong]), a: v.ru }
         : { id, key, kind: 'mc', p: 'Как это по-немецки?', big: v.ru, opts: shuf([v.de, ...wrong]), a: v.de, de: 1 };
     }
@@ -1015,7 +1032,7 @@ const VK = (() => {
       box.innerHTML = `<div class="row between tiny muted" style="margin:0 2px 8px"><span>Раунд ${r + 1} из ${rounds.length}</span><span>Соедини слово и перевод</span></div><div class="vk-pairs"><div>${left.map(([v, i]) => `<button class="vk-pc" data-i="${i}" data-side="l" lang="de">${esc(v.de)}</button>`).join('')}</div><div>${right.map(([v, i]) => `<button class="vk-pc" data-i="${i}" data-side="r">${esc(v.ru)}</button>`).join('')}</div></div>`;
       const tryMatch = () => {
         if (selL == null || selR == null) return; const bl = $(`.vk-pc[data-side="l"][data-i="${selL}"]`, box), br = $(`.vk-pc[data-side="r"][data-i="${selR}"]`, box);
-        if (selL === selR) { bl.classList.add('done'); br.classList.add('done'); bl.disabled = br.disabled = true; sayWord(j.vocab[selL].de); tick(true); if (!missed.has(selL)) { s++; mark(key + '.v' + selL, true) } t++; left_n--; if (!left_n) { r++; setTimeout(() => r < rounds.length ? round() : end(s, t, `Время раунда: ${Math.round((Date.now() - t0) / 1000)} с.`), 450) } }
+        if (selL === selR) { bl.classList.add('done'); br.classList.add('done'); bl.disabled = br.disabled = true; tick(true); if (!missed.has(selL)) { s++; mark(key + '.v' + selL, true) } t++; left_n--; if (!left_n) { r++; setTimeout(() => r < rounds.length ? round() : end(s, t, `Время раунда: ${Math.round((Date.now() - t0) / 1000)} с.`), 450) } }
         else { [bl, br].forEach(b => { b.classList.add('bad'); setTimeout(() => b.classList.remove('bad', 'sel'), 450) }); missed.add(selL); missed.add(selR); mark(key + '.v' + selL, false); tick(false) }
         bl.classList.remove('sel'); br.classList.remove('sel'); selL = selR = null;
       };
@@ -1044,24 +1061,25 @@ const VK = (() => {
   function gListen(box, key, j, lvd, end, tick) {
     const its = pick(j.sents.map((s, i) => [s, i]), 6), pool = [...j.sents, ...Object.values(lvd).flatMap(x => x.sents || [])];
     const qs = its.map(([s, i]) => {
-      const n = s.de.length, others = pick(pool.filter(x => x.de !== s.de && Math.abs(x.de.length - n) < Math.max(12, n * .5)), 2).map(x => x.de);
+      const n = s.de.length, ws = new Set(s.de.toLowerCase().match(/[a-zäöüß]+/g) || []), sim = x => (x.de.toLowerCase().match(/[a-zäöüß]+/g) || []).filter(w => ws.has(w)).length;
+      const others = [...new Set(pool.filter(x => x.de !== s.de && Math.abs(x.de.length - n) < Math.max(12, n * .5)).map(x => x.de))].map(d => [sim({ de: d }) + Math.random() * .9, d]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => x[1]);
       while (others.length < 2) { const x = pool[Math.random() * pool.length | 0]; if (x.de !== s.de && !others.includes(x.de)) others.push(x.de) }
       return { id: key + '.s' + i, key, kind: 'mc', opts: shuf([s.de, ...others]), a: s.de, de: 1, why: s.ru, render: renderListen };
     });
     seq(box, qs, end, tick);
   }
   function renderListen(box, q, done) {
-    const say = rate => { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(q.a); u.lang = 'de-DE'; u.rate = rate; const v = speechSynthesis.getVoices().find(v => /^de/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u) };
+    const say = rate => sayWord(q.a, rate);
     box.innerHTML = `<div class="gp">Послушай и выбери, что прозвучало</div><div class="row" style="justify-content:center;gap:10px"><button class="btn primary vk-lbtn" id="vks1"><img src="img/ui_say.webp" alt=""> Слушать</button><button class="btn" id="vks2">Медленно</button></div>
       <div class="gopts long">${q.opts.map((o, oi) => `<button class="opt" data-oi="${oi}" lang="de">${esc(o)}</button>`).join('')}</div><div class="vkfb"></div>`;
-    $('#vks1', box).onclick = () => say(.95); $('#vks2', box).onclick = () => say(.65); setTimeout(() => say(.95), 250);
+    $('#vks1', box).onclick = () => say(.85); $('#vks2', box).onclick = () => say(.62); setTimeout(() => say(.85), 250);
     let ans = false;
     $$('.gopts .opt', box).forEach(b => b.onclick = () => { if (ans) return; ans = true; const ok = q.opts[+b.dataset.oi] === q.a; $$('.gopts .opt', box).forEach((x, k) => { x.classList.add('locked'); if (q.opts[k] === q.a) x.classList.add('right'); else if (x === b) x.classList.add('wrong') }); feedback(box, ok, '', q.why); done(ok) });
   }
   function gSpeed(box, key, j, lvd, end, tick) {
     const V = j.vocab.map((v, i) => [v, i]), others = [...j.vocab, ...Object.values(lvd).flatMap(x => x.vocab || [])];
     let left = 60, s = 0, n = 0, cur = null, timer = 0, best = gameP(key, 'speed');
-    const next = () => { const [v, i] = V[Math.random() * V.length | 0]; const truth = Math.random() < .5; let ruw = v.ru; if (!truth) { const o = others.filter(x => x.ru !== v.ru); ruw = o[Math.random() * o.length | 0].ru } cur = { v, i, truth, ruw }; $('#vkw1', box).textContent = v.de; $('#vkw2', box).textContent = ruw; $('#vkw1', box).parentElement.classList.remove('ok', 'no') };
+    const next = () => { const [v, i] = V[Math.random() * V.length | 0]; const truth = Math.random() < .5; let ruw = v.ru; if (!truth) { const o = decoys(v, j.vocab, others, 3, 'ru'); ruw = o[Math.random() * o.length | 0] || v.ru; if (ruw === v.ru) cur = null } cur = { v, i, truth: ruw === v.ru ? true : truth, ruw }; $('#vkw1', box).textContent = v.de; $('#vkw2', box).textContent = ruw; $('#vkw1', box).parentElement.classList.remove('ok', 'no') };
     box.innerHTML = `<div class="gcard vk-speed"><div class="row between"><span class="vk-timer" id="vkt1">60</span><span class="tiny muted">${best && best.t ? 'рекорд ' + best.s : 'отвечай быстро'}</span><span class="vk-score" id="vksc">0</span></div><div class="vk-pair"><div class="gword" id="vkw1" lang="de">…</div><div class="vk-eq">=</div><div class="gword sm" id="vkw2">…</div></div><div class="btns"><button class="btn vk-no" id="vkno">✗ Неверно <kbd>←</kbd></button><button class="btn go" id="vkyes">✓ Верно <kbd>→</kbd></button></div></div><p class="tiny muted" style="text-align:center;margin-top:10px">Ошибки попадают в повтор. Время пошло сразу.</p>`;
     const answer = yes => { if (!cur || left <= 0) return; const ok = yes === cur.truth; n++; if (ok) s++; tick(ok); mark(key + '.v' + cur.i, ok); $('#vksc', box).textContent = s; const pe = $('#vkw1', box).parentElement; pe.classList.add(ok ? 'ok' : 'no'); setTimeout(next, ok ? 120 : 650) };
     $('#vkyes', box).onclick = () => answer(true); $('#vkno', box).onclick = () => answer(false);
@@ -1309,6 +1327,8 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+.spk#say{display:none}
+.vk-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);z-index:80;padding:10px 14px;border-radius:12px;background:var(--text);color:var(--bg);font-size:14px;font-weight:650;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px)}.vk-toast.on{opacity:1;transform:translate(-50%,0)}
 .vk-ne{display:flex;align-items:center;gap:16px;padding:16px;border-radius:18px;background:radial-gradient(120% 160% at 90% 50%,#4a3712 0,#1c1b19 60%);color:#fff;box-shadow:inset 0 0 0 1.5px #b98a2a}.vk-ne>img{width:96px;height:auto;flex:none}.vk-ne .small{margin:4px 0 12px;color:rgba(255,255,255,.76)}.vk-ne .btn{display:inline-flex}
 a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 .vk-tls[hidden]{display:none}
