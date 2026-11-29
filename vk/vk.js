@@ -166,7 +166,7 @@ const VK = (() => {
       <div class="vp-subs empty"><div class="vp-line"></div></div>
       <button class="vp-skipb" type="button" hidden></button><button class="vp-back" type="button" hidden>← Свой плеер</button><div class="vp-adn" hidden>Реклама YouTube: её можно пропустить в окне видео</div>
       <div class="vp-bar"><div class="vp-seek" role="slider" aria-label="Перемотка" tabindex="0"><div class="track"><div class="oks"></div><div class="fill"></div></div><div class="mks"></div><div class="knob"></div><div class="tip"></div></div>
-        <div class="vp-row"><button type="button" data-a="play" aria-label="Пуск или пауза">${vIc(VIC.play)}</button><button type="button" data-a="back" aria-label="Назад на 10 секунд">${vIc(VIC.back)}</button><button type="button" data-a="fwd" aria-label="Вперёд на 10 секунд">${vIc(VIC.fwd)}</button><span class="vp-time">0:00</span><span class="vp-sp"></span><button type="button" data-a="subs" aria-label="Субтитры" aria-pressed="true">${vIc(VIC.sub)}</button><button type="button" class="txt" data-a="rate" aria-label="Скорость">1×</button><button type="button" class="txt" data-a="yt" aria-label="Качество видео: управление YouTube" title="Качество видео">HD</button><button type="button" data-a="fs" aria-label="На весь экран">${vIc(VIC.fs)}</button></div></div>
+        <div class="vp-row"><button type="button" data-a="play" aria-label="Пуск или пауза">${vIc(VIC.play)}</button><button type="button" data-a="back" aria-label="Назад на 10 секунд">${vIc(VIC.back)}</button><button type="button" data-a="fwd" aria-label="Вперёд на 10 секунд">${vIc(VIC.fwd)}</button><span class="vp-time">0:00</span><span class="vp-sp"></span><button type="button" data-a="subs" aria-label="Субтитры" aria-pressed="true">${vIc(VIC.sub)}</button><button type="button" class="txt" data-a="rate" aria-label="Скорость">1×</button><button type="button" data-a="fs" aria-label="На весь экран">${vIc(VIC.fs)}</button></div></div>
       <div class="vp-ov" hidden></div></div></div><div id="vpq"></div>
     <div class="row between wrap vk-vbar"><span class="tiny muted">Урок ${kLabel(L.key)} · ${Math.round(L.dur / 60)} мин${resumed ? ' · продолжаем с ' + fmtT(start) : ''}</span><a class="tiny" href="https://www.youtube.com/watch?v=${esc(L.yt)}" target="_blank" rel="noopener">Открыть на YouTube</a></div>`;
   }
@@ -574,7 +574,7 @@ const VK = (() => {
     box.onkeydown = e => { if (e.target.closest('.vp-card,input,textarea')) return; if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle() } else if (e.key === 'ArrowLeft') { e.preventDefault(); seekTo(YT.cur - 5) } else if (e.key === 'ArrowRight') { e.preventDefault(); seekTo(YT.cur + 5) } };
     $('.vp-skipb', vp).onclick = () => vpSkip();
     $('.vp-back', vp).onclick = () => vpNative(false);
-    if (LS.get('vknative') === '1') vpNative(true, true);
+    if (LS.get('vknative') === '1') LS.set('vknative', '0');   /* режим управления YouTube убран */
     new ResizeObserver(() => { if ($('#vp')) vp.style.setProperty('--h', vp.clientHeight + 'px') }).observe(vp);
     vpMarks(); vpUpdate(); subLoad(L).then(d => { if (VP.L === L) { VP.subs = d; vpUpdate() } });
     if (j) lvLoad(L.lv).then(lvd => { if (VP.L !== L) return; VP.rep = repsOf(L, j, lvd); vpMarks(); if (TL.draw) TL.draw() }).catch(() => { });
@@ -1343,6 +1343,13 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+@media(max-width:640px){
+#app .vk-bn{display:grid;grid-template-columns:minmax(0,1fr) 42%;align-content:start;gap:0;min-height:0;padding:16px;background:linear-gradient(90deg,#1c1b19 calc(100% - 190px),rgba(28,27,25,0) calc(100% - 120px)),linear-gradient(180deg,rgba(28,27,25,0) 96px,#1c1b19 134px),url(img/vk_bn_bg.webp) right top/auto 134px no-repeat,#1c1b19}
+#app .vk-bn img{height:134px;top:0;right:0}
+#app .vk-bn .k,#app .vk-bn .t{grid-column:1}#app .vk-bn .k{font-size:11px;letter-spacing:.08em}#app .vk-bn .t{font-size:24px;min-height:88px}
+#app .vk-bn .s,#app .vk-bn .rw{grid-column:1/-1}#app .vk-bn .s{font-size:14px}
+}
+@media(max-width:470px){#app .vk-hdb{flex:none;display:grid;place-items:center;width:46px;min-width:46px;height:46px;padding:0!important;border-radius:14px}#app .vk-hdb span{display:none}#app .vk-hdb img{width:30px;height:30px;max-width:30px;object-fit:contain}}
 .vk-sec{margin:26px 2px 10px}.vk-sec h2{font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15}.vk-sec p{margin:3px 0 0;font-size:14px;color:var(--muted)}
 .vp.native .vp-click,.vp.native .vp-big,.vp.native .vp-bar,.vp.native .vp-raw{display:none}.vk-video.native iframe{top:0;height:100%}.vp.native .vp-subs{bottom:16%}
 .vp-back{position:absolute;top:10px;right:12px;height:30px;padding:0 12px;border:0;border-radius:15px;background:rgba(20,20,20,.72);color:#fff;font:700 13px/1 inherit;cursor:pointer;pointer-events:auto}.vp.native .vp-top{right:150px}
@@ -1436,7 +1443,6 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 .vk-bn .rw{display:flex;align-items:center;gap:10px 14px;margin-top:12px;flex-wrap:wrap}
 .vk-bn .cta{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;background:#ffce00;color:#1c1b19;font-weight:800;font-size:15px}
 .vk-bn .pr{flex:1;min-width:120px;max-width:220px}.vk-bn .pr i{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.16);overflow:hidden}.vk-bn .pr b{display:block;height:100%;border-radius:9px;background:#ffce00}.vk-bn .pr small{display:block;font-size:12px;margin-top:5px;color:rgba(255,255,255,.6)}
-@media(max-width:640px){.vk-bn{min-height:0;padding:18px 124px 18px 18px;background:linear-gradient(90deg,#1c1b19 0,#1c1b19 calc(100% - 240px),rgba(28,27,25,0) calc(100% - 96px)),url(img/vk_bn_bg.webp) right center/auto 100% no-repeat,#1c1b19}.vk-bn .s{font-size:14px}.vk-bn .k{letter-spacing:.1em}}
 /* главная (правки пользователя 29.11): текст и полоса не заходят на картинку, полоса прогресса тоньше, тест на гражданство спокойнее, игра «Der, die, das» размером как остальные */
 .bar{height:8px;background:rgba(28,27,25,.09);box-shadow:none}.bar>i{background:linear-gradient(90deg,#ffb300,#ffd633);box-shadow:none}.bar.thin{height:6px}
 .lvl .bar:has(>i[style*="width:0%"]),.gtile .bar:has(>i[style*="width:0%"]),.xtile .bar:has(>i[style*="width:0%"]){visibility:hidden}
