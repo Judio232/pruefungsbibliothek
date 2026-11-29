@@ -245,7 +245,7 @@ const VK = (() => {
       return `<a class="xtile" href="#vk-${lv}" style="--c:${LVBG[lv]};background:${LVBG[lv]}"><div class="lg"><img class="vk-lc" src="img/lc_${lv.toLowerCase()}.webp" alt="${lv}"></div><div class="xn">${LVN[lv]}</div><div class="s vk-cn"><b>${ls.length}</b><span>${ru(ls.length, 'урок', 'урока', 'уроков')}</span></div>${h < ls.length ? `<div class="s">готово ${h}</div>` : ''}${d ? `<div class="s" style="margin-top:auto">пройдено ${d}</div><div class="bar thin"><i style="width:${pct(d, ls.length)}%"></i></div>` : ''}</a>`
     }).join('')}</div>
     <div class="sec-title">Тренировка</div>
-    <a class="item vk-wfeat" href="#vk-w"><img class="ic" src="img/ic_pipbook.webp" alt=""><div class="grow"><div class="t">Карточки слов</div><div class="s" id="vkwdue">Слова A0–C1</div></div><div class="r"><span id="vkwchip"></span><span class="btn small primary">Учить</span></div></a>
+    <a class="item vk-wfeat" href="#vk-w"><img class="ic" src="img/ic_pipdict.webp" alt=""><div class="grow"><div class="t">Карточки слов</div><div class="s" id="vkwdue">Слова A0–C1</div></div><div class="r"><span id="vkwchip"></span><span class="btn small primary">Учить</span></div></a>
     <div class="vk-tr3">${(n => `<a class="tile" href="#vk-rev"><img src="img/vk_test.webp" alt=""><div class="n">Повтор тем</div><div class="s">${n ? nf(n) + ' ' + ru(n, 'ждёт', 'ждут', 'ждут') : 'пока пусто'}</div>${n ? `<span class="chip blue">${nf(n)}</span>` : ''}</a>`)(dueTopics().length)}
       <a class="tile" href="#vk-err"><img src="img/ui_review.webp" alt=""><div class="n">Ошибки</div><div class="s">${errs ? 'на повтор' : 'нет ошибок'}</div>${errs ? `<span class="chip bad">${nf(errs)}</span>` : ''}</a>
       <a class="tile" href="#vk-g"><img src="img/ic_puzzle.webp" alt=""><div class="n">Грамматика</div><div class="s">по темам</div></a>
@@ -265,7 +265,7 @@ const VK = (() => {
     <div class="start"><img class="vk-lvi big" src="img/lc_${lv.toLowerCase()}.webp" alt="${lv}"><div class="grow"><div class="row between"><b>${nf(d)} из ${nf(ls.length)} пройдено</b><span class="tiny muted">${has.length < ls.length ? `готово ${has.length} из ${ls.length}` : ''}</span></div><div class="bar" style="margin-top:8px"><i style="width:${pct(d, ls.length)}%"></i></div></div>
     <div class="btns">${next ? `<a class="btn primary" href="#vk-${next.key}">${IC.play}${d ? 'Следующий урок' : 'Начать'} · ${kLabel(next.key)}</a>` : has.length ? `<a class="btn primary" href="#vk-${lv}-final">Итоговый тест уровня</a>` : ''}</div>
     <p class="tiny muted">Урок засчитан, когда мини-тест сдан на 70 % и выше. После каждых ${BLOCK} уроков — контрольная по блоку. Смотрел уроки раньше? Открой свой урок: Пип даст быстрый тест и откроет его.</p></div>
-    <a class="item vk-wlv" href="#vk-w-${WOF[lv]}" style="margin-top:12px"><img class="ic" src="img/ic_pipbook.webp" alt=""><div class="grow"><div class="t">Слова уровня ${WOF[lv]} — карточки</div><div class="s">Все слова уровня из видео-тренажёра автора, с повтором по дням</div></div><div class="r">${IC.chev}</div></a>
+    <a class="item vk-wlv" href="#vk-w-${WOF[lv]}" style="margin-top:12px"><img class="ic" src="img/ic_pipdict.webp" alt=""><div class="grow"><div class="t">Слова уровня ${WOF[lv]} — карточки</div><div class="s">Все слова уровня из видео-тренажёра автора, с повтором по дням</div></div><div class="r">${IC.chev}</div></a>
     ${blocks.map((b, bi) => {
       const bh = b.filter(L => L.has).length, bp = pr('vb' + lv + '_' + (bi + 1));
       return `<div class="sec-title">Блок ${bi + 1} · уроки ${b[0].no}–${b[b.length - 1].no}</div><div class="list">${b.map(L => lessonRow(L)).join('')}
@@ -362,7 +362,7 @@ const VK = (() => {
     if (location.hash !== '#dict' || app.querySelector('#vkdict')) return;
     const top = app.querySelector('.top'); if (!top || typeof myWords !== 'function') return;
     const mine = myWords().filter(x => x.tr && x.tr.tr).length;
-    const box = mkEl(`<div id="vkdict"><a class="item vk-wfeat" id="vkdgo" href="#vk-w"><img class="ic" src="img/ic_pipbook.webp" alt=""><div class="grow"><div class="t">Карточки слов</div><div class="s" id="vkdd">Слова по уровням A0–C1</div></div><div class="r"><span class="btn small primary">Учить</span></div></a><div class="vk-dlv" id="vkdlv"></div>${mine ? `<a class="btn vk-dmy" href="#vk-w-my">Учить мои слова карточками · ${nf(mine)}</a>` : ''}<div class="sec-title">Мои слова</div></div>`);
+    const box = mkEl(`<div id="vkdict"><a class="item vk-wfeat" id="vkdgo" href="#vk-w"><img class="ic" src="img/ic_pipdict.webp" alt=""><div class="grow"><div class="t">Карточки слов</div><div class="s" id="vkdd">Слова по уровням A0–C1</div></div><div class="r"><span class="btn small primary">Учить</span></div></a><div class="vk-dlv" id="vkdlv"></div>${mine ? `<a class="btn vk-dmy" href="#vk-w-my">Учить мои слова карточками · ${nf(mine)}</a>` : ''}<div class="sec-title">Мои слова</div></div>`);
     top.after(box);
     allDecks().then(ds => {
       const el = document.getElementById('vkdlv'); if (!el) return; let due = 0;
@@ -1178,7 +1178,7 @@ const VK = (() => {
     const done = Object.entries(P).filter(([id, v]) => v && v.done && /^\d+$/.test(id)).length;
     const say = $('.say', hero), rest = say ? say.textContent.replace(/^Привет,.*?!\s*/, '') : '';
     const pers = svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
-    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>Привет, ${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="iconbtn vk-hdb" href="#dict" aria-label="Мой словарь"><img src="img/ic_pipbook.webp" alt=""><span>Словарь</span></a><a class="iconbtn vk-hdb" href="#me" aria-label="Профиль"><img src="img/ui_profile.webp" alt=""><span>Профиль</span></a></div></div>`);
+    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>Привет, ${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="iconbtn vk-hdb" href="#dict" aria-label="Мой словарь"><img src="img/ic_pipdict.webp" alt=""><span>Словарь</span></a><a class="iconbtn vk-hdb" href="#me" aria-label="Профиль"><img src="img/ui_profile.webp" alt=""><span>Профиль</span></a></div></div>`);
     if (last) {
       const im = $('img', last), t = $('.t', last), sb = $('.s', last);
       hd.append(mkEl(`<a class="vk-cnt" href="${esc(last.getAttribute('href'))}"><span class="ib"><img src="${esc(im ? im.getAttribute('src') : 'img/ui_star.webp')}" alt=""></span><div class="grow"><div class="k">Продолжить</div><div class="t">${esc(t ? t.textContent : '')}</div><div class="s">${esc(sb ? sb.textContent.replace(/^Продолжить\s*·\s*/, '') : '')}</div></div><span class="btn primary small">${IC.play}Дальше</span></a>`));
