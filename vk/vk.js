@@ -153,7 +153,7 @@ const VK = (() => {
   const noteFor = (j, t) => { if (!j.notes || !j.notes.length) return null; if (t == null) return j.notes[0]; let b = j.notes[0]; for (const n of j.notes) if (n.t <= t) b = n; return b };
 
   /* ---------- video ---------- */
-  const ytSrc = (L, start, auto) => `https://www.youtube-nocookie.com/embed/${esc(L.yt)}?enablejsapi=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&modestbranding=1${auto ? '&autoplay=1' : ''}${start ? '&start=' + (start | 0) : ''}&origin=${encodeURIComponent(location.origin)}`;
+  const ytSrc = (L, start, auto, native) => `https://www.youtube-nocookie.com/embed/${esc(L.yt)}?enablejsapi=1&controls=${native ? 1 : 0}&disablekb=${native ? 0 : 1}&fs=${native ? 1 : 0}&iv_load_policy=3&rel=0&playsinline=1&modestbranding=1${auto ? '&autoplay=1' : ''}${start ? '&start=' + (start | 0) : ''}&origin=${encodeURIComponent(location.origin)}`;
   const vIc = (d, w = 22) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="currentColor" aria-hidden="true">${d}</svg>`;
   const VIC = { play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>', back: '<path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/><text x="12" y="15.4" font-size="6.2" font-weight="800" text-anchor="middle" font-family="-apple-system,Arial">10</text>', fwd: '<path d="M12 5V2l5 4-5 4V7a5 5 0 1 0 5 5h2a7 7 0 1 1-7-7z"/><text x="12" y="15.4" font-size="6.2" font-weight="800" text-anchor="middle" font-family="-apple-system,Arial">10</text>', fs: '<path d="M5 5h5v2H7v3H5zM14 5h5v5h-2V7h-3zM5 14h2v3h3v2H5zM17 14h2v5h-5v-2h3z"/>', sub: '<path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm2 7v2h4v-2zm6 0v2h6v-2zm-6 3.5v2h7v-2zm9 0v2h3v-2z"/>' };
   /* свой плеер поверх YouTube (панель, перемотка и субтитры по образцу расширения Deutsch Immersion) */
@@ -164,9 +164,9 @@ const VK = (() => {
       <button class="vp-big" type="button" aria-label="Смотреть">${vIc(VIC.play, 34)}</button>
       <div class="vp-raw" hidden>Нажми на видео ещё раз</div>
       <div class="vp-subs empty"><div class="vp-line"></div></div>
-      <button class="vp-skipb" type="button" hidden></button>
+      <button class="vp-skipb" type="button" hidden></button><button class="vp-back" type="button" hidden>← Свой плеер</button><div class="vp-adn" hidden>Реклама YouTube: её можно пропустить в окне видео</div>
       <div class="vp-bar"><div class="vp-seek" role="slider" aria-label="Перемотка" tabindex="0"><div class="track"><div class="oks"></div><div class="fill"></div></div><div class="mks"></div><div class="knob"></div><div class="tip"></div></div>
-        <div class="vp-row"><button type="button" data-a="play" aria-label="Пуск или пауза">${vIc(VIC.play)}</button><button type="button" data-a="back" aria-label="Назад на 10 секунд">${vIc(VIC.back)}</button><button type="button" data-a="fwd" aria-label="Вперёд на 10 секунд">${vIc(VIC.fwd)}</button><span class="vp-time">0:00</span><span class="vp-sp"></span><button type="button" data-a="subs" aria-label="Субтитры" aria-pressed="true">${vIc(VIC.sub)}</button><button type="button" class="txt" data-a="rate" aria-label="Скорость">1×</button><button type="button" data-a="fs" aria-label="На весь экран">${vIc(VIC.fs)}</button></div></div>
+        <div class="vp-row"><button type="button" data-a="play" aria-label="Пуск или пауза">${vIc(VIC.play)}</button><button type="button" data-a="back" aria-label="Назад на 10 секунд">${vIc(VIC.back)}</button><button type="button" data-a="fwd" aria-label="Вперёд на 10 секунд">${vIc(VIC.fwd)}</button><span class="vp-time">0:00</span><span class="vp-sp"></span><button type="button" data-a="subs" aria-label="Субтитры" aria-pressed="true">${vIc(VIC.sub)}</button><button type="button" class="txt" data-a="rate" aria-label="Скорость">1×</button><button type="button" class="txt" data-a="yt" aria-label="Качество видео: управление YouTube" title="Качество видео">HD</button><button type="button" data-a="fs" aria-label="На весь экран">${vIc(VIC.fs)}</button></div></div>
       <div class="vp-ov" hidden></div></div></div><div id="vpq"></div>
     <div class="row between wrap vk-vbar"><span class="tiny muted">Урок ${kLabel(L.key)} · ${Math.round(L.dur / 60)} мин${resumed ? ' · продолжаем с ' + fmtT(start) : ''}</span><a class="tiny" href="https://www.youtube.com/watch?v=${esc(L.yt)}" target="_blank" rel="noopener">Открыть на YouTube</a></div>`;
   }
@@ -176,7 +176,7 @@ const VK = (() => {
     const f = $('#vkyt'); if (!f) return;
     const from = YT.cur || 0;
     if (YT.live) { ytCmd('seekTo', [t, true]); ytCmd('playVideo') }
-    else f.src = ytSrc(L, t, 1);
+    else f.src = ytSrc(L, t, 1, VP.native);
     VP.prev = t; YT.cur = t; VP.ended = false; VP.seekAt = Date.now(); vpOvClose();
     f.scrollIntoView({ behavior: 'smooth', block: 'center' });
     if (YT.live && VP.L === L) vpSkipGate(from, t);
@@ -186,7 +186,9 @@ const VK = (() => {
     if (!d) return; YT.live = true;
     const inf = d.info; if (!inf || !YT.key) return;
     if (inf.playerState != null) VP.st = inf.playerState;
-    if (inf.duration) VP.dur = inf.duration;
+    const Lx = BYKEY[YT.key];
+    if (inf.duration && Lx) { const ad = Math.abs(inf.duration - Lx.dur) > 25 && inf.duration < Lx.dur * .6; if (ad !== !!VP.ad) { VP.ad = ad; const vp0 = $('#vp'); if (vp0) { vp0.classList.toggle('ad', ad); const n = $('.vp-adn', vp0); if (n) n.hidden = !ad } } if (!ad) VP.dur = inf.duration }
+    if (VP.ad) return;
     if (inf.playbackRate) VP.rate = inf.playbackRate;
     const ct = inf.currentTime; if (ct != null) YT.cur = ct;
     const L = BYKEY[YT.key];
@@ -559,6 +561,7 @@ const VK = (() => {
       else if (a === 'back') seekTo(YT.cur - 10); else if (a === 'fwd') seekTo(YT.cur + 10);
       else if (a === 'subs') { VP.subOn = !VP.subOn; LS.set('vksub', VP.subOn ? '1' : '0'); vpUpdate() }
       else if (a === 'rate') { const r = RATES[(RATES.indexOf(VP.rate) + 1) % RATES.length]; VP.rate = r; ytCmd('setPlaybackRate', [r]); vpUpdate() }
+      else if (a === 'yt') vpNative(true);
       else if (a === 'fs') { if (document.fullscreenElement) document.exitFullscreen(); else if (box.requestFullscreen) box.requestFullscreen().catch(() => { }) }
     };
     if (!document.fullscreenEnabled) $('[data-a="fs"]', vp).hidden = true;
@@ -570,9 +573,20 @@ const VK = (() => {
     seek.onpointerup = seek.onpointercancel = () => { if (!drag) return; drag = false; seek.classList.remove('drag'); vpSkipGate(d0, YT.cur || 0) };
     box.onkeydown = e => { if (e.target.closest('.vp-card,input,textarea')) return; if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle() } else if (e.key === 'ArrowLeft') { e.preventDefault(); seekTo(YT.cur - 5) } else if (e.key === 'ArrowRight') { e.preventDefault(); seekTo(YT.cur + 5) } };
     $('.vp-skipb', vp).onclick = () => vpSkip();
+    $('.vp-back', vp).onclick = () => vpNative(false);
+    if (LS.get('vknative') === '1') vpNative(true, true);
     new ResizeObserver(() => { if ($('#vp')) vp.style.setProperty('--h', vp.clientHeight + 'px') }).observe(vp);
     vpMarks(); vpUpdate(); subLoad(L).then(d => { if (VP.L === L) { VP.subs = d; vpUpdate() } });
     if (j) lvLoad(L.lv).then(lvd => { if (VP.L !== L) return; VP.rep = repsOf(L, j, lvd); vpMarks(); if (TL.draw) TL.draw() }).catch(() => { });
+  }
+  /* управление YouTube (шестерёнка с качеством, перемотка, полный экран) вместо нашей панели; паузы с вопросами и субтитры остаются */
+  function vpNative(on, quiet) {
+    const vp = $('#vp'), box = $('#vkv'), f = $('#vkyt'); if (!vp || !f || !VP.L) return;
+    LS.set('vknative', on ? '1' : '0'); VP.native = on;
+    vp.classList.toggle('native', on); box.classList.toggle('native', on); $('.vp-back', vp).hidden = !on;
+    const po = $('.vp-poster', vp); if (po && on) po.remove();
+    const t = Math.max(0, (YT.cur || 0) - 1); YT.live = false; f.src = ytSrc(VP.L, t, !quiet, on);
+    if (on && !quiet) vkToast('Качество: шестерёнка внизу видео');
   }
   function vpMarks() {
     const vp = $('#vp'); if (!vp) return; const d = vpDur();
@@ -1154,6 +1168,8 @@ const VK = (() => {
     }
     if (!lsWorks()) hd.append(mkEl('<div class="note">Браузер не даёт сохранять прогресс на этом устройстве (приватный режим или запрет хранения). Войди в Claude, тогда прогресс сохранится в облаке.</div>'));
     hero.replaceWith(hd);
+    const SEC = { 'Уровень': ['Готовлюсь к экзамену', 'Задания как на настоящем экзамене. Выбери свой уровень.'], 'Игры': ['Игры', 'Артикли, слова и слух за пару минут.'] };
+    $$('#app > .sec-title').forEach(el => { const x = SEC[el.textContent.trim()]; if (x) el.outerHTML = `<div class="vk-sec"><h2>${x[0]}</h2><p>${x[1]}</p></div>` });
     $$('#app .lvl[href^="#lv-"]:not(.wide) .tiny').forEach(t => { const b = $('b', t); if (b) t.innerHTML = `<b>${esc(b.textContent)}</b><span>упр.</span>` });
     $$('#app .lvl[href^="#lv-"]:not(.wide) .code').forEach(c => { const k = c.textContent.trim().toLowerCase(); if (/^[ab][12]$/.test(k)) c.innerHTML = `<img class="vk-lc" src="img/lc_${k}.webp" alt="${k.toUpperCase()}">` });
   }
@@ -1163,7 +1179,7 @@ const VK = (() => {
       return `<a class="vk-bn" href="#vk${L ? '-' + L.key : ''}"><div class="k">${nf(all || 399)} видеоуроков · A00–C1</div><div class="t">Немецкий за <em>50 уроков</em></div><div class="s">${L ? `Продолжить: урок ${kLabel(L.key)} · ${esc(L.title)}` : 'Видео, конспект, игры и тест к каждому уроку'}</div><div class="rw"><span class="cta">${IC.play}${L ? 'Смотреть' : 'Начать'}</span>${d ? `<div class="pr"><i><b style="width:${pct}%"></b></i><small>пройдено ${nf(d)} из ${nf(all)}</small></div>` : ''}</div><img src="img/vk_bn_fg.webp" alt=""></a>${L ? `<a class="tiny" href="#vk" style="grid-column:1/-1;display:inline-block;margin:0 2px">Все уровни курса →</a>` : ''}` };
     const draw = () => { const el = $('#vkhome'); if (!el || !IX) return; const lk = lastKey(); el.innerHTML = tile(lk && BYKEY[lk], IX.lessons.filter(x => passed(x[0])).length, IX.lessons.length) };
     load().then(draw).catch(() => { });
-    return `<div class="sec-title">Видеокурс</div><div id="vkhome" class="levels">${tile(null, 0, 0)}</div>`;
+    return `<div class="vk-sec"><h2>Учу язык с нуля</h2><p>Видеоуроки от A00 до C1 с вопросами и тестами.</p></div><div id="vkhome" class="levels">${tile(null, 0, 0)}</div>`;
   }
   /* подходящий урок по теме: главный тег, ближе к уровню задания, с данными */
   function lessonsForTag(t, siteLv, n = 2) {
@@ -1327,6 +1343,11 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+.vk-sec{margin:26px 2px 10px}.vk-sec h2{font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15}.vk-sec p{margin:3px 0 0;font-size:14px;color:var(--muted)}
+.vp.native .vp-click,.vp.native .vp-big,.vp.native .vp-bar,.vp.native .vp-raw{display:none}.vk-video.native iframe{top:0;height:100%}.vp.native .vp-subs{bottom:16%}
+.vp-back{position:absolute;top:10px;right:12px;height:30px;padding:0 12px;border:0;border-radius:15px;background:rgba(20,20,20,.72);color:#fff;font:700 13px/1 inherit;cursor:pointer;pointer-events:auto}.vp.native .vp-top{right:150px}
+.vp.ad .vp-click,.vp.ad .vp-big{pointer-events:none}.vp.ad .vp-bar,.vp.ad .vp-subs,.vp.ad .vp-skipb,.vp.ad .vp-top{display:none}
+.vp-adn{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:6px 12px;border-radius:14px;background:rgba(20,20,20,.74);font-size:13px;font-weight:700;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .spk#say{display:none}
 .vk-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);z-index:80;padding:10px 14px;border-radius:12px;background:var(--text);color:var(--bg);font-size:14px;font-weight:650;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px)}.vk-toast.on{opacity:1;transform:translate(-50%,0)}
 .vk-ne{display:flex;align-items:center;gap:16px;padding:16px;border-radius:18px;background:radial-gradient(120% 160% at 90% 50%,#4a3712 0,#1c1b19 60%);color:#fff;box-shadow:inset 0 0 0 1.5px #b98a2a}.vk-ne>img{width:96px;height:auto;flex:none}.vk-ne .small{margin:4px 0 12px;color:rgba(255,255,255,.76)}.vk-ne .btn{display:inline-flex}
