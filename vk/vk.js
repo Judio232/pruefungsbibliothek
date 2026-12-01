@@ -1542,7 +1542,7 @@ const VK = (() => {
       cd.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cd.flip() } }) }
     function answer(ok, from) { if (busy || !card || i >= round.length) return;
       if (card._rev) ok = false;
-      else if (!ok && !card.classList.contains('flip')) { const c0 = card; c0._rev = true; settle(c0); c0.dataset.dir = wcDir(); c0.classList.add('flip', 'rv'); box.classList.add('rev'); $('.fc-no', box).textContent = 'Дальше'; hint.textContent = 'Запомни перевод, потом нажми «Дальше» или смахни карточку.'; sayWord(round[i].de); return }
+      else if (!ok && !card.classList.contains('flip')) { const c0 = card; c0._rev = true; settle(c0); c0.dataset.dir = wcDir(); c0.classList.add('flip', 'rv'); box.classList.add('rev'); $('.fc-no', box).textContent = 'Дальше'; hint.textContent = 'Запомни перевод, потом нажми «Дальше» или смахни карточку.'; if (wcDir() === 'ru') sayWord(round[i].de); return }
       busy = true; const w = round[i], cd = card; hist.push({ i, ok, undo: o.rate(w, ok, again) }); (ok ? okL : noL).push(w);
       cd.classList.remove('drag', 'lean-ok', 'lean-no'); cd.classList.add('out', ok ? 'lean-ok' : 'lean-no'); const t = $('.fc-tag', cd); t.textContent = ok ? 'Знаю' : cd._rev ? 'Дальше' : 'Не знаю'; t.style.opacity = 1;
       const dir = cd._rev && from ? Math.sign(from) : ok ? 1 : -1; cd.style.transform = `translateX(${dir * (innerWidth + 160)}px) rotate(${dir * 16}deg)`; i++; card = null; setTimeout(() => cd.remove(), reduce ? 0 : 260); show(); setTimeout(() => { busy = false }, reduce ? 0 : 110) }
