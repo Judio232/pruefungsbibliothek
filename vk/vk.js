@@ -1442,7 +1442,7 @@ const VK = (() => {
     const hint0 = hint.textContent;
     function show(bk) { upd(); box.classList.remove('rev'); $('.fc-no', box).textContent = 'Не знаю'; hint.textContent = hint0; if (i >= round.length) { finish(); return } ctl.hidden = hint.hidden = false; const w = round[i], f = face(w);
       card = mkEl(`<div class="fc-card${bk ? ' back-in' : ''}" tabindex="0" role="button" aria-label="Карточка ${i + 1} из ${round.length}. Нажми, чтобы перевернуть"><div class="fc-in"><div class="fc-face fc-f">${f.f}</div><div class="fc-face fc-b">${f.b}</div></div><div class="fc-tag" aria-hidden="true"></div></div>`);
-      stage.innerHTML = ''; stage.append(card); const cd = card;
+      [...stage.children].forEach(c => { if (!c.classList.contains('out')) c.remove() }); stage.prepend(card); const cd = card;
       cd.flip = () => { cd.classList.toggle('flip'); if (cd.classList.contains('flip') && wcDir() === 'ru') sayWord(w.de) };
       $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
       $$('[data-sx]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.ex) });
@@ -1451,21 +1451,24 @@ const VK = (() => {
     function lean(cd, dx) { cd.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`; const t = $('.fc-tag', cd); cd.classList.toggle('lean-ok', dx > 24 && !cd._rev); cd.classList.toggle('lean-no', dx < -24 || (!!cd._rev && dx > 24)); t.textContent = cd._rev ? 'Дальше' : dx > 0 ? 'Знаю' : 'Не знаю'; t.style.opacity = Math.min(1, Math.max(0, (Math.abs(dx) - 24) / 70)) }
     function settle(cd) { cd.classList.remove('drag', 'lean-ok', 'lean-no'); cd.style.transform = ''; $('.fc-tag', cd).style.opacity = 0 }
     function bind(cd) {
-      cd.addEventListener('pointerdown', e => { if (busy || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('a,button')) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false } });
-      cd.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        if (!drag.on) { if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { drag = null; return } if (Math.abs(dx) < 8) return; drag.on = true; cd.classList.add('drag'); try { cd.setPointerCapture(e.pointerId) } catch (er) { } }
-        drag.dx = dx; lean(cd, dx) });
-      const up = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.on) { if (e.type === 'pointerup') cd.flip(); return }
-        if (e.type === 'pointerup' && Math.abs(d.dx) > Math.min(110, cd.offsetWidth * .28)) answer(d.dx > 0); else settle(cd) };
+      cd.addEventListener('pointerdown', e => { if (busy || cd !== card || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('a')) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, px: e.clientX, pt: e.timeStamp, v: 0, raf: 0 } });
+      cd.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const d = drag, dx = e.clientX - d.x, dy = e.clientY - d.y;
+        if (!d.on) { if (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx) * 1.2) { drag = null; return } if (Math.abs(dx) < 7) return; d.on = true; cd.classList.add('drag'); try { cd.setPointerCapture(e.pointerId) } catch (er) { } }
+        const dt = e.timeStamp - d.pt; if (dt > 0) { d.v = d.v * .55 + (e.clientX - d.px) / dt * .45; d.px = e.clientX; d.pt = e.timeStamp }
+        d.dx = dx; if (!d.raf) d.raf = requestAnimationFrame(() => { d.raf = 0; if (drag === d) lean(cd, d.dx) }) });
+      const up = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (d.raf) cancelAnimationFrame(d.raf);
+        if (!d.on) { if (e.type === 'pointerup' && !e.target.closest('button')) cd.flip(); return }
+        const far = Math.abs(d.dx) > Math.min(88, cd.offsetWidth * .24), flick = Math.abs(d.v) > .45 && Math.abs(d.dx) > 34 && d.v * d.dx > 0;
+        if (e.type === 'pointerup' && (far || flick)) answer(d.dx > 0, d.dx); else settle(cd) };
       cd.addEventListener('pointerup', up); cd.addEventListener('pointercancel', up);
       cd.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cd.flip() } }) }
-    function answer(ok) { if (busy || !card || i >= round.length) return;
+    function answer(ok, from) { if (busy || !card || i >= round.length) return;
       if (card._rev) ok = false;
-      else if (!ok && !card.classList.contains('flip')) { const c0 = card; c0._rev = true; settle(c0); c0.classList.add('flip'); box.classList.add('rev'); $('.fc-no', box).textContent = 'Дальше'; hint.textContent = 'Запомни перевод, потом нажми «Дальше» или смахни карточку.'; sayWord(round[i].de); return }
+      else if (!ok && !card.classList.contains('flip')) { const c0 = card; c0._rev = true; settle(c0); c0.dataset.dir = wcDir(); c0.classList.add('flip', 'rv'); box.classList.add('rev'); $('.fc-no', box).textContent = 'Дальше'; hint.textContent = 'Запомни перевод, потом нажми «Дальше» или смахни карточку.'; sayWord(round[i].de); return }
       busy = true; const w = round[i], cd = card; hist.push({ i, ok, undo: o.rate(w, ok, again) }); (ok ? okL : noL).push(w);
       cd.classList.remove('drag', 'lean-ok', 'lean-no'); cd.classList.add('out', ok ? 'lean-ok' : 'lean-no'); const t = $('.fc-tag', cd); t.textContent = ok ? 'Знаю' : cd._rev ? 'Дальше' : 'Не знаю'; t.style.opacity = 1;
-      cd.style.transform = `translateX(${(ok ? 1 : -1) * (innerWidth + 160)}px) rotate(${ok ? 16 : -16}deg)`; i++; upd(); setTimeout(() => { busy = false; show() }, reduce ? 0 : 230) }
-    function undo() { if (busy || !hist.length) return; const h = hist.pop(); if (h.undo) h.undo(); (h.ok ? okL : noL).pop(); i = h.i; show(true) }
+      const dir = cd._rev && from ? Math.sign(from) : ok ? 1 : -1; cd.style.transform = `translateX(${dir * (innerWidth + 160)}px) rotate(${dir * 16}deg)`; i++; card = null; setTimeout(() => cd.remove(), reduce ? 0 : 260); show(); setTimeout(() => { busy = false }, reduce ? 0 : 110) }
+    function undo() { if (busy || !hist.length) return; stage.innerHTML = ''; const h = hist.pop(); if (h.undo) h.undo(); (h.ok ? okL : noL).pop(); i = h.i; show(true) }
     function finish() { card = null; ctl.hidden = hint.hidden = true;
       const end = o.end(okL.slice(), noL.slice(), () => { round = shuf(noL); i = 0; okL = []; noL = []; hist = []; again = true; show() }); stage.innerHTML = ''; stage.append(end) }
     $('.vk-wdir', box).onclick = e => { const b = e.target.closest('[data-d]'); if (!b || b.dataset.d === wcDir()) return; LS.set('dv_wcdir', b.dataset.d); $$('.vk-wdir button', box).forEach(x => x.classList.toggle('on', x === b)); if (card) show() };
@@ -1504,6 +1507,20 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+#app .fc{--fk:#22a06b;--fk-d:#167a50;--fn:#f2603e;--fn-d:#c9431f}
+#app .fc-cnt.ok{color:var(--fk-d)}#app .fc-cnt.ok b{background:var(--fk);color:#fff;box-shadow:none}#app .fc-cnt.no{color:var(--fn-d)}#app .fc-cnt.no b{background:var(--fn);color:#fff;box-shadow:none}
+#app .fc-stage{min-height:clamp(360px,56vh,460px)}#app .fc-card{will-change:transform;transition:transform .26s cubic-bezier(.2,.9,.25,1.15),opacity .2s}#app .fc-card.drag{transition:none}
+#app .fc-card.out{position:absolute;left:0;right:0;top:0;z-index:3;transition:transform .26s cubic-bezier(.4,0,.8,.5),opacity .26s ease-in}
+#app .fc-card.lean-ok .fc-face{box-shadow:0 4px 0 var(--fk-d)}#app .fc-card.lean-no .fc-face{box-shadow:0 4px 0 var(--fn-d)}
+#app .fc-tag{font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:36px;font-weight:850;letter-spacing:-.02em;color:#fff}
+#app .fc-card.lean-ok .fc-tag{background:var(--fk);color:#fff;box-shadow:0 4px 0 var(--fk-d)}#app .fc-card.lean-no .fc-tag{background:var(--fn);color:#fff;box-shadow:0 4px 0 var(--fn-d)}
+#app .fc-card.rv.lean-no .fc-tag{background:#1c1b19;box-shadow:0 4px 0 #000}
+#app .fc-ok{background:var(--fk);color:#fff;box-shadow:0 4px 0 var(--fk-d)}#app .fc-no{background:var(--fn);color:#fff;box-shadow:0 4px 0 var(--fn-d)}#app .fc-ok:active,#app .fc-no:active{box-shadow:none}
+#app .fc-sum .ok{background:var(--fk);color:#fff}#app .fc-sum .no{background:var(--fn);color:#fff}
+#app .fc-card.rv .fc-b{justify-content:flex-start;padding-top:62px;background:#fff6f2;box-shadow:0 4px 0 #f0b6a4}
+#app .fc-card.rv .fc-b::before{content:"Запомни это слово";position:absolute;left:0;right:0;top:0;height:44px;display:grid;place-items:center;background:var(--fn);color:#fff;font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;font-weight:800;letter-spacing:.01em}
+#app .fc-card.rv[data-dir="de"] .fc-b .fc-r{font-size:30px;font-weight:820;color:var(--fn-d)}#app .fc-card.rv[data-dir="ru"] .fc-b .fc-w{color:var(--fn-d)}
+#app .fc-card.rv .fc-b .vk-wim.emo{width:min(104px,32%)}
 @media(max-width:470px){#app .vk-hd .vk-hdb{display:flex;flex-direction:column;justify-content:center;gap:2px;width:auto;min-width:56px;max-width:62px;height:64px;padding:5px 5px 6px!important;border-radius:16px}#app .vk-hd .vk-hdb span{display:block;font-size:10.5px;font-weight:750;line-height:1.08;text-align:center;white-space:normal}#app .vk-hd .vk-hdb img{width:28px;height:28px;max-width:28px}#app .vk-hdt{gap:8px}#app .vk-hdt .grow{min-width:0}#app .vk-hdt h1,#app .vk-hdt .grow .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}}@media(max-width:350px){#app .vk-hdt>img{display:none}}
 #app .vk-wcb{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;border-radius:22px;text-decoration:none;color:#0f3d2a;background:linear-gradient(115deg,#d6f6e3 0%,#9be5c2 100%);box-shadow:0 4px 0 #62bd96}
 #app .vk-wcb:active{transform:translateY(4px);box-shadow:none}
@@ -1521,7 +1538,7 @@ const VK = (() => {
 #vk-glass{position:absolute;left:0;right:0;top:-170px;height:176px;z-index:29;pointer-events:none;background:rgba(250,247,240,.58);-webkit-backdrop-filter:saturate(1.7) blur(18px);backdrop-filter:saturate(1.7) blur(18px);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 6px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 6px),transparent);will-change:transform}
 @keyframes vkgl{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--m,0px),0)}}
 @supports (animation-timeline:scroll()){#vk-glass.sd{animation:vkgl linear both;animation-timeline:scroll(root block)}}
-.fc.rev .fc-ok{display:none}.fc.rev .fc-ctl{display:flex;gap:10px}.fc.rev .fc-undo{order:1;flex:none}.fc.rev .fc-no{order:2;flex:1 1 auto;background:var(--text);color:#fff;box-shadow:0 4px 0 #000}
+#app .fc.rev .fc-ok{display:none}#app .fc.rev .fc-ctl{display:flex;gap:10px}#app .fc.rev .fc-undo{order:1;flex:none}#app .fc.rev .fc-no{order:2;flex:1 1 auto;background:#1c1b19;color:#fff;box-shadow:0 4px 0 #000}
 .vk-mini{border-radius:12px;box-shadow:none}.vk-mini .vk-gvo{z-index:5;gap:8px;font-size:15px}.vk-mini .vk-gvo img{width:64px;height:64px;object-fit:contain}.vk-mini .vk-gvo b{font-size:18px}.vk-mini .vk-gvo span{max-width:30ch;line-height:1.35;opacity:.9}
 .vk-mini .vk-gvo .btns{flex-wrap:nowrap;justify-content:center;gap:8px;width:auto}.vk-mini .vk-gvo .btns>.btn{flex:none;width:auto}
 @media(max-width:520px){.vk-mini .vk-gvo{gap:4px;padding:8px}.vk-mini .vk-gvo img{display:none}.vk-mini .vk-gvo b{font-size:16px}.vk-mini .vk-gvo span{font-size:12.5px;line-height:1.3;margin-bottom:4px}.vk-mini .vk-gvo .btns>.btn{min-height:36px;padding:6px 11px;font-size:13px}
