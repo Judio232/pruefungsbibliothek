@@ -5,10 +5,10 @@
    vw<key> просмотр · vq<key> тест · vg<key>.<игра> игры · vb<LV>_<блок> контрольная блока · vf<LV> итог уровня ·
    vx<item> ошибка (s — раз ошибся, t — верно подряд, done — исправлена). */
 const VK = (() => {
-  const LVN = { A00: 'С нуля', A0: 'Первые шаги', A1: 'Начальный', A2: 'Базовый', B1: 'Средний', B2: 'Выше среднего', C1: 'Продвинутый' };
-  const LVS = Object.keys(LVN);
-  const LVBG = { A00: '#86e6d5', A0: '#7fd77a', A1: '#cbe35a', A2: '#f4e170', B1: '#6fc0e2', B2: '#7fa2ff', C1: '#a98bff' };   /* цвета из заставки автора (выбор пользователя 29.11) */
-  const SITE_LV = { A00: 'a1', A0: 'a1', A1: 'a1', A2: 'a2', B1: 'b1', B2: 'b2', C1: 'b2' };
+  const LVN = { A00: 'С нуля', A0: 'Первые шаги', A1: 'Начальный', A2: 'Базовый', B1: 'Средний', B2: 'Выше среднего', C1: 'Продвинутый', GR: 'Грамматика' };
+  const LVS = Object.keys(LVN).filter(l => l !== 'GR');
+  const LVBG = { A00: '#86e6d5', A0: '#7fd77a', A1: '#cbe35a', A2: '#f4e170', B1: '#6fc0e2', B2: '#7fa2ff', C1: '#a98bff', GR: '#ffb15c' };   /* цвета из заставки автора (выбор пользователя 29.11) */
+  const SITE_LV = { A00: 'a1', A0: 'a1', A1: 'a1', A2: 'a2', B1: 'b1', B2: 'b2', C1: 'b2', GR: 'b1' };
   const SITE_ORD = ['a1', 'a2', 'b1', 'b2'];
   const BLOCK = 5, PASS = .7, PASS_FINAL = .75;
   const GAMES = [
@@ -18,6 +18,7 @@ const VK = (() => {
     { k: 'speed', n: 'Скорость', s: '60 секунд: верно или нет', i: 'ui_streak', need: j => j.vocab.length >= 4 },
     { k: 'gaps', n: 'Пропуски', s: 'Вставь слово', i: 'ic_notiz', need: j => j.gaps.length >= 2 },
     { k: 'write', n: 'Напиши слово', s: 'По-русски → по-немецки', i: 'ic_pipbook', need: j => j.vocab.length >= 4 },
+    { k: 'fix', n: 'Найди ошибку', s: 'Нажми на неверное слово', i: 'ui_review', need: j => (j.fix || []).length >= 3 },
   ];
   let IX = null, IXP = null, LC = {}, EXM = null, WRD = null, BYKEY = {}, BYTAG = {};
   let TAB = 'notes', STREAK = 0, OPEN1 = null;
@@ -27,7 +28,9 @@ const VK = (() => {
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a };
   const pick = (a, n) => shuf(a).slice(0, n);
   const fmtT = t => { t = Math.max(0, t | 0); const h = t / 3600 | 0, m = (t % 3600) / 60 | 0, s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0') };
-  const kLabel = k => { const [lv, no] = k.split('_'); return lv + '-' + (+no) };
+  const kLabel = k => { const [lv, no] = k.split('_'); return (lv === 'GR' ? 'Гр' : lv) + '-' + (+no) };
+  const GR_AU = false;   /* озвучка фраз грамматики ещё не сделана: игру «На слух» в уроках GR не показываем */
+  const lvName = lv => lv === 'GR' ? 'Грамматика' : lv;
   const lvOf = k => k.split('_')[0];
   const noOf = k => +k.split('_')[1];
   const ru = (n, a, b, c) => { const x = n % 10, y = n % 100; return x === 1 && y !== 11 ? a : x >= 2 && x <= 4 && (y < 12 || y > 14) ? b : c };
@@ -75,7 +78,7 @@ const VK = (() => {
   const noVoice = () => vkToast('Для этого текста озвучки пока нет');
   const AU_RATE = .9;   /* скорость озвучки: голос Piper записан в быстром темпе, для ученика замедляем без изменения высоты */
   function pipSay(t, orig, rate) {
-    orig = noVoice;                       /* голос браузера не используем совсем */
+    orig = Date.now() - (AU.sayClick || 0) < 900 ? noVoice : () => { };   /* голос браузера не используем; «озвучки нет» — только на нажатие кнопки озвучки, не на автоозвучку в играх */
     const k = auKey(t), my = ++AU.n;
     try { if (!AU.ctx) AU.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (AU.ctx.state === 'suspended') AU.ctx.resume() } catch (e) { return orig(t) }
     if (window.speechSynthesis) speechSynthesis.cancel(); try { AU.src && AU.src.stop() } catch (e) { } try { AU.el && AU.el.pause() } catch (e) { }
@@ -91,6 +94,7 @@ const VK = (() => {
   }
   const auInstall = () => { if (typeof window.sayWord === 'function' && !window.sayWord.pip) { const orig = window.sayWord; window.sayWord = Object.assign((t, rate) => pipSay(t, orig, rate), { pip: 1 }); try { window.speak = (text, btn) => pipSay(text, orig) } catch (e) { } } };
   setTimeout(auInstall, 0); document.addEventListener('DOMContentLoaded', auInstall);
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-say],.vk-say,.say,.spk,[onclick*="speak"],[onclick*="sayWord"],[aria-label="Озвучить"],[aria-label="Послушать"]')) AU.sayClick = Date.now() }, true);
   /* ---------- progress ---------- */
   const watched = k => !!(pr('vw' + k) && pr('vw' + k).done);
   const quizP = k => pr('vq' + k);
@@ -134,8 +138,8 @@ const VK = (() => {
   function itemQ(key, j, item, lvData) {
     // item: '<type><index>' ; types q quiz, g gap, v vocab, s sentence
     const t = item[0], i = +item.slice(1), id = key + '.' + item;
-    if (t === 'q') { const q = j.quiz[i]; if (!q) return null; return { id, key, kind: 'mc', p: q.q, opts: shuf([q.a, ...q.w]), a: q.a, why: q.why } }
-    if (t === 'g') { const g = j.gaps[i]; if (!g) return null; return { id, key, kind: 'mc', gap: g.s, sub: g.ru, opts: shuf([g.a, ...g.w]), a: g.a, de: 1 } }
+    if (t === 'q') { const q = j.quiz[i]; if (!q) return null; return { id, key, kind: 'mc', p: q.q, opts: shuf([q.a, ...q.w]), a: q.a, why: q.why, t: ruleT(key, j, q.q + ' ' + q.a + ' ' + (q.why || '')) } }
+    if (t === 'g') { const g = j.gaps[i]; if (!g) return null; return { id, key, kind: 'mc', gap: g.s, sub: g.ru, opts: shuf([g.a, ...g.w]), a: g.a, de: 1, t: ruleT(key, j, g.s.replace('___', g.a) + ' ' + (g.ru || '')) } }
     if (t === 'v') {
       const v = j.vocab[i]; if (!v) return null;
       const dir = Math.random() < .5;
@@ -144,11 +148,21 @@ const VK = (() => {
         : { id, key, kind: 'mc', p: 'Как это по-немецки?', big: v.ru, opts: shuf([v.de, ...wrong]), a: v.de, de: 1 };
     }
     if (t === 's') { const s = j.sents[i]; if (!s) return null; return { id, key, kind: 'build', p: s.ru, a: s.de, t: s.t } }
+    if (t === 'f') { const f = (j.fix || [])[i]; if (!f) return null; return { id, key, kind: 'fix', s: f.s, a: f.a, why: f.why, t: ruleT(key, j, f.s + ' ' + f.a + ' ' + (f.why || '')) } }
     return null;
+  }
+  /* грамматика: пункт конспекта, где объясняют правило вопроса (по общим словам) → минута для «Пересмотреть объяснение» */
+  function ruleT(key, j, txt) {
+    if (lvOf(key) !== 'GR' || !j.notes || !j.notes.length) return undefined;
+    const ws = new Set((String(txt).toLowerCase().match(/[a-zäöüßа-яё]{3,}/g) || []).filter(w => !STOPW.has(w)));
+    let best = null, bs = 1;
+    j.notes.forEach(n => { const nt = (n.h + ' ' + n.x + ' ' + (n.ex || []).map(e => e.de).join(' ')).toLowerCase(); let sc = 0; ws.forEach(w => { if (nt.includes(w)) sc++ }); if (sc > bs) { bs = sc; best = n } });
+    return best ? best.t | 0 : undefined;
   }
   const lessonItems = (j, kinds = 'qgvs') => [
     ...(kinds.includes('q') ? j.quiz.map((_, i) => 'q' + i) : []),
     ...(kinds.includes('g') ? j.gaps.map((_, i) => 'g' + i) : []),
+    ...(kinds.includes('f') ? (j.fix || []).map((_, i) => 'f' + i) : []),
     ...(kinds.includes('v') ? j.vocab.map((_, i) => 'v' + i) : []),
     ...(kinds.includes('s') ? j.sents.map((s, i) => [s, i]).filter(([s]) => { const n = s.de.split(/\s+/).length; return n >= 3 && n <= 10 }).map(([, i]) => 's' + i) : []),
   ];
@@ -163,7 +177,7 @@ const VK = (() => {
   function videoHtml(L, start, resumed) {
     return `<div class="vk-video" id="vkv" tabindex="0"><iframe id="vkyt" src="${ytSrc(L, start)}" title="${esc(L.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="vp" id="vp"><img class="vp-poster" alt="" src="https://i.ytimg.com/vi/${esc(L.yt)}/hq720.jpg"><div class="vp-click"></div>
-      <div class="vp-top"><span class="vp-chip">${L.lv} · урок ${L.no}</span><span class="vp-chip t" hidden></span></div>
+      <div class="vp-top"><span class="vp-chip">${lvName(L.lv)} · урок ${L.no}</span><span class="vp-chip t" hidden></span></div>
       <button class="vp-big" type="button" aria-label="Смотреть">${vIc(VIC.play, 34)}</button>
       <div class="vp-raw" hidden>Нажми на видео ещё раз</div>
       <div class="vp-subs empty"><div class="vp-line"></div></div>
@@ -225,15 +239,15 @@ const VK = (() => {
       if (m = h.match(/^vk-w-(A0|A1|A2|B1|B2|C1)$/)) return viewWCLevel(m[1]);
       if (m = h.match(/^vk-w-(A0|A1|A2|B1|B2|C1)-go$/)) return runWC(m[1]);
       if (m = h.match(/^vk-g-([a-z0-9-]+)$/)) return viewTag(m[1]);
-      if (m = h.match(/^vk-(A00|A0|A1|A2|B1|B2|C1)$/)) return viewLevel(m[1]);
-      if (m = h.match(/^vk-(A00|A0|A1|A2|B1|B2|C1)-b(\d+)$/)) return runBlock(m[1], +m[2]);
-      if (m = h.match(/^vk-(A00|A0|A1|A2|B1|B2|C1)-final$/)) return runFinal(m[1]);
-      if (m = h.match(/^vk-((?:A00|A0|A1|A2|B1|B2|C1)_\d{2,3})(?:~([a-z]+))?(?:@(\d+))?$/)) return viewLesson(m[1], m[2], m[3] ? +m[3] : 0);
-      if (m = h.match(/^vk-((?:A00|A0|A1|A2|B1|B2|C1)_\d{2,3})-jump$/)) return runJump(m[1]);
-      if ((m = h.match(/^vk-((?:A00|A0|A1|A2|B1|B2|C1)_\d{2,3})-(?:test|g-[a-z]+)$/)) && BYKEY[m[1]] && lockOf(BYKEY[m[1]])) return viewLocked(BYKEY[m[1]], lockOf(BYKEY[m[1]]));
-      if (m = h.match(/^vk-((?:A00|A0|A1|A2|B1|B2|C1)_\d{2,3})-test$/)) return runLessonTest(m[1]);
-      if (m = h.match(/^vk-((?:A00|A0|A1|A2|B1|B2|C1)_\d{2,3})-g-([a-z]+)$/)) return runGame(m[1], m[2]);
-      if (m = h.match(/^vk-((?:A00|A0|A1|A2|B1|B2|C1)_\d{2,3})-err$/)) return viewErrors(m[1]);
+      if (m = h.match(/^vk-(A00|A0|A1|A2|B1|B2|C1|GR)$/)) return viewLevel(m[1]);
+      if (m = h.match(/^vk-(A00|A0|A1|A2|B1|B2|C1|GR)-b(\d+)$/)) return runBlock(m[1], +m[2]);
+      if (m = h.match(/^vk-(A00|A0|A1|A2|B1|B2|C1|GR)-final$/)) return runFinal(m[1]);
+      if (m = h.match(/^vk-((?:A00|A0|A1|A2|B1|B2|C1|GR)_\d{2,3})(?:~([a-z]+))?(?:@(\d+))?$/)) return viewLesson(m[1], m[2], m[3] ? +m[3] : 0);
+      if (m = h.match(/^vk-((?:A00|A0|A1|A2|B1|B2|C1|GR)_\d{2,3})-jump$/)) return runJump(m[1]);
+      if ((m = h.match(/^vk-((?:A00|A0|A1|A2|B1|B2|C1|GR)_\d{2,3})-(?:test|g-[a-z]+)$/)) && BYKEY[m[1]] && lockOf(BYKEY[m[1]])) return viewLocked(BYKEY[m[1]], lockOf(BYKEY[m[1]]));
+      if (m = h.match(/^vk-((?:A00|A0|A1|A2|B1|B2|C1|GR)_\d{2,3})-test$/)) return runLessonTest(m[1]);
+      if (m = h.match(/^vk-((?:A00|A0|A1|A2|B1|B2|C1|GR)_\d{2,3})-g-([a-z]+)$/)) return runGame(m[1], m[2]);
+      if (m = h.match(/^vk-((?:A00|A0|A1|A2|B1|B2|C1|GR)_\d{2,3})-err$/)) return viewErrors(m[1]);
       viewCourse();
     }).catch(fail);
     if (!IX) loading();
@@ -241,7 +255,7 @@ const VK = (() => {
 
   /* course home */
   function viewCourse() {
-    const all = IX.lessons.map(x => BYKEY[x[0]]), has = all.filter(L => L.has), done = all.filter(L => passed(L.key)).length;
+    const all = IX.lessons.map(x => BYKEY[x[0]]).filter(L => L.lv !== 'GR'), has = all.filter(L => L.has), done = all.filter(L => passed(L.key)).length;
     const lk = lastKey(), L0 = lk && BYKEY[lk], errs = openErr().length;
     const next = L0 || has.find(L => !passed(L.key)) || has[0];
     $('#app').innerHTML = topbar('', 'Видеокурс') + `
@@ -252,11 +266,12 @@ const VK = (() => {
       const ls = all.filter(L => L.lv === lv); if (!ls.length) return ''; const d = ls.filter(L => passed(L.key)).length, h = ls.filter(L => L.has).length;
       return `<a class="xtile" href="#vk-${lv}" style="--c:${LVBG[lv]};background:${LVBG[lv]}"><div class="lg"><img class="vk-lc" src="img/lc_${lv.toLowerCase()}.webp" alt="${lv}"></div><div class="xn">${LVN[lv]}</div><div class="s vk-cn"><b>${ls.length}</b><span>${ru(ls.length, 'урок', 'урока', 'уроков')}</span></div>${h < ls.length ? `<div class="s">готово ${h}</div>` : ''}${d ? `<div class="s" style="margin-top:auto">пройдено ${d}</div><div class="bar thin"><i style="width:${pct(d, ls.length)}%"></i></div>` : ''}</a>`
     }).join('')}</div>
+    <div class="sec-title">Грамматика</div>${grItem()}
     <div class="sec-title">Тренировка</div>
     <a class="item vk-wfeat" href="#vk-w"><img class="ic" src="img/ic_pipdict.webp" alt=""><div class="grow"><div class="t">Карточки слов</div><div class="s" id="vkwdue">Слова A0–C1</div></div><div class="r"><span id="vkwchip"></span><span class="btn small primary">Учить</span></div></a>
     <div class="vk-tr3">${(n => `<a class="tile" href="#vk-rev"><img src="img/vk_test.webp" alt=""><div class="n">Повтор тем</div><div class="s">${n ? nf(n) + ' ' + ru(n, 'ждёт', 'ждут', 'ждут') : 'пока пусто'}</div>${n ? `<span class="chip blue">${nf(n)}</span>` : ''}</a>`)(dueTopics().length)}
       <a class="tile" href="#vk-err"><img src="img/ui_review.webp" alt=""><div class="n">Ошибки</div><div class="s">${errs ? 'на повтор' : 'нет ошибок'}</div>${errs ? `<span class="chip bad">${nf(errs)}</span>` : ''}</a>
-      <a class="tile" href="#vk-g"><img src="img/ic_puzzle.webp" alt=""><div class="n">Грамматика</div><div class="s">по темам</div></a>
+      <a class="tile" href="#vk-g"><img src="img/ic_puzzle.webp" alt=""><div class="n">Темы</div><div class="s">грамматики</div></a>
     </div>
     <p class="tiny muted" style="margin-top:22px">Видео — YouTube-канал «Немецкий язык по плейлистам», плейлист «Немецкий язык за 50 уроков». Конспекты и упражнения собраны по расшифровкам уроков. Озвучка немецкого: Piper, голос Thorsten.${done ? ` Пройдено уроков: ${nf(done)}.` : ''}</p>`;
     scrollTo(0, 0);
@@ -265,6 +280,7 @@ const VK = (() => {
 
   /* level */
   function viewLevel(lv) {
+    if (lv === 'GR') return viewGrammar();
     if (finDone(lv)) lessonsOf(lv).forEach(L => { if (L.has && !passed(L.key) && !openErr(L.key + '.').length) save('vq' + L.key, { done: 1, s: 0, t: 0 }) });
     const ls = lessonsOf(lv), has = ls.filter(L => L.has), d = ls.filter(L => passed(L.key)).length;
     const next = has.find(L => !passed(L.key));
@@ -286,12 +302,12 @@ const VK = (() => {
   function lessonRow(L) {
     const q = quizP(L.key), w = watched(L.key), g = L.has ? gamesDone(L.key) : 0;
     const lk = lockOf(L), rep = L.has && !(q && q.done) && finDone(L.lv), cls = q && q.done ? ' done' : q && q.t || rep ? ' fail' : lk ? ' vk-lk' : '';
-    const chips = [w ? '<span class="chip" title="Видео просмотрено">▶ ✓</span>' : '', g ? `<span class="chip gold" title="Игр пройдено">${g}/6</span>` : '', q && q.t ? `<span class="chip ${q.done ? 'ok' : 'bad'}">${pct(q.s, q.t)}%</span>` : '', rep ? '<span class="chip bad">повторить</span>' : ''].join('');
+    const chips = [w ? '<span class="chip" title="Видео просмотрено">▶ ✓</span>' : '', g ? `<span class="chip gold" title="Игр пройдено">${g}/${L.lv === 'GR' ? 7 : 6}</span>` : '', q && q.t ? `<span class="chip ${q.done ? 'ok' : 'bad'}">${pct(q.s, q.t)}%</span>` : '', rep ? '<span class="chip bad">повторить</span>' : ''].join('');
     return `<a class="item${cls}" href="#vk-${L.key}"><span class="vk-num${L.no > 99 ? ' l' : ''}" style="background:${LVBG[L.lv]}"><small>урок</small>${L.no}</span><div class="grow"><div class="t">${esc(L.has ? L.title : 'Урок ' + L.no)}</div><div class="s">${L.has ? (L.tags.slice(0, 2).map(t => IX.tags[t] ? IX.tags[t][1] : t).join(' · ')) + ' · ' : 'конспект готовится · '}${Math.round(L.dur / 60)} мин</div></div><div class="r">${lk ? `<span class="vk-lock" title="Сначала сдай тест урока ${lk.no}">${lockIc()}</span>` : chips}</div></a>`;
   }
   /* урок открыт, когда сданы мини-тесты всех предыдущих уроков уровня, у которых есть тест */
   const finDone = lv => { const f = pr('vf' + lv); return !!(f && f.done) };
-  function lockOf(L) { if (finDone(L.lv)) return null; for (const x of lessonsOf(L.lv)) { if (x.key === L.key) return null; if (x.has && !passed(x.key)) return x } return null }
+  function lockOf(L) { if (L.lv === 'GR' || finDone(L.lv)) return null; for (const x of lessonsOf(L.lv)) { if (x.key === L.key) return null; if (x.has && !passed(x.key)) return x } return null }
   const lockIc = () => IC.vklock || (IC.vklock = svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'));
   const homeIc = () => '<img src="img/ui_home.webp" alt="" width="30" height="30" style="width:30px;height:30px;object-fit:contain">';   /* объёмный домик в стиле остальных иконок сайта */
   const homeBtn = () => `<a class="iconbtn" href="#" aria-label="На главную">${homeIc()}</a>`;
@@ -334,12 +350,12 @@ const VK = (() => {
 
   /* «Вернуться к видео»: ушёл из урока на тему, задание экзамена и т. п. — плашка ведёт обратно на то же место видео */
   let CURL = null, RET = null;
-  const LRE = /^vk-((?:A00|A0|A1|A2|B1|B2|C1)_\d{2,3})(?:~[a-z]+)?(?:@\d+)?$/;
+  const LRE = /^vk-((?:A00|A0|A1|A2|B1|B2|C1|GR)_\d{2,3})(?:~[a-z]+)?(?:@\d+)?$/;
   function retPill() {
     const h = decodeURIComponent(location.hash.slice(1)), m = h.match(LRE);
     let el = document.getElementById('vkret');
     if (m) { CURL = m[1]; RET = null }
-    else { if (CURL) { RET = { key: CURL, t: YT.cur | 0 }; CURL = null } if (h === '' || h === 'vk' || /^vk-(A00|A0|A1|A2|B1|B2|C1)$/.test(h)) RET = null }
+    else { if (CURL) { RET = { key: CURL, t: YT.cur | 0 }; CURL = null } if (h === '' || h === 'vk' || /^vk-(A00|A0|A1|A2|B1|B2|C1|GR)$/.test(h)) RET = null }
     const L = RET && BYKEY && BYKEY[RET.key];
     if (!L || h.startsWith('vk-' + RET.key + '-')) { if (el) el.remove(); return }
     if (!el) { el = document.createElement('div'); el.id = 'vkret'; el.className = 'vk-ret'; document.body.append(el) }
@@ -559,7 +575,7 @@ const VK = (() => {
   }
   /* ---------- PLAYER ---------- */
   /* нагрузка растёт с уровнем: вопросов на паузе, в тесте урока, в быстром тесте «я это знаю» */
-  const LOADS = { A00: { gate: 1, test: 5, jump: 6, skip: 3 }, A0: { gate: 1, test: 5, jump: 8, skip: 3 }, A1: { gate: 1, test: 7, jump: 10, skip: 4 }, A2: { gate: 1, test: 8, jump: 12, skip: 4 }, B1: { gate: 2, test: 10, jump: 15, skip: 5 }, B2: { gate: 2, test: 10, jump: 15, skip: 5 }, C1: { gate: 2, test: 10, jump: 15, skip: 5 } };
+  const LOADS = { A00: { gate: 1, test: 5, jump: 6, skip: 3 }, A0: { gate: 1, test: 5, jump: 8, skip: 3 }, A1: { gate: 1, test: 7, jump: 10, skip: 4 }, A2: { gate: 1, test: 8, jump: 12, skip: 4 }, B1: { gate: 2, test: 10, jump: 15, skip: 5 }, B2: { gate: 2, test: 10, jump: 15, skip: 5 }, C1: { gate: 2, test: 10, jump: 15, skip: 5 }, GR: { gate: 1, test: 8, jump: 12, skip: 4 } };
   const loadOf = lv => LOADS[lv] || LOADS.A1, JPASS = .6;
   const VP = { L: null, j: null, segs: [], rep: [], st: -1, dur: 0, rate: 1, prev: 0, gated: new Set(), dis: new Set(), ov: null, subs: null, si: 0, subOn: true, ended: false, idleT: 0, cd: 0, playT: 0 };
   const STOPW = new Set('ich du er sie es wir ihr und oder der die das ein eine nicht ist bin bist sind mit den dem zu in im am auf für von was wie'.split(' '));
@@ -924,15 +940,15 @@ const VK = (() => {
     { const lk = lockOf(L); if (lk && OPEN1 !== key) return viewLocked(L, lk) }
     let j = null; if (L.has) { loading('Пип открывает урок…'); try { j = await lesson(key) } catch (e) { return fail() } }
     if (!location.hash.startsWith('#vk-' + key)) return;
-    setLastKey(key); YT.key = key; TL.key = null;
+    setLastKey(key); if (L.lv === 'GR') LS.set('vkgrlast:' + nkey(NICK), key); YT.key = key; TL.key = null;
     if (tab) TAB = tab; if (!j) TAB = 'notes';
     const ls = lessonsOf(L.lv), pos = ls.findIndex(x => x.key === key), prev = ls[pos - 1], next = ls[pos + 1];
     const errN = openErr(key + '.').length, pp = pr('vp' + key), st = at ? Math.max(0, Math.min(at, L.dur - 5)) : (pp && pp.s > 20 && pp.s < L.dur - 30 ? pp.s - 3 : 0);
     YT.cur = st || 0; VP.want = st > 0 ? st : null; VP.wantAt = 0;
-    $('#app').innerHTML = topbar('vk-' + L.lv, `<span class="muted">${L.lv} · ${L.no} / ${ls.length}</span>`, homeBtn() + `<a class="iconbtn" ${prev ? `href="#vk-${prev.key}"` : 'aria-disabled="true"'} aria-label="Предыдущий урок">${IC.prev}</a><a class="iconbtn" ${next ? `href="#vk-${next.key}"` : 'aria-disabled="true"'} aria-label="Следующий урок">${IC.next}</a>`) + `
+    $('#app').innerHTML = topbar('vk-' + L.lv, `<span class="muted">${lvName(L.lv)} · ${L.no} / ${ls.length}</span>`, homeBtn() + `<a class="iconbtn" ${prev ? `href="#vk-${prev.key}"` : 'aria-disabled="true"'} aria-label="Предыдущий урок">${IC.prev}</a><a class="iconbtn" ${next ? `href="#vk-${next.key}"` : 'aria-disabled="true"'} aria-label="Следующий урок">${IC.next}</a>`) + `
     <div class="vk-lesson"><div class="vk-vcol"><h2 class="vk-h">${esc(L.title)}</h2>${j && j.goal ? `<p class="muted vk-goal">${esc(j.goal)}</p>` : ''}
     ${videoHtml(L, st, !at && st)}
-    <div class="row wrap" style="gap:8px;margin:10px 0 14px"><button class="btn small" id="vkw"></button>${j ? L.tags.map(t => `<a class="chip blue" href="#vk-g-${t}">${esc(IX.tags[t] ? IX.tags[t][1] : t)}</a>`).join('') : ''}</div><div id="vktl"></div>
+    <div class="row wrap" style="gap:8px;margin:10px 0 14px"><button class="btn small" id="vkw"></button>${j ? L.tags.map(t => `<a class="chip blue" href="#vk-g-${t}">${esc(IX.tags[t] ? IX.tags[t][1] : t)}</a>`).join('') : ''}${grMore(L)}</div><div id="vktl"></div>
     </div><div class="vk-tcol">${j ? `<div class="tabs vk-tabs" id="vkt">${[['notes', 'Конспект'], ['words', 'Слова'], ['games', 'Игры'], ['test', 'Тест'], ['exam', 'Экзамен']].map(([k, t]) => `<button data-t="${k}" class="${TAB === k ? 'on' : ''}">${t}${k === 'games' && errN ? ` <span class="vk-dot">${errN}</span>` : ''}</button>`).join('')}</div><div id="vkc"></div><div id="vkask"></div>`
         : `<div class="empty"><img src="img/pip_normal.webp" alt=""><p>Конспект и упражнения к этому уроку Пип ещё готовит: расшифровка видео в работе. Пока можно посмотреть урок.</p></div>`}
     ${next ? `<a class="item" href="#vk-${next.key}" style="margin-top:18px"><span class="vk-num${next.no > 99 ? ' l' : ''}" style="background:${LVBG[next.lv]}"><small>урок</small>${next.no}</span><div class="grow"><div class="t">${esc(next.title)}</div><div class="s">Следующий урок</div></div><div class="r">${IC.chev}</div></a>` : ''}</div></div>`;
@@ -970,16 +986,16 @@ const VK = (() => {
         return () => { if (prev) P[id] = Object.assign(prev, { ts: Date.now() }); else P[id] = { done: 0, s: 0, t: 0, ts: Date.now() }; store.set(P); cloudDirty(id) } };
       fcDeck(body, shuf(items), { rate, end: (okL, noL, again) => {
         const nNo = noL.length;
-        const end = mkEl(`<div class="start done"><img src="img/${nNo ? 'pip_normal' : 'pip_happy'}.webp" alt=""><h2>${nNo ? 'Слова урока пройдены' : 'Все слова урока знаешь!'}</h2><p class="muted">${nNo ? 'Незнакомые слова попадут в «Повтор ошибок». Можно сразу пройти их ещё раз.' : `Дальше — все слова уровня ${wl} с повтором по дням.`}</p><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знаю</span></div><div class="no"><b>${nNo}</b><span>не знаю</span></div></div><div class="btns"></div></div>`);
+        const end = mkEl(`<div class="start done"><img src="img/${nNo ? 'pip_normal' : 'pip_happy'}.webp" alt=""><h2>${nNo ? 'Слова урока пройдены' : 'Все слова урока знаешь!'}</h2><p class="muted">${nNo ? 'Незнакомые слова попадут в «Повтор ошибок». Можно сразу пройти их ещё раз.' : (wl ? `Дальше — все слова уровня ${wl} с повтором по дням.` : 'Слова урока закреплены.')}</p><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знаю</span></div><div class="no"><b>${nNo}</b><span>не знаю</span></div></div><div class="btns"></div></div>`);
         const bs = $('.btns', end), btn = (t, cls, fn) => { const b = mkEl(`<button class="btn ${cls}" type="button">${t}</button>`); b.onclick = fn; bs.append(b); return b };
         if (nNo) { btn('Ещё раз: незнакомые', 'primary', again); const d = btn('Незнакомые — в мой словарь', '', () => { noL.forEach(w => add(w.i)); d.textContent = 'Добавлено в словарь'; d.disabled = true }) }
         else btn('Пройти снова', '', () => tabWords(c, L, j));
-        bs.append(mkEl(`<a class="btn${nNo ? '' : ' primary'}" href="#vk-w-${wl}">Все слова ${wl} — карточки</a>`)); return end } });
+        if (wl) bs.append(mkEl(`<a class="btn${nNo ? '' : ' primary'}" href="#vk-w-${wl}">Все слова ${wl} — карточки</a>`)); return end } });
       return;
     }
     body.innerHTML = `<p class="small muted" style="margin:0 2px 10px">«+» кладёт слово в «Мой словарь» вместе с переводом.</p>
     <div class="list" id="vkwl">${j.vocab.map((v, i) => `<div class="dw vk-w" data-i="${i}"><div class="grow"><div class="w" lang="de">${esc(v.de)}${v.f ? ` <span class="muted small">· ${esc(v.f)}</span>` : ''}</div><div class="tr">${esc(v.ru)}</div><div class="ex vk-also" data-w="${esc(nw(v.de))}"></div></div>${sayBtn(v.de)}<button class="iconbtn sm vk-add${inDict(v) ? ' on' : ''}" type="button" data-add="${i}" aria-label="В мой словарь">${inDict(v) ? '✓' : '+'}</button></div>`).join('')}</div>
-    <div class="btns" style="margin-top:14px"><button class="btn" id="vkall">Все слова в мой словарь</button><a class="btn" href="#vk-${L.key}-g-pairs">Учить в игре «Пары»</a><a class="btn" href="#vk-w-${WOF[L.lv]}">Все слова ${WOF[L.lv]} — карточки</a></div>`;
+    <div class="btns" style="margin-top:14px"><button class="btn" id="vkall">Все слова в мой словарь</button><a class="btn" href="#vk-${L.key}-g-pairs">Учить в игре «Пары»</a>${WOF[L.lv] ? `<a class="btn" href="#vk-w-${WOF[L.lv]}">Все слова ${WOF[L.lv]} — карточки</a>` : ''}</div>`;
     body.onclick = e => { const b = e.target.closest('[data-add]'); if (b) add(+b.dataset.add) };
     $('#vkall', body).onclick = () => { j.vocab.forEach((_, i) => add(i)); $('#vkall', body).textContent = 'Добавлено в словарь' };
     try { const wm = await wordsLoad(); $$('.vk-also', body).forEach(x => { const o = (wm[x.dataset.w] || []).filter(k => k !== L.key).slice(0, 4); if (o.length) x.innerHTML = 'Ещё в уроках: ' + o.map(k => `<a href="#vk-${k}">${kLabel(k)}</a>`).join(', ') }) } catch (e) { }
@@ -987,7 +1003,7 @@ const VK = (() => {
   function tabGames(c, L, j) {
     const errs = openErr(L.key + '.');
     c.innerHTML = `${errs.length ? `<a class="item fail" href="#vk-${L.key}-err" style="margin-bottom:12px"><img class="ic" src="img/ui_review.webp" alt=""><div class="grow"><div class="t">Повторить ошибки урока</div><div class="s">${errs.length} ${ru(errs.length, 'ошибка', 'ошибки', 'ошибок')}: исправлена после двух верных ответов подряд</div></div><div class="r"><span class="chip bad">${errs.length}</span></div></a>` : ''}
-    <div class="gtiles">${GAMES.filter(g => g.need(j)).map(g => { const p = gameP(L.key, g.k); return `<a class="gtile" href="#vk-${L.key}-g-${g.k}"><span class="ib" style="background:var(--panel-2)"><img src="img/${g.i}.webp" alt=""></span><div class="n">${g.n}</div><div class="s">${g.s}</div>${p && p.t ? `<div class="c">${stars(p.s, p.t)} <b>${p.s}/${p.t}</b></div>` : ''}</a>` }).join('')}</div>`;
+    <div class="gtiles">${GAMES.filter(g => g.need(j) && !(g.k === 'listen' && L.lv === 'GR' && !GR_AU)).map(g => { const p = gameP(L.key, g.k); return `<a class="gtile" href="#vk-${L.key}-g-${g.k}"><span class="ib" style="background:var(--panel-2)"><img src="img/${g.i}.webp" alt=""></span><div class="n">${g.n}</div><div class="s">${g.s}</div>${p && p.t ? `<div class="c">${stars(p.s, p.t)} <b>${p.s}/${p.t}</b></div>` : ''}</a>` }).join('')}</div>`;
   }
   function tabTest(c, L, j) {
     const q = quizP(L.key);
@@ -1048,7 +1064,7 @@ const VK = (() => {
       const img = p === 1 ? 'pip_fire' : good ? 'pip_happy' : 'pip_sad';
       $('#app').innerHTML = topbar(back, esc(title)) + `<div class="start done"><img src="img/${img}.webp" alt=""><h2>${ok} / ${qs.length} · ${pct(ok, qs.length)}%</h2>${stars(ok, qs.length)}
       <p class="muted">${pass == null ? (wrong.length ? 'Ошибки остаются в повторе, пока не ответишь верно два раза подряд.' : 'Без ошибок!') : good ? (p === 1 ? 'Без единой ошибки! Зачёт.' : 'Зачёт! Ошибки ниже, их можно повторить.') : `До зачёта нужно ${Math.round(pass * 100)} %. Посмотри объяснения ниже и попробуй ещё раз.`}</p>
-      ${lkey ? `<p class="small vk-okline">Урок засчитан: видео и урок отмечены как пройденные.${nextL ? ` Урок ${nextL.no} открыт.` : ''}</p>` : ''}
+      ${lkey ? `<p class="small vk-okline">Урок засчитан: видео и урок отмечены как пройденные.${nextL && nextL.lv !== 'GR' ? ` Урок ${nextL.no} открыт.` : ''}</p>` : ''}
       <div class="btns">${nextL ? `<a class="btn go" href="#vk-${nextL.key}">Урок ${nextL.no}${IC.chev}</a>` : ''}${wrong.length ? `<button class="btn primary" id="vkr">Повторить ошибки · ${wrong.length}</button>` : ''}<button class="btn" id="vka">Ещё раз</button>${good && doneHref ? `<a class="btn go" href="#${doneHref}">${doneLabel}${IC.chev}</a>` : `<a class="btn" href="#${back}">Готово</a>`}</div></div>
       ${wrong.length ? `<div class="sec-title">${whereTitle || 'Где это объясняют'}</div><div class="list">${wrong.map(q => whereRow(q)).join('')}</div>` : ''}`;
       const r = $('#vkr'); if (r) r.onclick = () => runQuiz({ title: 'Ошибки: ' + title, back, qs: wrong.map(q => Object.assign({}, q, { opts: q.opts ? shuf(q.opts) : q.opts })), intro: 'Те же вопросы, варианты перемешаны.' });
@@ -1059,11 +1075,12 @@ const VK = (() => {
   }
   function whereRow(q) {
     const L = BYKEY[q.key]; if (!L) return '';
-    const t = q.t != null ? q.t : null; const ans = q.kind === 'build' ? q.a : (q.gap ? q.gap.replace('___', q.a) : q.big ? q.big + ' — ' + q.a : q.a);
-    return `<a class="item" data-vko="${L.key}" href="#vk-${L.key}${t ? '@' + t : ''}"><img class="vk-lvi" src="img/lc_${L.lv.toLowerCase()}.webp" alt="${L.lv}"><div class="grow"><div class="t" lang="de">${esc(ans)}</div><div class="s">Урок ${kLabel(L.key)} · ${esc(L.title)}${t ? ' · смотреть с ' + fmtT(t) : ''}</div></div><div class="r">${IC.chev}</div></a>`;
+    const t = q.t != null ? q.t : null; const ans = q.kind === 'build' || q.kind === 'fix' ? q.a : (q.gap ? q.gap.replace('___', q.a) : q.big ? q.big + ' — ' + q.a : q.a);
+    return `<a class="item" data-vko="${L.key}" href="#vk-${L.key}${t ? '@' + t : ''}"><img class="vk-lvi" src="img/lc_${L.lv.toLowerCase()}.webp" alt="${L.lv}"><div class="grow"><div class="t" lang="de">${esc(ans)}</div><div class="s">Урок ${kLabel(L.key)} · ${esc(L.title)}${t ? (L.lv === 'GR' ? ' · пересмотреть объяснение с ' : ' · смотреть с ') + fmtT(t) : ''}</div></div><div class="r">${IC.chev}</div></a>`;
   }
   function renderQ(box, q, done) {
     if (q.kind === 'build') return renderBuild(box, q, done);
+    if (q.kind === 'fix') return renderFix(box, q, done);
     const gapHtml = q.gap ? `<div class="vk-gap" lang="de">${esc(q.gap).replace('___', '<span class="vk-blank">…</span>')}</div>${q.sub ? `<div class="gp">${esc(q.sub)}</div>` : ''}` : '';
     const long = q.opts.some(o => o.length > 22);
     box.innerHTML = `${q.big ? `<div class="gword${q.big.length > 18 ? ' sm' : ''}"${q.say ? ' lang="de"' : ''}>${esc(q.big)}</div>${q.say ? `<div style="text-align:center">${sayBtn(q.say, ' Послушать')}</div>` : ''}` : ''}${gapHtml}
@@ -1111,7 +1128,7 @@ const VK = (() => {
     const L = BYKEY[key]; if (!L || !L.has) return viewLesson(key);
     let j; try { j = await lesson(key) } catch (e) { return fail() }
     const lvd = await lvLoad(L.lv);
-    const nT = loadOf(L.lv).test, nQ = Math.ceil(nT * .6), items = [...pick(j.quiz.map((_, i) => 'q' + i), nQ), ...pick(j.gaps.map((_, i) => 'g' + i), nT - nQ)];
+    const nT = loadOf(L.lv).test, nF = j.fix && j.fix.length ? 2 : 0, nQ = Math.ceil((nT - nF) * .6), items = [...pick((j.fix || []).map((_, i) => 'f' + i), nF), ...pick(j.quiz.map((_, i) => 'q' + i), nQ), ...pick(j.gaps.map((_, i) => 'g' + i), nT - nF - nQ)];
     const qs = shuf(items).map(it => itemQ(key, j, it, lvd)).filter(Boolean);
     runQuiz({ title: 'Тест · урок ' + kLabel(key), back: 'vk-' + key + '~test', qs, pid: 'vq' + key, pass: PASS, onEnd: () => runLessonTest(key) });
   }
@@ -1122,23 +1139,24 @@ const VK = (() => {
   }
   async function runBlock(lv, b) {
     loading('Пип собирает контрольную…');
-    const ls = lessonsOf(lv).slice((b - 1) * BLOCK, b * BLOCK).map(L => L.key);
-    let pool; try { pool = await poolFor(ls, 15, 'qgvs') } catch (e) { return fail() }
+    const GB = lv === 'GR' ? (IX.grBlocks || [])[b - 1] : null;
+    const ls = GB ? GB[1].filter(k => BYKEY[k] && BYKEY[k].has) : lessonsOf(lv).slice((b - 1) * BLOCK, b * BLOCK).map(L => L.key);
+    let pool; try { pool = await poolFor(ls, 15, lv === 'GR' ? 'qgfs' : 'qgvs') } catch (e) { return fail() }
     const lvd = await lvLoad(lv);
     const by = {}; pool.forEach(([k, it]) => (by[k] || (by[k] = [])).push(it));
     const keys = Object.keys(by); const per = Math.ceil(15 / Math.max(1, keys.length)); let sel = [];
-    keys.forEach(k => { const its = by[k]; const mix = [...pick(its.filter(x => x[0] === 'q' || x[0] === 'g'), Math.ceil(per * .6)), ...pick(its.filter(x => x[0] === 'v' || x[0] === 's'), per)]; sel.push(...mix.slice(0, per).map(it => [k, it])) });
+    keys.forEach(k => { const its = by[k]; const mix = [...pick(its.filter(x => x[0] === 'q' || x[0] === 'g' || x[0] === 'f'), Math.ceil(per * .6)), ...pick(its.filter(x => x[0] === 'v' || x[0] === 's'), per)]; sel.push(...mix.slice(0, per).map(it => [k, it])) });
     sel = shuf(sel).slice(0, 15);
-    runQuiz({ title: `Контрольная · ${lv} блок ${b}`, back: 'vk-' + lv, qs: sel.map(([k, it]) => itemQ(k, lvd[k], it, lvd)).filter(Boolean), pid: 'vb' + lv + '_' + b, pass: PASS, intro: `Вопросы по урокам ${(b - 1) * BLOCK + 1}–${b * BLOCK}: тест, пропуски, слова и сборка предложений.`, onEnd: () => runBlock(lv, b) });
+    runQuiz({ title: GB ? 'Контрольная · ' + GB[0] : `Контрольная · ${lv} блок ${b}`, back: 'vk-' + lv, qs: sel.map(([k, it]) => itemQ(k, lvd[k], it, lvd)).filter(Boolean), pid: 'vb' + lv + '_' + b, pass: PASS, intro: GB ? `Вопросы по блоку «${esc(GB[0])}»: правила, пропуски, ошибки и сборка предложений.` : `Вопросы по урокам ${(b - 1) * BLOCK + 1}–${b * BLOCK}: тест, пропуски, слова и сборка предложений.`, onEnd: () => runBlock(lv, b) });
   }
   async function runFinal(lv) {
     loading('Пип собирает итоговый тест…');
     let lvd; try { lvd = await lvLoad(lv) } catch (e) { return fail() }
     const err = openErr(lv + '_').map(([id]) => { const d = id.indexOf('.'); return [id.slice(0, d), id.slice(d + 1)] }).filter(([k]) => lvd[k]);
-    const pool = await poolFor(Object.keys(lvd), 0, 'qgs');
+    const pool = await poolFor(Object.keys(lvd), 0, lv === 'GR' ? 'qgfs' : 'qgs');
     const sel = [...pick(err, 10)]; const have = new Set(sel.map(x => x.join('.')));
     for (const x of shuf(pool)) { if (sel.length >= 30) break; if (!have.has(x.join('.'))) { sel.push(x); have.add(x.join('.')) } }
-    runQuiz({ title: `Итоговый тест · ${lv}`, back: 'vk-' + lv, qs: shuf(sel).map(([k, it]) => itemQ(k, lvd[k], it, lvd)).filter(Boolean), pid: 'vf' + lv, pass: PASS_FINAL, intro: 'Вопросы по всему уровню. Сначала то, где ты ошибался.', onEnd: () => runFinal(lv) });
+    runQuiz({ title: `Итоговый тест · ${lvName(lv)}`, back: 'vk-' + lv, qs: shuf(sel).map(([k, it]) => itemQ(k, lvd[k], it, lvd)).filter(Boolean), pid: 'vf' + lv, pass: PASS_FINAL, intro: 'Вопросы по всему уровню. Сначала то, где ты ошибался.', onEnd: () => runFinal(lv) });
   }
   async function viewErrors(key) {
     const errs = openErr(key ? key + '.' : '');
@@ -1167,7 +1185,7 @@ const VK = (() => {
       $('#vkag').onclick = () => runGame(key, gk); scrollTo(0, 0);
     };
     const tick = ok => { STREAK = ok ? STREAK + 1 : 0; const g = $('.gstat span'); if (g) g.textContent = STREAK };
-    ({ pairs: gPairs, build: gBuild, listen: gListen, speed: gSpeed, gaps: gGaps, write: gWrite })[gk](box, key, j, lvd, end, tick);
+    ({ pairs: gPairs, build: gBuild, listen: gListen, speed: gSpeed, gaps: gGaps, write: gWrite, fix: gFix })[gk](box, key, j, lvd, end, tick);
     scrollTo(0, 0);
   }
   /* Пары: до 2 раундов по 6 */
@@ -1203,6 +1221,26 @@ const VK = (() => {
   function gBuild(box, key, j, lvd, end, tick) {
     const its = pick(j.sents.map((s, i) => [s, i]).filter(([s]) => { const n = s.de.split(/\s+/).length; return n >= 3 && n <= 10 }), 6);
     seq(box, its.map(([, i]) => itemQ(key, j, 's' + i, lvd)), end, tick);
+  }
+  function gFix(box, key, j, lvd, end, tick) { seq(box, shuf((j.fix || []).map((_, i) => itemQ(key, j, 'f' + i, lvd))).filter(Boolean), end, tick) }
+  /* «Найди ошибку»: слова предложения — кнопки; ошибка = слова, которых нет в исправленном варианте (по общей подпоследовательности) */
+  function fixDiff(s, a) {
+    const cl = w => w.replace(/[.,!?;:…„“"«»]+/g, ''), A = tokens(s), B = tokens(a), x = A.map(cl), y = B.map(cl);
+    const m = x.length, n = y.length, D = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i--) for (let k = n - 1; k >= 0; k--) D[i][k] = x[i] === y[k] ? D[i + 1][k + 1] + 1 : Math.max(D[i + 1][k], D[i][k + 1]);
+    const badA = new Set(), badB = new Set(); let i = 0, k = 0, gap = [];
+    while (i < m || k < n) { if (i < m && k < n && x[i] === y[k]) { i++; k++ } else if (k >= n || (i < m && D[i + 1][k] >= D[i][k + 1])) badA.add(i++); else { gap.push(i); badB.add(k++) } }
+    if (!badA.size) gap.forEach(g => { if (g > 0) badA.add(g - 1); if (g < m) badA.add(g) });   /* слово пропущено: верно — соседние */
+    return { A, B, badA, badB };
+  }
+  function renderFix(box, q, done) {
+    const { A, B, badA, badB } = fixDiff(q.s, q.a);
+    box.innerHTML = `<div class="gp">Найди ошибку и нажми на неё</div><div class="vk-fx" lang="de">${A.map((w, i) => `<button class="vk-tile" type="button" data-i="${i}">${esc(w)}</button>`).join('')}</div><div class="vkfb"></div>`;
+    let fin = false;
+    $('.vk-fx', box).onclick = e => { const b = e.target.closest('[data-i]'); if (!b || fin) return; fin = true; const ok = badA.has(+b.dataset.i);
+      $$('.vk-fx .vk-tile', box).forEach((x, i) => { x.disabled = true; if (badA.has(i)) x.classList.add('vk-fxbad'); if (x === b) x.classList.add(ok ? 'vk-fxhit' : 'vk-fxmiss') });
+      feedback(box, ok, `Правильно: <span lang="de">${B.map((w, i) => badB.has(i) ? `<b class="vk-fxok">${esc(w)}</b>` : esc(w)).join(' ')}</span>`, q.why);
+      done(ok) };
   }
   function gGaps(box, key, j, lvd, end, tick) { seq(box, shuf(j.gaps.map((_, i) => itemQ(key, j, 'g' + i, lvd))), end, tick) }
   function gListen(box, key, j, lvd, end, tick) {
@@ -1274,12 +1312,47 @@ const VK = (() => {
     const byLv = {}; ls.forEach(([L, i]) => (byLv[L.lv] || (byLv[L.lv] = [])).push([L, i]));
     const ex = IX.tagEx[t] || [], sb = ex.filter(x => x[4]), tx = ex.filter(x => !x[4]), ss = IX.tagSent[t] || [];
     const exList = arr => { const g = {}; arr.forEach(x => (g[x[2]] || (g[x[2]] = [])).push(x)); return SITE_ORD.filter(l => g[l]).map(l => `<div class="tiny muted" style="margin:10px 2px 6px;font-weight:800">${LV[l].code}</div><div class="list">${g[l].slice(0, 6).map(([id, slug, lv, n, isSb]) => exRow(id, slug, lv, isSb ? `${n} ${ru(n, 'пропуск', 'пропуска', 'пропусков')} на эту тему` : `${n} ${ru(n, 'пример', 'примера', 'примеров')} в тексте`)).join('')}</div>`).join('') };
+    const gr = ls.filter(([L]) => L.lv === 'GR');
     $('#app').innerHTML = topbar('vk-g', esc(T[1])) + `<h2 class="vk-h">${esc(T[1])}</h2><p class="muted" style="margin:4px 2px 8px">${esc(T[0])}</p>
     ${T[2].length ? `<div class="row wrap" style="gap:6px;margin-bottom:6px">${T[2].map(p => `<span class="chip gold">${esc(p)}</span>`).join('')}</div>` : ''}
-    <div class="sec-title">Где объясняют</div>${ls.length ? LVS.filter(l => byLv[l]).map(l => `<div class="tiny muted" style="margin:10px 2px 6px;font-weight:800">${l} · ${LVN[l]}</div><div class="list">${byLv[l].map(([L, i]) => lessonRow(L).replace('<div class="r">', i ? '<div class="r"><span class="chip">попутно</span>' : '<div class="r">')).join('')}</div>`).join('') : '<p class="small muted">Уроков на эту тему пока нет: часть расшифровок ещё готовится.</p>'}
+    ${gr.length ? `<div class="sec-title">Объясняет Yehor · грамматика</div><div class="list" id="vkgrl">${gr.map(([L]) => lessonRow(L)).join('')}</div>` : ''}
+    <div class="sec-title">${gr.length ? 'Ещё в видеокурсе' : 'Где объясняют'}</div>${ls.length ? LVS.filter(l => byLv[l]).map(l => `<div class="tiny muted" style="margin:10px 2px 6px;font-weight:800">${l} · ${LVN[l]}</div><div class="list">${byLv[l].map(([L, i]) => lessonRow(L).replace('<div class="r">', i ? '<div class="r"><span class="chip">попутно</span>' : '<div class="r">')).join('')}</div>`).join('') : '<p class="small muted">Уроков на эту тему пока нет: часть расшифровок ещё готовится.</p>'}
     ${ss.length ? `<div class="sec-title">В настоящих заданиях</div><div class="card vk-real">${ss.map(([s, id, slug, lv]) => { const h = exHref(slug, id); return `<div class="vk-rs"><span lang="de">${esc(s)}</span> ${h ? `<a class="tiny" href="${h}">${lv.toUpperCase()} · ${esc(exTitle(id))}</a>` : ''}</div>` }).join('')}</div>` : ''}
     ${sb.length ? `<div class="sec-title">Sprachbausteine на эту тему</div>${exList(sb)}` : ''}
     ${tx.length ? `<div class="sec-title">Тексты экзамена с этой конструкцией</div>${exList(tx)}` : ''}`;
+    if (gr.length) lvLoad('GR').then(d => gr.forEach(([L]) => { const a = $(`#vkgrl a[href="#vk-${L.key}"]`), f = d[L.key] && fragOf(L, d[L.key], t); if (!a || !f || !f.exact) return; a.setAttribute('href', `#vk-${L.key}@${f.a}`); const sb = $('.s', a); if (sb) sb.insertAdjacentHTML('afterbegin', `<b>Тема с ${fmtT(f.a)}</b> · `) })).catch(() => { });
+    scrollTo(0, 0);
+  }
+
+  /* ---------- ГРАММАТИКА (GR): 81 видео Deutsch mit Yehor по 11 блокам тем; все уроки открыты ---------- */
+  const grLast = () => { const k = LS.get('vkgrlast:' + nkey(NICK)); return k && BYKEY[k] ? BYKEY[k] : null };
+  function grStat() { const ls = IX ? lessonsOf('GR') : []; return { ls, d: ls.filter(L => passed(L.key)).length, L: grLast() } }
+  function grItem() {
+    const { ls, d, L } = grStat(); if (!ls.length) return '';
+    return `<a class="item vk-gri" href="#vk-GR"><img class="ic" src="img/lc_gr.webp" alt=""><div class="grow"><div class="t">Грамматика с нуля · ${nf(ls.length)} ${ru(ls.length, 'урок', 'урока', 'уроков')}</div><div class="s">${L ? 'Последний: ' + esc(L.title) : 'Правила по темам: видео, конспект, игры и «Найди ошибку»'}</div>${d ? `<div class="bar thin" style="margin-top:6px"><i style="width:${pct(d, ls.length)}%"></i></div>` : ''}</div><div class="r">${d ? `<span class="chip ok">${nf(d)}</span>` : ''}${IC.chev}</div></a>`;
+  }
+  function grTile() {
+    const { ls, d, L } = grStat(); if (!ls.length) return '';
+    return `<a class="vk-bn vk-grb" href="#vk-${L ? L.key : 'GR'}"><div class="k">${nf(ls.length)} ${ru(ls.length, 'урок', 'урока', 'уроков')} · Deutsch mit Yehor</div><div class="t">Грамматика <em>с нуля</em></div><div class="s">${L ? `Продолжить: ${esc(L.title)}` : 'Каждое правило: видео, конспект, игры и «Найди ошибку»'}</div><div class="rw"><span class="cta">${IC.play}${L ? 'Смотреть' : 'Начать'}</span>${d ? `<div class="pr"><i><b style="width:${pct(d, ls.length)}%"></b></i><small>пройдено ${nf(d)} из ${nf(ls.length)}</small></div>` : ''}</div><img src="img/lc_gr.webp" alt=""></a>${L ? '<a class="tiny" href="#vk-GR" style="grid-column:1/-1;display:inline-block;margin:0 2px">Все темы грамматики →</a>' : ''}`;
+  }
+  function grMore(L) {
+    if (L.lv === 'GR') return '<span class="tiny muted" style="flex-basis:100%">Видео: YouTube-канал Deutsch mit Yehor</span>';
+    const t = L.tags.find(x => x !== 'wortschatz' && x !== 'redemittel'), G = t && grFor(t);
+    return G ? `<a class="chip gold" href="#vk-${G.key}" title="${esc(G.title)}">Правило подробно: грамматика ${G.no}</a>` : '';
+  }
+  function viewGrammar() {
+    const { ls, d, L } = grStat(), has = ls.filter(x => x.has), fin = pr('vfGR'), B = IX.grBlocks || [];
+    const next = L && !passed(L.key) ? L : has.find(x => !passed(x.key));
+    $('#app').innerHTML = topbar('vk', 'Грамматика') + `
+    <div class="start"><img class="vk-lvi big" src="img/lc_gr.webp" alt=""><div class="grow"><div class="row between"><b>${nf(d)} из ${nf(ls.length)} пройдено</b><span class="tiny muted">${has.length < ls.length ? `готово ${has.length} из ${ls.length}` : ''}</span></div><div class="bar" style="margin-top:8px"><i style="width:${pct(d, ls.length)}%"></i></div></div>
+    <div class="btns">${next ? `<a class="btn primary" href="#vk-${next.key}">${IC.play}${next === L ? 'Продолжить' : d ? 'Следующая тема' : 'Начать'} · ${esc(next.title)}</a>` : has.length ? '<a class="btn primary" href="#vk-GR-final">Итоговый тест грамматики</a>' : ''}<a class="btn" href="#vk-g">Темы и задания экзамена</a></div>
+    <p class="tiny muted">Все уроки открыты: начинай с любой темы. Урок засчитан, когда мини-тест сдан на 70 % и выше. В каждом блоке есть контрольная, в конце — итоговый тест. Видео — YouTube-канал Deutsch mit Yehor, конспекты и упражнения собраны по расшифровкам уроков.</p></div>
+    ${B.map(([name, keys], bi) => {
+      const bl = keys.map(k => BYKEY[k]).filter(Boolean), bh = bl.filter(x => x.has).length, bd = bl.filter(x => passed(x.key)).length, bp = pr('vbGR_' + (bi + 1));
+      return `<div class="sec-title">${bi + 1}. ${esc(name)}<span class="tiny muted" style="margin-left:8px;font-weight:700">${bd} / ${bl.length}</span></div><div class="list">${bl.map(x => lessonRow(x)).join('')}
+      ${bh >= 2 ? `<a class="item vk-blk${bp && bp.done ? ' done' : ''}" href="#vk-GR-b${bi + 1}"><img class="ic" src="img/vk_test.webp" alt=""><div class="grow"><div class="t">Контрольная: ${esc(name)}</div><div class="s">15 вопросов по ${bh} ${ru(bh, 'уроку', 'урокам', 'урокам')} блока${bh < bl.length ? ` (готовы ${bh} из ${bl.length})` : ''}</div></div><div class="r">${bp && bp.t ? `<span class="chip ${bp.done ? 'ok' : 'bad'}">${pct(bp.s, bp.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}</div>`;
+    }).join('')}
+    ${has.length >= 5 ? `<div class="sec-title">Итог</div><a class="item vk-blk${fin && fin.done ? ' done' : ''}" href="#vk-GR-final"><img class="ic" src="img/ui_win.webp" alt=""><div class="grow"><div class="t">Итоговый тест грамматики</div><div class="s">30 вопросов по всем темам, сначала из твоих ошибок · зачёт 75 %</div></div><div class="r">${fin && fin.t ? `<span class="chip ${fin.done ? 'ok' : 'bad'}">${pct(fin.s, fin.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}`;
     scrollTo(0, 0);
   }
 
@@ -1312,28 +1385,30 @@ const VK = (() => {
     auInstall(); queueMicrotask(() => { try { homeHead() } catch (e) { } });
     const tile = (L, d, all) => { const pct = all ? Math.round(d / all * 100) : 0;
       return `<a class="vk-bn" href="#vk${L ? '-' + L.key : ''}"><div class="k">${nf(all || 399)} видеоуроков · A00–C1</div><div class="t">Немецкий за <em>50 уроков</em></div><div class="s">${L ? `Продолжить: урок ${kLabel(L.key)} · ${esc(L.title)}` : 'Видео, конспект, игры и тест к каждому уроку'}</div><div class="rw"><span class="cta">${IC.play}${L ? 'Смотреть' : 'Начать'}</span>${d ? `<div class="pr"><i><b style="width:${pct}%"></b></i><small>пройдено ${nf(d)} из ${nf(all)}</small></div>` : ''}</div><img src="img/vk_bn_fg.webp" alt=""></a>${L ? `<a class="tiny" href="#vk" style="grid-column:1/-1;display:inline-block;margin:0 2px">Все уровни курса →</a>` : ''}` };
-    const draw = () => { const el = $('#vkhome'); if (!el || !IX) return; const lk = lastKey(); el.innerHTML = tile(lk && BYKEY[lk], IX.lessons.filter(x => passed(x[0])).length, IX.lessons.length) };
+    const draw = () => { const el = $('#vkhome'); if (!el || !IX) return; const lk = lastKey(), L = lk && BYKEY[lk] && BYKEY[lk].lv !== 'GR' ? BYKEY[lk] : null, vk = IX.lessons.filter(x => lvOf(x[0]) !== 'GR'); el.innerHTML = tile(L, vk.filter(x => passed(x[0])).length, vk.length) + grTile() };
     load().then(draw).catch(() => { });
-    return `<div class="vk-sec"><h2>Учу язык с нуля</h2><p>Видеоуроки от A00 до C1 с вопросами и тестами.</p></div><div id="vkhome" class="levels">${tile(null, 0, 0)}</div>`;
+    return `<div class="vk-sec"><h2>Учу язык с нуля</h2><p>Видеоуроки от A00 до C1 и грамматика по темам — с вопросами и тестами.</p></div><div id="vkhome" class="levels">${tile(null, 0, 0)}</div>`;
   }
   /* подходящий урок по теме: главный тег, ближе к уровню задания, с данными */
-  function lessonsForTag(t, siteLv, n = 2) {
-    const want = { a1: ['A1', 'A0', 'A00', 'A2'], a2: ['A2', 'A1', 'B1'], b1: ['B1', 'A2', 'B2'], b2: ['B2', 'B1', 'C1'] }[siteLv] || LVS;
-    return (BYTAG[t] || []).filter(([L]) => L.has).sort((a, b) => a[1] - b[1] || (want.indexOf(a[0].lv) + 9) % 9 - (want.indexOf(b[0].lv) + 9) % 9 || a[0].no - b[0].no).slice(0, n).map(x => x[0]);
+  /* урок грамматики по теме: где этот пункт объясняют (tg в конспекте), сначала уроки, где тема главная; короче отрывок — точнее */
+  function lessonsForTag(t, grd, n = 1) {
+    const clip = L => { const N = grd && grd[L.key] && grd[L.key].notes; if (!N) return 0; const f = fragOf(L, grd[L.key], t); return f.exact ? f.b - f.a : 0 };
+    return (BYTAG[t] || []).filter(([L]) => L.has && L.lv === 'GR' && clip(L) > 0).sort((a, b) => a[1] - b[1] || a[0].no - b[0].no).slice(0, n).map(x => x[0]);
   }
+  function grFor(t) { const r = (BYTAG[t] || []).filter(([L]) => L.has && L.lv === 'GR').sort((a, b) => a[1] - b[1] || a[0].no - b[0].no)[0]; return r ? r[0] : null }
   /* после проверки задания: неверные пропуски → тема → урок; для текстов — грамматика текста */
   async function afterEx(s, r, box) {
     if (!box) return;
-    try { await load(); await examLoad() } catch (e) { return }
+    let grd; try { await load(); await examLoad(); grd = await lvLoad('GR') } catch (e) { return }
     const g = EXM.g[r.i], wrongN = $$('.gap.wrong[data-n]').map(b => b.dataset.n);
     let cnt = {};
     if (g) { (wrongN.length ? wrongN : Object.keys(g)).forEach(n => (g[n] || []).slice(0, 1).forEach(t => cnt[t] = (cnt[t] || 0) + 1)) }
     else (EXM.x[r.i] || []).forEach(([t, c]) => cnt[t] = c);
     const tags = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(x => x[0]).filter(t => t !== 'wortschatz' && t !== 'redemittel');
-    const rows = tags.map(t => [t, lessonsForTag(t, s.lv)]).filter(x => x[1].length).slice(0, 3);
+    const rows = tags.map(t => [t, lessonsForTag(t, grd)]).filter(x => x[1].length).slice(0, 3);
     if (!rows.length) return;
     const head = g ? (wrongN.length ? 'Повтори правило: ошибки в пропусках на эти темы' : 'Грамматика в этих пропусках') : 'Грамматика в этом тексте';
-    const card = (t, L) => `<div class="vk-gc" data-k="${L.key}" data-tag="${t}"><img class="vk-lvi" src="img/lc_${L.lv.toLowerCase()}.webp" alt="${L.lv}"><div class="grow"><a class="vk-gck" href="#vk-g-${t}">${esc(IX.tags[t][1])}${g && wrongN.length ? ` · ${cnt[t]}` : ''}</a><a class="vk-gcn" href="#vk-${L.key}" data-vko="${L.key}">${esc(L.title)}</a><div class="vk-gcs">Урок ${kLabel(L.key)}<span data-fr></span></div></div><button class="vk-gp" type="button" aria-label="Смотреть тему здесь">${vIc(VIC.play, 20)}</button><div class="vk-gv" hidden></div></div>`;
+    const card = (t, L) => `<div class="vk-gc" data-k="${L.key}" data-tag="${t}"><img class="vk-lvi" src="img/lc_${L.lv.toLowerCase()}.webp" alt="${L.lv}"><div class="grow"><a class="vk-gck" href="#vk-g-${t}">${esc(IX.tags[t][1])}${g && wrongN.length ? ` · ${cnt[t]}` : ''}</a><a class="vk-gcn" href="#vk-${L.key}" data-vko="${L.key}">${esc(L.title)}</a><div class="vk-gcs">Грамматика · урок ${L.no}<span data-fr></span></div></div><button class="vk-gp" type="button" aria-label="Смотреть тему здесь">${vIc(VIC.play, 20)}</button><div class="vk-gv" hidden></div></div>`;
     box.insertAdjacentHTML('beforeend', `<div class="vk-link vk-gx"><div class="vk-gxh"><img src="img/pip_normal.webp" alt="">${head}</div>${rows.map(([t, ls]) => ls.map(L => card(t, L)).join('')).join('')}</div>`);
     const blk = box.lastElementChild, FR = {};
     const frag = async c => { const k = c.dataset.k + '|' + c.dataset.tag; if (FR[k]) return FR[k]; const L = BYKEY[c.dataset.k]; let fr = { a: 0, b: Math.min(L.dur, 300) };
@@ -1366,6 +1441,8 @@ const VK = (() => {
   }
   /* отрывок урока по теме: пункт конспекта, в заголовке или тексте которого есть слова из названия темы */
   function fragOf(L, j, t) {
+    const N = j && j.notes, i = N ? N.findIndex(n => (n.tg || []).includes(t)) : -1;
+    if (i >= 0) { let k = i; while (k + 2 < N.length && (N[k + 1].tg || []).includes(t) && N[k + 2].t - N[i].t <= 300) k++;   /* соседние пункты той же темы — вместе, но отрывок не длиннее 5 минут */ const a = N[i].t | 0, b = k + 1 < N.length ? N[k + 1].t | 0 : L.dur; return { a, b: Math.min(L.dur, Math.max(b, a + 45)), exact: 1 } }
     const sg = j && j.notes ? segsOf(L, j) : []; if (!sg.length) return { a: 0, b: Math.min(L.dur, 300) };
     const T = IX.tags[t] || [], ws = [...new Set(((T[0] || '') + ' ' + (T[1] || '')).toLowerCase().match(/[a-zäöüßа-яё]{4,}/g) || [])];
     let best = 0, bs = 0;
@@ -1893,6 +1970,10 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 .vk-line.ok{background:var(--ok-bg);box-shadow:inset 0 0 0 2px var(--ok)}.vk-line.no{background:var(--warn-bg);box-shadow:inset 0 0 0 2px var(--warn-edge)}
 .vk-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .vk-tile{border:0;border-radius:12px;padding:9px 12px;font-weight:720;font-size:16px;background:var(--panel);box-shadow:0 3px 0 var(--line);cursor:pointer}
+.vk-fx{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 6px}.vk-fx .vk-tile{color:inherit}.vk-fx .vk-tile:disabled{cursor:default}.vk-fx .vk-tile.vk-fxbad,.vk-fx .vk-tile.vk-fxbad:disabled{background:var(--warn-bg);color:var(--warn-edge);box-shadow:0 3px 0 var(--warn-edge);text-decoration:line-through 2px}.vk-fx .vk-tile.vk-fxhit,.vk-fx .vk-tile.vk-fxhit:disabled{background:var(--ok-bg);color:var(--ok-text,inherit);box-shadow:0 3px 0 var(--ok-edge);text-decoration:line-through 2px}.vk-fx .vk-tile.vk-fxmiss,.vk-fx .vk-tile.vk-fxmiss:disabled{box-shadow:0 3px 0 var(--warn-edge);outline:2px dashed var(--warn-edge);outline-offset:1px}.vk-fxok{color:var(--ok-edge)}
+.vk-bn.vk-grb{min-height:132px;margin-top:12px;padding-right:200px;background:linear-gradient(90deg,#17233f 0,#17233f calc(100% - 230px),#22335c 100%);box-shadow:inset 0 0 0 1.5px #4d6fb8}.vk-bn.vk-grb img{height:76%;top:12%;right:34px}.vk-bn.vk-grb .k{color:#8fb2ff}.vk-bn.vk-grb .t em{color:#ffb15c}.vk-bn.vk-grb .cta{background:#ffb15c}.vk-bn.vk-grb .pr b{background:#ffb15c}
+@media(max-width:640px){#app .vk-bn.vk-grb{grid-template-columns:minmax(0,1fr) 32%;background:linear-gradient(90deg,#17233f 0,#17233f 70%,#22335c 100%)}#app .vk-bn.vk-grb img{height:84px;top:12px;right:10px}#app .vk-bn.vk-grb .t{min-height:0}#app .vk-bn.vk-grb .s{grid-column:1;margin-top:8px}#app .vk-bn.vk-grb .rw{margin-top:14px}}
+.vk-gri .ic{object-fit:contain}
 .vk-tile:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}.vk-tile.used{opacity:.25;box-shadow:0 2px 0 var(--line)}
 .vk-pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vk-pairs>div{display:flex;flex-direction:column;gap:8px}
 .vk-pc{border:0;border-radius:14px;padding:12px 10px;min-height:54px;font-weight:720;font-size:15px;background:var(--panel);box-shadow:0 4px 0 var(--line);cursor:pointer;line-height:1.25;overflow-wrap:anywhere}
