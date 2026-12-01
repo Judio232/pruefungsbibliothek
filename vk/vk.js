@@ -1231,21 +1231,32 @@ const VK = (() => {
     const card = (t, L) => `<div class="vk-gc" data-k="${L.key}" data-tag="${t}"><img class="vk-lvi" src="img/lc_${L.lv.toLowerCase()}.webp" alt="${L.lv}"><div class="grow"><a class="vk-gck" href="#vk-g-${t}">${esc(IX.tags[t][1])}${g && wrongN.length ? ` · ${cnt[t]}` : ''}</a><a class="vk-gcn" href="#vk-${L.key}" data-vko="${L.key}">${esc(L.title)}</a><div class="vk-gcs">Урок ${kLabel(L.key)}<span data-fr></span></div></div><button class="vk-gp" type="button" aria-label="Смотреть тему здесь">${vIc(VIC.play, 20)}</button><div class="vk-gv" hidden></div></div>`;
     box.insertAdjacentHTML('beforeend', `<div class="vk-link vk-gx"><div class="vk-gxh"><img src="img/pip_normal.webp" alt="">${head}</div>${rows.map(([t, ls]) => ls.map(L => card(t, L)).join('')).join('')}</div>`);
     const blk = box.lastElementChild, FR = {};
-    const frag = async c => { const k = c.dataset.k + '|' + c.dataset.tag; if (FR[k]) return FR[k]; const L = BYKEY[c.dataset.k]; let fr = { a: 0, b: Math.min(L.dur, 300) }; try { fr = fragOf(L, await lesson(L.key), c.dataset.tag) } catch (e) { } return FR[k] = fr };
-    const shut = c => { c.classList.remove('on'); const v = $('.vk-gv', c); v.hidden = true; v.innerHTML = ''; $('.vk-gp', c).innerHTML = vIc(VIC.play, 20) };
-    $$('.vk-gc', blk).forEach(c => frag(c).then(fr => { const L = BYKEY[c.dataset.k], sp = $('[data-fr]', c); if (sp) sp.textContent = ` · тема с ${fmtT(fr.a)}, ${Math.max(1, Math.round((fr.b - fr.a) / 60))} мин`;
+    const frag = async c => { const k = c.dataset.k + '|' + c.dataset.tag; if (FR[k]) return FR[k]; const L = BYKEY[c.dataset.k]; let fr = { a: 0, b: Math.min(L.dur, 300) };
+      try { fr = fragOf(L, await lesson(L.key), c.dataset.tag); fr.subs = await subLoad(L).catch(() => null);
+        /* тема с самого начала урока: пропускаем приветствие («Друзья, привет… ставьте лайк») по субтитрам */
+        if (fr.a < 2 && fr.subs) { const hi = /привет|приветству|канал|плейлист|лайк|подпис|уровен|уровн|продолжаем/i; const s1 = fr.subs.find(x => x[0] / 10 < 40 && !hi.test(x[2])); if (s1 && s1[0] / 10 > 4 && s1[0] / 10 < fr.b - 30) fr.a = Math.floor(s1[0] / 10) } } catch (e) { }
+      return FR[k] = fr };
+    const shut = c => { c.classList.remove('on'); const v = $('.vk-gv', c); if (v._off) v._off(); v.hidden = true; v.innerHTML = ''; $('.vk-gp', c).innerHTML = vIc(VIC.play, 20) };
+    $$('.vk-gc', blk).forEach(c => frag(c).then(fr => { const L = BYKEY[c.dataset.k], sp = $('[data-fr]', c); if (sp) sp.textContent = ` · отрывок ${fmtT(fr.a)}–${fmtT(fr.b)}`;
       /* в окне Claude встроить YouTube нельзя: стрелка открывает этот отрывок на YouTube */
       if (NOEMBED()) { const b = $('.vk-gp', c); if (b && b.tagName === 'BUTTON') b.outerHTML = `<a class="vk-gp" target="_blank" rel="noopener" aria-label="Смотреть тему на YouTube" href="https://www.youtube.com/watch?v=${esc(L.yt)}&t=${fr.a | 0}s">${vIc(VIC.play, 20)}</a>` } }));
     blk.addEventListener('click', async e => {
-      const again = e.target.closest('[data-again]'); const b = e.target.closest('button.vk-gp'); if (!b && !again) return;
-      const c = (b || again).closest('.vk-gc'), L = BYKEY[c.dataset.k], v = $('.vk-gv', c);
-      if (b && c.classList.contains('on')) return shut(c);
+      const b = e.target.closest('button.vk-gp'); if (!b) return;
+      const c = b.closest('.vk-gc'), L = BYKEY[c.dataset.k], v = $('.vk-gv', c);
+      if (c.classList.contains('on')) return shut(c);
       const fr = await frag(c); $$('.vk-gc.on', blk).forEach(shut);
       if (typeof stopAudio === 'function') stopAudio();
       c.classList.add('on'); v.hidden = false; $('.vk-gp', c).innerHTML = '✕';
-      const more = `<a class="btn small primary" href="#vk-${L.key}@${fr.b | 0}" data-vko="${L.key}">Смотреть урок дальше</a>`;
-      v.innerHTML = `<div class="vk-gvf"><iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(L.title)}" src="https://www.youtube-nocookie.com/embed/${esc(L.yt)}?enablejsapi=1&autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&start=${fr.a | 0}&end=${Math.ceil(fr.b)}&origin=${encodeURIComponent(location.origin)}"></iframe><div class="vk-gvo" hidden><b>Тема закончилась</b><div class="btns">${more}<button class="btn small" type="button" data-again>Ещё раз</button></div></div></div><div class="vk-gvr"><span class="tiny muted">Отрывок ${fmtT(fr.a)}–${fmtT(fr.b)}</span><a class="vk-gvm" href="#vk-${L.key}@${fr.a | 0}" data-vko="${L.key}">Открыть урок целиком →</a></div>`;
-      miniWatch($('iframe', v), L, fr, v); setTimeout(() => v.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+      const rest = Math.max(0, Math.round((L.dur - (fr.b - fr.a)) / 60));
+      v.innerHTML = `<div class="vk-video vk-mini" tabindex="0"><iframe title="${esc(L.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${ytSrc(L, fr.a, 1)}"></iframe>
+        <div class="vp"><img class="vp-poster" alt="" src="https://i.ytimg.com/vi/${esc(L.yt)}/hq720.jpg"><div class="vp-click"></div>
+          <button class="vp-big" type="button" aria-label="Смотреть">${vIc(VIC.play, 34)}</button><div class="vp-raw" hidden>Нажми на видео ещё раз</div>
+          <div class="vp-subs empty"><div class="vp-line"></div></div>
+          <div class="vp-bar"><div class="vp-seek" role="slider" aria-label="Перемотка отрывка" tabindex="0"><div class="track"><div class="fill"></div></div><div class="knob"></div></div>
+            <div class="vp-row"><button type="button" data-a="play" aria-label="Пуск или пауза">${vIc(VIC.play)}</button><button type="button" data-a="back" aria-label="Назад на 10 секунд">${vIc(VIC.back)}</button><button type="button" data-a="fwd" aria-label="Вперёд на 10 секунд">${vIc(VIC.fwd)}</button><span class="vp-time">0:00</span><span class="vp-sp"></span><button type="button" data-a="subs" aria-label="Субтитры" aria-pressed="true">${vIc(VIC.sub)}</button><button type="button" data-a="fs" aria-label="На весь экран">${vIc(VIC.fs)}</button></div></div></div>
+        <div class="vk-gvo" hidden><img src="img/pip_happy.webp" alt=""><b>Тема разобрана!</b><span>В уроке ещё ${rest} мин: примеры и упражнения.</span><div class="btns"><a class="btn small primary" href="#vk-${L.key}@${fr.b | 0}" data-vko="${L.key}">Смотреть урок дальше</a><button class="btn small" type="button" data-again>Ещё раз</button></div></div></div>
+        <div class="vk-gvr"><span class="tiny muted">Отрывок ${fmtT(fr.a)}–${fmtT(fr.b)} из урока ${kLabel(L.key)}</span><a class="vk-gvm" href="#vk-${L.key}@${fr.a | 0}" data-vko="${L.key}">Открыть урок целиком →</a></div>`;
+      miniPlayer(v, L, fr); setTimeout(() => v.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
     });
   }
   /* отрывок урока по теме: пункт конспекта, в заголовке или тексте которого есть слова из названия темы */
@@ -1256,18 +1267,55 @@ const VK = (() => {
     sg.forEach((x, k) => { const nt = j.notes[x.i] || {}, h = String(x.h || '').toLowerCase(), txt = (nt.x || '').toLowerCase(); let sc = 0; ws.forEach(w => { if (h.includes(w)) sc += 3; else if (txt.includes(w)) sc += 1 }); if (sc > bs) { bs = sc; best = k } });
     return { a: sg[best].a | 0, b: Math.min(L.dur, Math.max(sg[best].b, sg[best].a + 45)) };
   }
-  /* маленький плеер отрывка: по окончании темы — кнопка «дальше», ушёл по времени за тему — открываем страницу урока с этого места */
-  function miniWatch(f, L, fr, v) {
-    const post = o => { try { f.contentWindow.postMessage(JSON.stringify(o), '*') } catch (e) { } };
-    let n = 0; const hs = setInterval(() => { if (!f.isConnected || ++n > 40) return clearInterval(hs); post({ event: 'listening', id: 'vkg', channel: 'widget' }) }, 700);
+  /* свой маленький плеер отрывка (тот же вид, что у плеера урока): перемотка только внутри отрывка, субтитры, в конце — совет открыть урок целиком */
+  function miniPlayer(v, L, fr) {
+    const box = $('.vk-video', v), f = $('iframe', v), vp = $('.vp', v), seek = $('.vp-seek', vp), ov = $('.vk-gvo', v), len = Math.max(1, fr.b - fr.a);
+    let cur = fr.a, st = -1, done = false, si = 0, subOn = LS.get('vksub') !== '0', idleT = 0, playT = 0, n = 0;
+    const post = o => { try { f.contentWindow.postMessage(JSON.stringify(o), '*') } catch (e) { } }, cmd = (func, args = []) => post({ event: 'command', func, args });
+    const playing = () => st === 1 || st === 3;
+    const wake = () => { vp.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (playing() && ov.hidden && vp.isConnected) vp.classList.add('idle') }, 2800) };
+    const ui = () => {
+      const pr = Math.max(0, Math.min(1, (cur - fr.a) / len)) * 100;
+      $('.fill', vp).style.width = pr + '%'; $('.knob', vp).style.left = pr + '%';
+      $('.vp-time', vp).textContent = fmtT(Math.max(0, Math.min(len, cur - fr.a))) + ' / ' + fmtT(len);
+      $('[data-a="play"]', vp).innerHTML = vIc(playing() ? VIC.pause : VIC.play);
+      $('[data-a="subs"]', vp).setAttribute('aria-pressed', subOn ? 'true' : 'false'); $('[data-a="subs"]', vp).hidden = !fr.subs;
+      $('.vp-big', vp).hidden = playing() || !ov.hidden;
+      if (playing()) { const po = $('.vp-poster', vp); if (po) po.remove(); vp.classList.remove('raw'); $('.vp-raw', vp).hidden = true; clearTimeout(playT) } else vp.classList.remove('idle');
+      const sb = $('.vp-subs', vp); let line = '';
+      if (fr.subs && subOn && ov.hidden) { const S = fr.subs, t = cur * 10; let i = si; if (i >= S.length || S[i][0] > t) i = 0; while (i + 1 < S.length && S[i + 1][0] <= t) i++; si = i; if (S[i] && S[i][0] <= t && t < S[i][1] + 4) line = S[i][2] }
+      if (sb.dataset.t !== line) { sb.dataset.t = line; sb.classList.toggle('empty', !line); $('.vp-line', sb).innerHTML = subHtml(line) }
+    };
+    const end = () => { if (done) return; done = true; cmd('pauseVideo'); st = 2; cur = fr.b; if (document.fullscreenElement === box) document.exitFullscreen(); ov.hidden = false; ui() };
+    const seekTo = t => { t = Math.max(fr.a, Math.min(fr.b - 1, t)); cur = t; cmd('seekTo', [t, true]); ui() };
+    const play = () => { cmd('playVideo'); clearTimeout(playT); playT = setTimeout(() => { if (!playing() && vp.isConnected) { vp.classList.add('raw'); $('.vp-raw', vp).hidden = false } }, 1800) };
+    const toggle = () => { if (!ov.hidden) return; if (playing()) cmd('pauseVideo'); else play(); wake() };
+    const hs = setInterval(() => { if (!f.isConnected || ++n > 40) return clearInterval(hs); post({ event: 'listening', id: 'vkg', channel: 'widget' }) }, 700);
     const h = e => {
-      if (!f.isConnected) { removeEventListener('message', h); clearInterval(hs); return }
+      if (!f.isConnected) return off();
       if (e.source !== f.contentWindow) return; let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data } catch (er) { return }
       const inf = d && d.info; if (!inf) return; clearInterval(hs);
-      if (inf.currentTime != null && inf.currentTime > fr.b + 4 && L.dur - fr.b > 15) { removeEventListener('message', h); OPEN1 = L.key; location.hash = '#vk-' + L.key + '@' + (inf.currentTime | 0); return }
-      if (inf.playerState === 0) { const o = $('.vk-gvo', v); if (o) o.hidden = false }
+      if (inf.playerState != null && !done) st = inf.playerState;
+      if (inf.currentTime != null && !done) { cur = inf.currentTime; if (cur >= fr.b - .3 || st === 0) return end(); if (cur < fr.a - 3) cmd('seekTo', [fr.a, true]) }
+      ui();
     };
-    addEventListener('message', h);
+    const off = () => { removeEventListener('message', h); clearInterval(hs); clearTimeout(idleT); clearTimeout(playT) };
+    v._off = off; addEventListener('message', h);
+    if (matchMedia('(hover: none), (pointer: coarse)').matches) vp.classList.add('raw');   /* на телефоне первый тап должен попасть в сам YouTube, иначе видео не стартует */
+    $('.vp-click', vp).onclick = toggle; $('.vp-big', vp).onclick = toggle; box.onpointermove = wake; box.onpointerdown = wake;
+    $('.vp-row', vp).onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a; wake();
+      if (a === 'play') toggle(); else if (a === 'back') seekTo(cur - 10); else if (a === 'fwd') seekTo(cur + 10);
+      else if (a === 'subs') { subOn = !subOn; LS.set('vksub', subOn ? '1' : '0'); ui() }
+      else if (a === 'fs') { if (document.fullscreenElement) document.exitFullscreen(); else if (box.requestFullscreen) box.requestFullscreen().then(() => { try { screen.orientation.lock('landscape').catch(() => { }) } catch (er) { } }).catch(() => { }) } };
+    if (!document.fullscreenEnabled) $('[data-a="fs"]', vp).hidden = true;
+    const frac = e => { const r = seek.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) };
+    let drag = false;
+    seek.onpointerdown = e => { if (!ov.hidden) return; drag = true; try { seek.setPointerCapture(e.pointerId) } catch (er) { } seekTo(fr.a + frac(e) * len) };
+    seek.onpointermove = e => { if (drag) seekTo(fr.a + frac(e) * len) };
+    seek.onpointerup = seek.onpointercancel = () => { drag = false };
+    box.onkeydown = e => { if (!ov.hidden) return; if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle() } else if (e.key === 'ArrowLeft') { e.preventDefault(); seekTo(cur - 5) } else if (e.key === 'ArrowRight') { e.preventDefault(); seekTo(cur + 5) } };
+    $('[data-again]', ov).onclick = () => { done = false; ov.hidden = true; seekTo(fr.a); play() };
+    ui();
   }
   function profileStats() {
     const ent = Object.entries(P).filter(([id]) => id[0] === 'v');
@@ -1426,6 +1474,10 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+.vk-mini{border-radius:12px;box-shadow:none}.vk-mini .vk-gvo{z-index:5;gap:8px;font-size:15px}.vk-mini .vk-gvo img{width:64px;height:64px;object-fit:contain}.vk-mini .vk-gvo b{font-size:18px}.vk-mini .vk-gvo span{max-width:30ch;line-height:1.35;opacity:.9}
+.vk-mini .vk-gvo .btns{flex-wrap:nowrap;justify-content:center;gap:8px;width:auto}.vk-mini .vk-gvo .btns>.btn{flex:none;width:auto}
+@media(max-width:520px){.vk-mini .vk-gvo{gap:4px;padding:8px}.vk-mini .vk-gvo img{display:none}.vk-mini .vk-gvo b{font-size:16px}.vk-mini .vk-gvo span{font-size:12.5px;line-height:1.3;margin-bottom:4px}.vk-mini .vk-gvo .btns>.btn{min-height:36px;padding:6px 11px;font-size:13px}
+.vk-mini .vp-bar{padding:22px 10px 4px}.vk-mini .vp-line{font-size:12.5px;line-height:1.25}.vk-mini .vp-subs{max-width:94%;bottom:50px;padding:2px 6px}.vk-mini .vp.idle .vp-subs{bottom:6%}.vk-mini .vp-big{width:56px;height:56px;margin:-28px 0 0 -28px}}
 body::before{background:transparent!important}.flagbar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:140px;background:rgba(250,247,240,.58);-webkit-backdrop-filter:saturate(1.7) blur(18px);backdrop-filter:saturate(1.7) blur(18px);pointer-events:none}
 @media(max-width:430px){#app .xtile .vk-cn{position:static!important;margin:8px 0 0!important;align-self:flex-start;flex-direction:row!important;align-items:baseline!important;gap:5px!important;padding:5px 9px 6px!important}#app .xtile .vk-cn b{font-size:16px!important}#app .xtile .vk-cn span{font-size:9px!important}}
 #app .xtile .lg:has(.vk-xlv){gap:8px}#app .xtile .lg:has(.vk-xlv) img{min-width:0;flex:0 1 auto;height:auto!important;max-height:42px}.vk-xlv{flex:none;font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:32px;font-weight:850;line-height:1;letter-spacing:-.03em;color:#106028}
