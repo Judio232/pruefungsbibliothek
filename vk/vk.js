@@ -1507,6 +1507,7 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+#app .opt.a-der:not(.right):not(.wrong),#app .opt.a-die:not(.right):not(.wrong),#app .opt.a-das:not(.right):not(.wrong){background:var(--panel);color:var(--text);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line)}
 @media(min-width:1000px){#app .top:has(+ .vk-lesson){box-sizing:border-box;width:min(1200px,calc(100vw - 48px));position:relative;left:50%;transform:translateX(-50%);padding-left:0;padding-right:0}}
 #app .gimgs figure:has(img[src*="vk/wemo/"]){display:grid;place-items:center;padding:14px 0 4px;background:none}#app .gimgs img[src*="vk/wemo/"]{width:min(200px,58%);height:auto;aspect-ratio:1;object-fit:contain;border-radius:0;box-shadow:none}
 #app .fc{--fk:#22a06b;--fk-d:#167a50;--fn:#f2603e;--fn-d:#c9431f}
