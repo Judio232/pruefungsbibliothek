@@ -366,6 +366,18 @@ const VK = (() => {
   function topGlass() {
     if (document.getElementById('vk-glass')) return;
     const g = document.createElement('div'); g.id = 'vk-glass'; g.setAttribute('aria-hidden', 'true'); document.body.append(g);
+    const se = document.scrollingElement || document.documentElement;
+    if (window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()')) {
+      let m = 0; const set = v => { m = Math.max(0, v); g.style.setProperty('--m', m + 'px') }, range = () => se.scrollHeight - se.clientHeight;
+      set(range()); g.classList.add('sd');
+      let t = 0; const settle = () => { clearTimeout(t); t = setTimeout(() => {
+        const r = range(); if (Math.abs(r - m) > 1) set(r);
+        /* at rest the glass must end 6 px below the top of the window: if the browser's scroll range differs from ours, rescale the travel */
+        const y = scrollY; if (y > 300) { const err = g.getBoundingClientRect().bottom - 6; if (Math.abs(err) > 1.5 && y + err > 50) set(m * y / (y + err)) } }, 160) };
+      addEventListener('scroll', settle, { passive: true }); addEventListener('resize', settle);
+      if (window.ResizeObserver) new ResizeObserver(() => { const r = range(); if (Math.abs(r - m) > 1) set(r) }).observe(document.body);
+      return;
+    }
     let raf = 0; const put = () => { raf = 0; g.style.transform = 'translate3d(0,' + Math.round(scrollY) + 'px,0)' };
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(put) }, { passive: true }); addEventListener('resize', put); put();
   }
@@ -1507,6 +1519,8 @@ const VK = (() => {
 #app .gstat[data-d="2"] span{font-size:14px}#app .gstat[data-d="3"] span{font-size:10.5px;letter-spacing:-.06em}#app .gstat[data-d="4"] span{font-size:8.5px}
 #app .top .vk-wlist{flex:none;min-height:42px;padding:6px 12px;font-size:14px;border-radius:14px;text-decoration:none}
 #vk-glass{position:absolute;left:0;right:0;top:-170px;height:176px;z-index:29;pointer-events:none;background:rgba(250,247,240,.58);-webkit-backdrop-filter:saturate(1.7) blur(18px);backdrop-filter:saturate(1.7) blur(18px);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 6px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 6px),transparent);will-change:transform}
+@keyframes vkgl{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,var(--m,0px),0)}}
+@supports (animation-timeline:scroll()){#vk-glass.sd{animation:vkgl linear both;animation-timeline:scroll(root block)}}
 .fc.rev .fc-ok{display:none}.fc.rev .fc-ctl{display:flex;gap:10px}.fc.rev .fc-undo{order:1;flex:none}.fc.rev .fc-no{order:2;flex:1 1 auto;background:var(--text);color:#fff;box-shadow:0 4px 0 #000}
 .vk-mini{border-radius:12px;box-shadow:none}.vk-mini .vk-gvo{z-index:5;gap:8px;font-size:15px}.vk-mini .vk-gvo img{width:64px;height:64px;object-fit:contain}.vk-mini .vk-gvo b{font-size:18px}.vk-mini .vk-gvo span{max-width:30ch;line-height:1.35;opacity:.9}
 .vk-mini .vk-gvo .btns{flex-wrap:nowrap;justify-content:center;gap:8px;width:auto}.vk-mini .vk-gvo .btns>.btn{flex:none;width:auto}
