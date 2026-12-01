@@ -1204,8 +1204,8 @@ const VK = (() => {
     }
     if (!lsWorks()) hd.append(mkEl('<div class="note">Браузер не даёт сохранять прогресс на этом устройстве (приватный режим или запрет хранения). Войди в Claude, тогда прогресс сохранится в облаке.</div>'));
     hero.replaceWith(hd);
-    { const wb = mkEl(`<a class="vk-wcb" href="#vk-w"><img src="img/ui_review.webp" alt=""><div class="grow"><div class="t">Карточки слов</div><div class="s"><span data-n>A0–C1</span> · картинки и озвучка</div></div><span class="btn small go">Учить</span></a>`);
-      hd.after(wb); wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0), el = $('[data-n]', wb); if (n && el) el.textContent = `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')}` }).catch(() => { }) }
+    { const wb = mkEl(`<a class="vk-wcb" href="#vk-w"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Учи слова по карточкам</div><div class="s">Слово, картинка, перевод и голос. <span data-n>Слова от A0 до C1</span>.</div></div><span class="btn small go">Начать</span></a>`);
+      hd.after(wb); wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0), el = $('[data-n]', wb); if (n && el) el.textContent = `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')} от A0 до C1` }).catch(() => { }) }
     const SEC = { 'Уровень': ['Готовлюсь к экзамену', 'Задания как на настоящем экзамене. Выбери свой уровень.'], 'Игры': ['Игры', 'Артикли, слова и слух за пару минут.'] };
     $$('#app > .sec-title').forEach(el => { const x = SEC[el.textContent.trim()]; if (x) el.outerHTML = `<div class="vk-sec"><h2>${x[0]}</h2><p>${x[1]}</p></div>` });
     $$('#app .lvl[href^="#lv-"]:not(.wide) .tiny').forEach(t => { const b = $('b', t); if (b) t.innerHTML = `<b>${esc(b.textContent)}</b><span>упр.</span>` });
@@ -1488,11 +1488,13 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
-#app .vk-wcb{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px 12px 12px;border-radius:22px;text-decoration:none;color:#0f3d2a;background:linear-gradient(115deg,#d6f6e3 0%,#9be5c2 100%);box-shadow:0 4px 0 #62bd96}
-#app .vk-wcb:active{transform:translateY(4px);box-shadow:none}.vk-wcb>img{flex:none;width:58px;height:58px;object-fit:contain}
-.vk-wcb .t{font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:20px;font-weight:800;line-height:1.15;letter-spacing:-.01em}.vk-wcb .s{margin-top:3px;font-size:13.5px;line-height:1.3;color:rgba(15,61,42,.78)}
-#app .vk-wcb .btn{flex:none;min-height:42px;padding:8px 16px;font-size:15px}
-@media(max-width:400px){.vk-wcb>img{width:48px;height:48px}.vk-wcb .t{font-size:18px}.vk-wcb .s{font-size:12.5px}#app .vk-wcb .btn{padding:8px 12px}}
+#app .vk-wcb{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;border-radius:22px;text-decoration:none;color:#0f3d2a;background:linear-gradient(115deg,#d6f6e3 0%,#9be5c2 100%);box-shadow:0 4px 0 #62bd96}
+#app .vk-wcb:active{transform:translateY(4px);box-shadow:none}
+.vk-wcc{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;width:74px;padding:7px 4px 8px;border-radius:12px;background:#fff;box-shadow:0 3px 0 rgba(15,61,42,.22);transform:rotate(-4deg)}
+.vk-wcc img{width:38px;height:38px;object-fit:contain}.vk-wcc b{font-size:12px;font-weight:800;line-height:1.15;color:#1c1b19;white-space:nowrap}.vk-wcc i{font-style:normal;font-size:11px;line-height:1.15;color:#6f695e}
+.vk-wcb .t{font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:19px;font-weight:800;line-height:1.15;letter-spacing:-.01em}.vk-wcb .s{margin-top:4px;font-size:13.5px;line-height:1.3;color:rgba(15,61,42,.8)}
+#app .vk-wcb .btn{flex:none;min-height:42px;padding:8px 14px;font-size:15px}
+@media(max-width:430px){#app .vk-wcb{gap:12px;padding:12px}#app .vk-wcb .btn{display:none}.vk-wcb .t{font-size:18px}.vk-wcb .s{font-size:13px}.vk-wcb::after{content:"";flex:none;width:9px;height:9px;margin:0 4px 0 -2px;border:solid #0f3d2a;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)}}
 #app .gstat{position:relative;display:inline-grid;place-items:center;gap:0;flex:none;width:48px;height:48px}
 #app .gstat img{grid-area:1/1;width:48px;height:48px;content:url(img/ui_streak_n.webp)}
 #app .gstat span{grid-area:1/1;position:relative;top:7.5px;font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:17px;font-weight:900;line-height:1;letter-spacing:-.05em;color:#8a2500;text-shadow:0 .04em 0 rgba(255,255,255,.55);font-variant-numeric:normal}
