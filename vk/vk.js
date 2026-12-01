@@ -1288,9 +1288,18 @@ const VK = (() => {
      o.rate(w, ok, again) → функция отмены или null; o.end(okL, noL, againFn) → элемент конца круга */
   let WIMG = null, WEMO = {};
   const wJson = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-  const wimgLoad = () => WIMG ? Promise.resolve(WIMG) : Promise.all([wJson('vk/wimg.json'), wJson('vk/wemo.json')]).then(([j, e]) => { WIMG = {}; for (const [lv, a] of Object.entries(j || {})) WIMG[lv] = new Set(a); WEMO = e || {}; return WIMG });
+  /* на артефакте иконки лежат одним файлом vk/wemo.bin (tools/pack_wemo.py), на своём хостинге — отдельными файлами */
+  const WPK = { idx: null, buf: null, url: {} };
+  const wimgLoad = () => WIMG ? Promise.resolve(WIMG) : Promise.all([wJson('vk/wimg.json'), wJson('vk/wemo.json'), wJson('vk/wemo_pack.json')]).then(([j, e, pk]) => {
+    WIMG = {}; for (const [lv, a] of Object.entries(j || {})) WIMG[lv] = new Set(a); WEMO = e || {};
+    if (!pk || !Object.keys(pk).length) return WIMG;
+    WPK.idx = pk; const got = fetch('vk/wemo.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(b => { WPK.buf = b }).catch(() => { WPK.idx = null });
+    return Promise.race([got, new Promise(r => setTimeout(r, 4000))]).then(() => WIMG) });
+  const wemoSrc = e => { if (!WPK.idx) return 'vk/wemo/' + esc(e) + '.webp'; const r = WPK.idx[e]; if (!r || !WPK.buf) return '';
+    return WPK.url[e] || (WPK.url[e] = URL.createObjectURL(new Blob([WPK.buf.slice(r[0], r[0] + r[1])], { type: 'image/webp' }))) };
   const wImg = w => { if (!WIMG || !w.lv) return ''; const e = WEMO[w.lv] && WEMO[w.lv][w.n], ph = WIMG[w.lv] && WIMG[w.lv].has(w.n); if (!e && !ph) return '';
-    return `<div class="fc-img vk-wim${e ? ' emo' : ''}"><img src="${e ? 'vk/wemo/' + esc(e) : 'vk/wimg/' + w.lv + '/' + w.n}.webp" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` };
+    const src = e ? wemoSrc(e) : 'vk/wimg/' + w.lv + '/' + w.n + '.webp'; if (!src) return '';
+    return `<div class="fc-img vk-wim${e ? ' emo' : ''}"><img src="${src}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` };
   function fcDeck(host, round, o) {
     const hover = matchMedia('(hover:hover)').matches, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     host.innerHTML = `<div class="fc"><div class="fc-top"><span class="fc-cnt no"><b>0</b>Не знаю</span><span class="fc-pos"></span><span class="fc-cnt ok">Знаю<b>0</b></span></div><div class="bar thin"><i style="width:0%"></i></div>
