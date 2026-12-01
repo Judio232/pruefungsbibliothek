@@ -270,7 +270,7 @@ const VK = (() => {
     <div class="start"><img class="vk-lvi big" src="img/lc_${lv.toLowerCase()}.webp" alt="${lv}"><div class="grow"><div class="row between"><b>${nf(d)} из ${nf(ls.length)} пройдено</b><span class="tiny muted">${has.length < ls.length ? `готово ${has.length} из ${ls.length}` : ''}</span></div><div class="bar" style="margin-top:8px"><i style="width:${pct(d, ls.length)}%"></i></div></div>
     <div class="btns">${next ? `<a class="btn primary" href="#vk-${next.key}">${IC.play}${d ? 'Следующий урок' : 'Начать'} · ${kLabel(next.key)}</a>` : has.length ? `<a class="btn primary" href="#vk-${lv}-final">Итоговый тест уровня</a>` : ''}</div>
     <p class="tiny muted">Урок засчитан, когда мини-тест сдан на 70 % и выше. После каждых ${BLOCK} уроков — контрольная по блоку. Смотрел уроки раньше? Открой свой урок: Пип даст быстрый тест и откроет его.</p></div>
-    <a class="item vk-wlv" href="#vk-w-${WOF[lv]}" style="margin-top:12px"><img class="ic" src="img/ic_pipdict.webp" alt=""><div class="grow"><div class="t">Слова уровня ${WOF[lv]} — карточки</div><div class="s">Все слова уровня из видео-тренажёра автора, с повтором по дням</div></div><div class="r">${IC.chev}</div></a>
+    <a class="item vk-wlv" href="#vk-w-${WOF[lv]}-go" style="margin-top:12px"><img class="ic" src="img/ic_pipdict.webp" alt=""><div class="grow"><div class="t">Слова уровня ${WOF[lv]} — карточки</div><div class="s">Все слова уровня из видео-тренажёра автора, с повтором по дням</div></div><div class="r">${IC.chev}</div></a>
     ${blocks.map((b, bi) => {
       const bh = b.filter(L => L.has).length, bp = pr('vb' + lv + '_' + (bi + 1));
       return `<div class="sec-title">Блок ${bi + 1} · уроки ${b[0].no}–${b[b.length - 1].no}</div><div class="list">${b.map(L => lessonRow(L)).join('')}
@@ -377,7 +377,7 @@ const VK = (() => {
     top.after(box);
     allDecks().then(ds => {
       const el = document.getElementById('vkdlv'); if (!el) return; let due = 0;
-      el.innerHTML = WLV.filter(lv => ds[lv]).map(lv => { const st = wStats(ds[lv]); due += st.due; return `<a class="vk-dl" href="#vk-w-${lv}" style="--c:${LVBG[lv]}"><img src="img/lc_${lv.toLowerCase()}.webp" alt="${lv}"><span>${nf(st.all)} ${ru(st.all, 'слово', 'слова', 'слов')}</span></a>` }).join('');
+      el.innerHTML = WLV.filter(lv => ds[lv]).map(lv => { const st = wStats(ds[lv]); due += st.due; return `<a class="vk-dl" href="#vk-w-${lv}-go" style="--c:${LVBG[lv]}"><img src="img/lc_${lv.toLowerCase()}.webp" alt="${lv}"><span>${nf(st.all)} ${ru(st.all, 'слово', 'слова', 'слов')}</span></a>` }).join('');
       if (due) { document.getElementById('vkdd').textContent = `${nf(due)} ${ru(due, 'слово', 'слова', 'слов')} на сегодня`; document.getElementById('vkdgo').setAttribute('href', '#vk-w-all-go') }
     }).catch(() => { });
   }
@@ -1365,7 +1365,7 @@ const VK = (() => {
     ${due ? `<a class="item vk-cont" href="#vk-w-all-go" style="margin-top:12px"><img class="ic" src="img/ui_review.webp" alt=""><div class="grow"><div class="t">Повторить сегодня</div><div class="s">${nf(due)} ${ru(due, 'слово ждёт', 'слова ждут', 'слов ждут')} повтора во всех уровнях</div></div><span class="chip bad">${nf(due)}</span></a>` : ''}
     <a class="item" href="#dict" style="margin-top:12px"><img class="ic" src="img/ic_notiz.webp" alt=""><div class="grow"><div class="t">Мои слова</div><div class="s">Слова, которые ты сохранил сам</div></div><div class="r">${IC.chev}</div></a>
     <div class="sec-title">Уровни</div>
-    <div class="vk-lvls">${WLV.filter(lv => st[lv]).map(lv => { const s = st[lv]; return `<a class="xtile" href="#vk-w-${lv}" style="--c:${LVBG[lv]};background:${LVBG[lv]}"><div class="lg"><img class="vk-lc" src="img/lc_${lv.toLowerCase()}.webp" alt="${lv}"></div><div class="xn">${s.seen ? `Выучено ${nf(s.ln)}` : 'Не начато'}</div><div class="s vk-cn"><b>${nf(s.all)}</b><span>${ru(s.all, 'слово', 'слова', 'слов')}</span></div>${s.due ? `<div class="s">повтор ${nf(s.due)}</div>` : ''}${s.seen ? `<div class="bar thin" style="margin-top:auto"><i style="width:${pct(s.ln, s.all)}%"></i></div>` : ''}</a>` }).join('')}
+    <div class="vk-lvls">${WLV.filter(lv => st[lv]).map(lv => { const s = st[lv]; return `<a class="xtile" href="#vk-w-${lv}-go" style="--c:${LVBG[lv]};background:${LVBG[lv]}"><div class="lg"><img class="vk-lc" src="img/lc_${lv.toLowerCase()}.webp" alt="${lv}"></div><div class="xn">${s.seen ? `Выучено ${nf(s.ln)}` : 'Не начато'}</div><div class="s vk-cn"><b>${nf(s.all)}</b><span>${ru(s.all, 'слово', 'слова', 'слов')}</span></div>${s.due ? `<div class="s">повтор ${nf(s.due)}</div>` : ''}${s.seen ? `<div class="bar thin" style="margin-top:auto"><i style="width:${pct(s.ln, s.all)}%"></i></div>` : ''}</a>` }).join('')}
     ${WLV.filter(lv => !st[lv]).map(lv => `<div class="xtile vk-soon" style="--c:${LVBG[lv]};background:${LVBG[lv]}"><div class="lg"><img class="vk-lc" src="img/lc_${lv.toLowerCase()}.webp" alt="${lv}"></div><div class="xn">Скоро</div></div>`).join('')}</div>
     <p class="tiny muted" style="margin-top:22px">Источник: плейлист слов того же автора, видео «Все N немецких слов — практика». Написание проверено, перевод очищен.${(() => { const a = Object.values(WCI || {}).reduce((x, y) => x + (y.add || 0), 0); return a ? ` Ещё ${nf(a)} частых слов добавлено сверх видео.` : '' })()} Слова в каждом уровне идут от самых частых; частотность: wordfreq (CC BY-SA 4.0). Озвучка: Piper, голос Thorsten.${ln ? ` Выучено слов: ${nf(ln)}.` : ''}</p>`;
     scrollTo(0, 0);
@@ -1460,13 +1460,13 @@ const VK = (() => {
   async function runWC(lv) {
     let ds; try { await wcIdx(); await wimgLoad(); ds = lv ? { [lv]: await wcDeck(lv) } : await allDecks() } catch (e) { return fail() }
     const hash = location.hash; if (!hash.startsWith('#vk-w-')) return;
-    const all = Object.values(ds).flat(), back = lv ? 'vk-w-' + lv : 'vk-w';
+    const all = Object.values(ds).flat(), back = 'vk-w';
     const due = all.filter(isDue).sort((a, b) => wst(a).t - wst(b).t || wst(a).s - wst(b).s);
     let round = due.slice(0, WC_N);
     if (lv && round.length < WC_N) round = round.concat(all.filter(w => !wst(w)).slice(0, Math.min(WC_NEW, WC_N - round.length)));
     if (!round.length && lv) round = shuf(all).slice(0, WC_N);
     round = shuf(round); auWarm(round.slice(0, 6).map(w => w.de));
-    const head = topbar(back, lv ? 'Карточки ' + lv : 'Повтор слов');
+    const head = topbar(back, lv ? lv + ' · карточки' : 'Повтор слов', lv ? `<a class="btn small vk-wlist" href="#vk-w-${lv}">Список</a>` : '');
     if (!round.length) { $('#app').innerHTML = head + `<div class="start done"><img src="img/pip_fire.webp" alt=""><h2>Повторять нечего</h2><p class="muted">Все слова на сегодня повторены. Возьми новые в любом уровне.</p><div class="btns"><a class="btn primary" href="#vk-w">К уровням</a></div></div>`; return }
     $('#app').innerHTML = head + '<div id="vkfc"></div>'; scrollTo(0, 0);
     const rate = (w, ok, again) => { const id = wid(w), prev = P[id] ? Object.assign({}, P[id]) : null, p = wst(w);
@@ -1484,6 +1484,7 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+#app .top .vk-wlist{flex:none;min-height:42px;padding:6px 12px;font-size:14px;border-radius:14px;text-decoration:none}
 #vk-glass{position:absolute;left:0;right:0;top:-170px;height:176px;z-index:29;pointer-events:none;background:rgba(250,247,240,.58);-webkit-backdrop-filter:saturate(1.7) blur(18px);backdrop-filter:saturate(1.7) blur(18px);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 6px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 6px),transparent);will-change:transform}
 .fc.rev .fc-ok{display:none}.fc.rev .fc-ctl{display:flex;gap:10px}.fc.rev .fc-undo{order:1;flex:none}.fc.rev .fc-no{order:2;flex:1 1 auto;background:var(--text);color:#fff;box-shadow:0 4px 0 #000}
 .vk-mini{border-radius:12px;box-shadow:none}.vk-mini .vk-gvo{z-index:5;gap:8px;font-size:15px}.vk-mini .vk-gvo img{width:64px;height:64px;object-fit:contain}.vk-mini .vk-gvo b{font-size:18px}.vk-mini .vk-gvo span{max-width:30ch;line-height:1.35;opacity:.9}
