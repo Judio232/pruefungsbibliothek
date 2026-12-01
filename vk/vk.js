@@ -429,8 +429,10 @@ const VK = (() => {
   }
   function addHome(app) {
     const top = app.querySelector('.top'); if (!top || !location.hash.slice(1)) return;
+    { const hm = top.querySelector('a[aria-label="На главную"]'), b0 = top.querySelector('a.iconbtn[aria-label="Назад"]'); if (hm && b0 && hm !== b0 && b0.nextElementSibling !== hm) b0.after(hm) }   /* «домой» всегда сразу после стрелки */
     if (top.querySelector('a[href="#"]')) return;                 /* «Назад» уже ведёт на главную или кнопка «Домой» уже есть */
-    top.insertAdjacentHTML('beforeend', homeBtn());
+    const bk = top.querySelector('a.iconbtn[aria-label="Назад"]') || top.querySelector('a.iconbtn');
+    if (bk) bk.insertAdjacentHTML('afterend', homeBtn()); else top.insertAdjacentHTML('afterbegin', homeBtn());
   }
   let HPREV = location.hash;
   function soloSkip() {
