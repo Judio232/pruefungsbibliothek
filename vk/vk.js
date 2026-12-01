@@ -356,7 +356,7 @@ const VK = (() => {
       el.replaceChildren(fr);
     });
   }
-  addEventListener('DOMContentLoaded', () => { const app = document.getElementById('app'); if (!app) return; noStar(app); const tick = () => { noStar(app); addHome(app); dictCards(app); extLinks(app); dashFix(app) }; tick(); new MutationObserver(tick).observe(app, { childList: true, subtree: true }) });
+  addEventListener('DOMContentLoaded', () => { const app = document.getElementById('app'); if (!app) return; noStar(app); const tick = () => { noStar(app); addHome(app); dictCards(app); extLinks(app); dashFix(app); $$('.chip.gold', app).forEach(c => { if (c.textContent.trim() === 'ответы Claude') { c.className = 'chip ok'; c.textContent = 'есть ключ' } }); $$('a.xtile[href*="pflege"]:not([data-pf])', app).forEach(t => { t.setAttribute('data-pf', '1'); t.insertAdjacentHTML('beforeend', '<img class="vk-pf" src="img/g_pflege.webp" alt="">') }) }; tick(); new MutationObserver(tick).observe(app, { childList: true, subtree: true }) });
   /* словарь + карточки слов: на странице «Мой словарь» сверху карточки по уровням и кнопка «учить мои слова карточками» */
   function dictCards(app) {
     if (location.hash !== '#dict' || app.querySelector('#vkdict')) return;
@@ -1375,6 +1375,8 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+@media(max-width:400px){#app .lvl:not(.wide) img:not(.vk-lc){height:auto!important;width:min(88px,calc(50vw - 102px))!important}#app .lvl:not(.wide) .tiny{padding:5px 6px 6px!important}#app .lvl:not(.wide) .tiny b{font-size:16px!important}}
+#app .xtile{position:relative}#app .xtile .vk-pf{position:absolute;right:10px;bottom:24px;width:58px;height:58px;object-fit:contain;pointer-events:none}
 #app p.vk-dash{display:none}#app p.vk-rule{font-size:0;line-height:0;height:0;margin:16px 0;border-top:2px solid var(--line)}#app p.vk-rh{font-weight:800;margin:18px 0 4px}#app p.vk-rh:first-child{margin-top:0}
 .vk-wim.emo{width:min(132px,40%)}.vk-wim.emo img{border-radius:0}.vk-wim{width:min(190px,54%)}.vk-wim img{aspect-ratio:auto;max-height:150px;object-fit:contain;background:none}
 @media(max-width:640px){
