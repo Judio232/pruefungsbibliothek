@@ -1413,7 +1413,8 @@ const VK = (() => {
       return wcDir() === 'ru' ? { f: `${POSN[w.pos] ? `<div class="fc-q">${esc(POSN[w.pos])}</div>` : ''}${wImg(w)}<div class="fc-r">${esc(w.ru)}</div><div class="fc-q">Как по-немецки?</div>`, b: `${deSide(w)}<div class="fc-r" style="font-size:19px">${esc(w.ru)}</div>${foot}` }
         : { f: `${wImg(w)}${deSide(w)}<div class="fc-q">Что это значит?</div>`, b: `${wImg(w)}<div class="fc-w" lang="de" style="font-size:24px">${wDe(w.de)}</div><div class="fc-r">${esc(w.ru)}</div>${foot}` } };
     const upd = () => { cNo.textContent = noL.length; cOk.textContent = okL.length; pos.textContent = Math.min(i + 1, round.length) + ' / ' + round.length; barI.style.width = (Math.min(i, round.length) / round.length * 100) + '%'; bUndo.disabled = !hist.length };
-    function show(bk) { upd(); if (i >= round.length) { finish(); return } ctl.hidden = hint.hidden = false; const w = round[i], f = face(w);
+    const hint0 = hint.textContent;
+    function show(bk) { upd(); box.classList.remove('rev'); $('.fc-no', box).textContent = 'Не знаю'; hint.textContent = hint0; if (i >= round.length) { finish(); return } ctl.hidden = hint.hidden = false; const w = round[i], f = face(w);
       card = mkEl(`<div class="fc-card${bk ? ' back-in' : ''}" tabindex="0" role="button" aria-label="Карточка ${i + 1} из ${round.length}. Нажми, чтобы перевернуть"><div class="fc-in"><div class="fc-face fc-f">${f.f}</div><div class="fc-face fc-b">${f.b}</div></div><div class="fc-tag" aria-hidden="true"></div></div>`);
       stage.innerHTML = ''; stage.append(card); const cd = card;
       cd.flip = () => { cd.classList.toggle('flip'); if (cd.classList.contains('flip') && wcDir() === 'ru') sayWord(w.de) };
@@ -1421,7 +1422,7 @@ const VK = (() => {
       $$('[data-sx]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.ex) });
       $$('a', cd).forEach(a => a.onclick = e => e.stopPropagation());
       if (wcDir() === 'de') sayWord(w.de); bind(cd) }
-    function lean(cd, dx) { cd.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`; const t = $('.fc-tag', cd); cd.classList.toggle('lean-ok', dx > 24); cd.classList.toggle('lean-no', dx < -24); t.textContent = dx > 0 ? 'Знаю' : 'Не знаю'; t.style.opacity = Math.min(1, Math.max(0, (Math.abs(dx) - 24) / 70)) }
+    function lean(cd, dx) { cd.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`; const t = $('.fc-tag', cd); cd.classList.toggle('lean-ok', dx > 24 && !cd._rev); cd.classList.toggle('lean-no', dx < -24 || (!!cd._rev && dx > 24)); t.textContent = cd._rev ? 'Дальше' : dx > 0 ? 'Знаю' : 'Не знаю'; t.style.opacity = Math.min(1, Math.max(0, (Math.abs(dx) - 24) / 70)) }
     function settle(cd) { cd.classList.remove('drag', 'lean-ok', 'lean-no'); cd.style.transform = ''; $('.fc-tag', cd).style.opacity = 0 }
     function bind(cd) {
       cd.addEventListener('pointerdown', e => { if (busy || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('a,button')) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false } });
@@ -1432,8 +1433,11 @@ const VK = (() => {
         if (e.type === 'pointerup' && Math.abs(d.dx) > Math.min(110, cd.offsetWidth * .28)) answer(d.dx > 0); else settle(cd) };
       cd.addEventListener('pointerup', up); cd.addEventListener('pointercancel', up);
       cd.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cd.flip() } }) }
-    function answer(ok) { if (busy || !card || i >= round.length) return; busy = true; const w = round[i], cd = card; hist.push({ i, ok, undo: o.rate(w, ok, again) }); (ok ? okL : noL).push(w);
-      cd.classList.remove('drag', 'lean-ok', 'lean-no'); cd.classList.add('out', ok ? 'lean-ok' : 'lean-no'); const t = $('.fc-tag', cd); t.textContent = ok ? 'Знаю' : 'Не знаю'; t.style.opacity = 1;
+    function answer(ok) { if (busy || !card || i >= round.length) return;
+      if (card._rev) ok = false;
+      else if (!ok && !card.classList.contains('flip')) { const c0 = card; c0._rev = true; settle(c0); c0.classList.add('flip'); box.classList.add('rev'); $('.fc-no', box).textContent = 'Дальше'; hint.textContent = 'Запомни перевод, потом нажми «Дальше» или смахни карточку.'; sayWord(round[i].de); return }
+      busy = true; const w = round[i], cd = card; hist.push({ i, ok, undo: o.rate(w, ok, again) }); (ok ? okL : noL).push(w);
+      cd.classList.remove('drag', 'lean-ok', 'lean-no'); cd.classList.add('out', ok ? 'lean-ok' : 'lean-no'); const t = $('.fc-tag', cd); t.textContent = ok ? 'Знаю' : cd._rev ? 'Дальше' : 'Не знаю'; t.style.opacity = 1;
       cd.style.transform = `translateX(${(ok ? 1 : -1) * (innerWidth + 160)}px) rotate(${ok ? 16 : -16}deg)`; i++; upd(); setTimeout(() => { busy = false; show() }, reduce ? 0 : 230) }
     function undo() { if (busy || !hist.length) return; const h = hist.pop(); if (h.undo) h.undo(); (h.ok ? okL : noL).pop(); i = h.i; show(true) }
     function finish() { card = null; ctl.hidden = hint.hidden = true;
@@ -1474,6 +1478,7 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+.fc.rev .fc-ok{display:none}.fc.rev .fc-ctl{display:flex;gap:10px}.fc.rev .fc-undo{order:1;flex:none}.fc.rev .fc-no{order:2;flex:1 1 auto;background:var(--text);color:#fff;box-shadow:0 4px 0 #000}
 .vk-mini{border-radius:12px;box-shadow:none}.vk-mini .vk-gvo{z-index:5;gap:8px;font-size:15px}.vk-mini .vk-gvo img{width:64px;height:64px;object-fit:contain}.vk-mini .vk-gvo b{font-size:18px}.vk-mini .vk-gvo span{max-width:30ch;line-height:1.35;opacity:.9}
 .vk-mini .vk-gvo .btns{flex-wrap:nowrap;justify-content:center;gap:8px;width:auto}.vk-mini .vk-gvo .btns>.btn{flex:none;width:auto}
 @media(max-width:520px){.vk-mini .vk-gvo{gap:4px;padding:8px}.vk-mini .vk-gvo img{display:none}.vk-mini .vk-gvo b{font-size:16px}.vk-mini .vk-gvo span{font-size:12.5px;line-height:1.3;margin-bottom:4px}.vk-mini .vk-gvo .btns>.btn{min-height:36px;padding:6px 11px;font-size:13px}
