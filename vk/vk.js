@@ -111,6 +111,8 @@ const VK = (() => {
   const openErr = pref => Object.entries(P).filter(([id, v]) => id.startsWith('vx' + (pref || '')) && v && !v.done && v.s).map(([id, v]) => [id.slice(2), v]).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
   const lastKey = () => LS.get('vklast:' + nkey(NICK));
   const setLastKey = k => LS.set('vklast:' + nkey(NICK), k);
+  const wcLast = () => { const v = LS.get('vkwclv:' + nkey(NICK)); return /^(A0|A1|A2|B1|B2|C1)$/.test(v || '') ? v : '' };
+  const wcHref = () => wcLast() ? '#vk-w-' + wcLast() + '-go' : '#vk-w';
 
   /* неверные варианты должны быть правдоподобными: та же часть речи, похожая длина, сначала слова этого же урока.
      Иначе ответ угадывается без знания слова (глагол против существительного, фраза против слова). */
@@ -378,7 +380,7 @@ const VK = (() => {
     allDecks().then(ds => {
       const el = document.getElementById('vkdlv'); if (!el) return; let due = 0;
       el.innerHTML = WLV.filter(lv => ds[lv]).map(lv => { const st = wStats(ds[lv]); due += st.due; return `<a class="vk-dl" href="#vk-w-${lv}-go" style="--c:${LVBG[lv]}"><img src="img/lc_${lv.toLowerCase()}.webp" alt="${lv}"><span>${nf(st.all)} ${ru(st.all, 'слово', 'слова', 'слов')}</span></a>` }).join('');
-      if (due) { document.getElementById('vkdd').textContent = `${nf(due)} ${ru(due, 'слово', 'слова', 'слов')} на сегодня`; document.getElementById('vkdgo').setAttribute('href', '#vk-w-all-go') }
+      if (due) { document.getElementById('vkdd').textContent = `${nf(due)} ${ru(due, 'слово', 'слова', 'слов')} на сегодня`; document.getElementById('vkdgo').setAttribute('href', '#vk-w-all-go') } else document.getElementById('vkdgo').setAttribute('href', wcHref());
     }).catch(() => { });
   }
   const wFold = t => String(t || '').toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss').replace(/\s+/g, ' ').trim();
@@ -400,7 +402,7 @@ const VK = (() => {
   const BK = { db: null, t: 0 };
   const bkOpen = () => new Promise((res, rej) => { try { const r = indexedDB.open('dv_backup', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) } catch (e) { rej(e) } });
   const bkDo = async (mode, fn) => { const db = BK.db || (BK.db = await bkOpen()); return new Promise((res, rej) => { const tx = db.transaction('kv', mode), rq = fn(tx.objectStore('kv')); tx.oncomplete = () => res(rq && rq.result); tx.onerror = tx.onabort = () => rej(tx.error) }) };
-  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|dv_wcdir$|vksub$)/;
+  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|dv_wcdir$|vksub$)/;
   const bkNow = async () => { try { const o = {}; for (const k of Object.keys(localStorage)) if (BK_RE.test(k)) { o[k] = localStorage.getItem(k); if (/^dvp:/.test(k)) { try { JSON.parse(o[k]) } catch (er) { return } } } await bkDo('readwrite', st => st.put({ at: Date.now(), o }, 'ls')) } catch (e) { } };
   const bkSave = () => { clearTimeout(BK.t); BK.t = setTimeout(bkNow, 3000) };
   async function bkRestore() {
@@ -1204,7 +1206,7 @@ const VK = (() => {
     }
     if (!lsWorks()) hd.append(mkEl('<div class="note">Браузер не даёт сохранять прогресс на этом устройстве (приватный режим или запрет хранения). Войди в Claude, тогда прогресс сохранится в облаке.</div>'));
     hero.replaceWith(hd);
-    { const wb = mkEl(`<a class="vk-wcb" href="#vk-w"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Учи слова по карточкам</div><div class="s">Слово, картинка, перевод и голос. <span data-n>Слова от A0 до C1</span>.</div></div><span class="btn small go">Начать</span></a>`);
+    { const wl = wcLast(), wb = mkEl(`<a class="vk-wcb" href="${wcHref()}"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Учи слова по карточкам</div><div class="s">Слово, картинка, перевод и голос. <span data-n>Слова от A0 до C1</span>.</div></div><span class="btn small go">${wl ? 'Продолжить ' + wl : 'Начать'}</span></a>`);
       hd.after(wb); wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0), el = $('[data-n]', wb); if (n && el) el.textContent = `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')} от A0 до C1` }).catch(() => { }) }
     const SEC = { 'Уровень': ['Готовлюсь к экзамену', 'Задания как на настоящем экзамене. Выбери свой уровень.'], 'Игры': ['Игры', 'Артикли, слова и слух за пару минут.'] };
     $$('#app > .sec-title').forEach(el => { const x = SEC[el.textContent.trim()]; if (x) el.outerHTML = `<div class="vk-sec"><h2>${x[0]}</h2><p>${x[1]}</p></div>` });
@@ -1464,7 +1466,7 @@ const VK = (() => {
   async function runWC(lv) {
     let ds; try { await wcIdx(); await wimgLoad(); ds = lv ? { [lv]: await wcDeck(lv) } : await allDecks() } catch (e) { return fail() }
     const hash = location.hash; if (!hash.startsWith('#vk-w-')) return;
-    const all = Object.values(ds).flat(), back = 'vk-w';
+    const all = Object.values(ds).flat(), back = 'vk-w'; if (lv) LS.set('vkwclv:' + nkey(NICK), lv);
     const due = all.filter(isDue).sort((a, b) => wst(a).t - wst(b).t || wst(a).s - wst(b).s);
     let round = due.slice(0, WC_N);
     if (lv && round.length < WC_N) round = round.concat(all.filter(w => !wst(w)).slice(0, Math.min(WC_NEW, WC_N - round.length)));
