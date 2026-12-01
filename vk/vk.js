@@ -217,6 +217,7 @@ const VK = (() => {
       if (h === 'vk') return viewCourse();
       if (h === 'vk-err') return viewErrors();
       if (h === 'vk-rev') return viewRev();
+      if (h === 'vk-art') return viewArtErr();
       if (h === 'vk-g') return viewTags();
       if (h === 'vk-w') return viewWC();
       if (h === 'vk-w-all-go') return runWC(null);
@@ -381,7 +382,7 @@ const VK = (() => {
     let raf = 0; const put = () => { raf = 0; g.style.transform = 'translate3d(0,' + Math.round(scrollY) + 'px,0)' };
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(put) }, { passive: true }); addEventListener('resize', put); put();
   }
-  addEventListener('DOMContentLoaded', () => { const app = document.getElementById('app'); if (!app) return; topGlass(); noStar(app); const tick = () => { noStar(app); addHome(app); dictCards(app); extLinks(app); dashFix(app); $$('button:not([data-art])', app).forEach(b => { const t = b.textContent.trim().toLowerCase(); if (t === 'der' || t === 'die' || t === 'das') b.dataset.art = t }); $$('.gstat', app).forEach(g => { const sp = g.querySelector('span'), d = String(sp ? sp.textContent : '').trim().length; if (g.dataset.d !== String(d)) g.dataset.d = d }); if (location.hash.length < 2) $$('.tiny.muted', app).forEach(el => { if (el.firstChild && el.firstChild.nodeType === 3 && /vorbereitung\.com/i.test(el.firstChild.nodeValue)) el.firstChild.nodeValue = el.firstChild.nodeValue.replace(/\s*deutsch-?vorbereitung\.com/i, '') }); $$('.chip.gold', app).forEach(c => { if (c.textContent.trim() === 'ответы Claude') { c.className = 'chip ok'; c.textContent = 'есть ключ' } }); $$('a.xtile[href*="beruf"]:not([data-lv])', app).forEach(t => { t.setAttribute('data-lv', '1'); const m = (t.getAttribute('href') || '').match(/#ex-([abc][12])-/), lg = t.querySelector('.lg'); const im = lg && lg.querySelector('img[src$="lg_beruf.webp"]'); if (m && im) { im.src = 'img/lg_beruf_i.webp'; im.removeAttribute('style'); im.classList.add('vk-xli'); lg.insertAdjacentHTML('beforeend', `<span class="vk-xlv">${m[1].toUpperCase()} Beruf</span>`) } }); $$('a.xtile[href*="pflege"]:not([data-pf])', app).forEach(t => { t.setAttribute('data-pf', '1'); { const lg = t.querySelector('.lg img[src$="lg_telc.webp"]'); if (lg) { lg.src = 'img/lg_telc_s.webp'; lg.style.height = '30px' } } t.insertAdjacentHTML('beforeend', '<img class="vk-pf" src="img/g_pflege.webp" alt="">') }) }; tick(); new MutationObserver(tick).observe(app, { childList: true, subtree: true }) });
+  addEventListener('DOMContentLoaded', () => { const app = document.getElementById('app'); if (!app) return; topGlass(); noStar(app); const tick = () => { noStar(app); addHome(app); dictCards(app); extLinks(app); dashFix(app); artHook(app); $$('button:not([data-art])', app).forEach(b => { const t = b.textContent.trim().toLowerCase(); if (t === 'der' || t === 'die' || t === 'das') b.dataset.art = t }); $$('.gstat', app).forEach(g => { const sp = g.querySelector('span'), d = String(sp ? sp.textContent : '').trim().length; if (g.dataset.d !== String(d)) g.dataset.d = d }); if (location.hash.length < 2) $$('.tiny.muted', app).forEach(el => { if (el.firstChild && el.firstChild.nodeType === 3 && /vorbereitung\.com/i.test(el.firstChild.nodeValue)) el.firstChild.nodeValue = el.firstChild.nodeValue.replace(/\s*deutsch-?vorbereitung\.com/i, '') }); $$('.chip.gold', app).forEach(c => { if (c.textContent.trim() === 'ответы Claude') { c.className = 'chip ok'; c.textContent = 'есть ключ' } }); $$('a.xtile[href*="beruf"]:not([data-lv])', app).forEach(t => { t.setAttribute('data-lv', '1'); const m = (t.getAttribute('href') || '').match(/#ex-([abc][12])-/), lg = t.querySelector('.lg'); const im = lg && lg.querySelector('img[src$="lg_beruf.webp"]'); if (m && im) { im.src = 'img/lg_beruf_i.webp'; im.removeAttribute('style'); im.classList.add('vk-xli'); lg.insertAdjacentHTML('beforeend', `<span class="vk-xlv">${m[1].toUpperCase()} Beruf</span>`) } }); $$('a.xtile[href*="pflege"]:not([data-pf])', app).forEach(t => { t.setAttribute('data-pf', '1'); { const lg = t.querySelector('.lg img[src$="lg_telc.webp"]'); if (lg) { lg.src = 'img/lg_telc_s.webp'; lg.style.height = '30px' } } t.insertAdjacentHTML('beforeend', '<img class="vk-pf" src="img/g_pflege.webp" alt="">') }) }; tick(); new MutationObserver(tick).observe(app, { childList: true, subtree: true }) });
   /* словарь + карточки слов: на странице «Мой словарь» сверху карточки по уровням и кнопка «учить мои слова карточками» */
   function dictCards(app) {
     if (location.hash !== '#dict' || app.querySelector('#vkdict')) return;
@@ -835,6 +836,59 @@ const VK = (() => {
     $('#app').onclick = e => { const b = e.target.closest('[data-chk]'); if (!b) return; const c = b.closest('[data-r]'), r = rows[+c.dataset.r], box = $('.vk-tq', c); box.hidden = false; b.remove(); tCheck(box, r.L, r.j, r.seg, () => viewRev()) };
     scrollTo(0, 0);
   }
+
+  /* «Der, die, das»: повтор ошибок. Ошибка = карточка игры, на которую ответили неверно (P['g'+i].s === 0).
+     Верный ответ здесь снимает её из ошибок; неверный ставит её ещё раз в конец этого круга (не больше двух раз). */
+  let ARTL = null;
+  const artData = () => ARTL || (ARTL = fetch('data/g/artikel.json').then(r => r.json()).catch(e => { ARTL = null; throw e }));
+  const artBad = L => L.filter(r => { const q = pr('g' + r.i); return q && q.done && !q.s });
+  let ARTN = null; const artCount = () => { artData().then(L => { ARTN = artBad(L).length }).catch(() => { }) };
+  async function viewArtErr() {
+    let L; try { L = await artData() } catch (e) { return fail() }
+    if (location.hash !== '#vk-art') return;
+    let list = shuf(artBad(L)), i = 0, fixed = 0; const total = list.length;
+    const head = () => topbar('g-artikel', 'Ошибки · der, die, das');
+    const finish = () => {
+      const left = artBad(L).length; ARTN = left;
+      $('#app').innerHTML = head() + `<div class="start done"><img src="img/${left ? 'pip_happy' : 'pip_fire'}.webp" alt=""><h2>${left ? 'Осталось ошибок: ' + left : total ? 'Все ошибки исправлены!' : 'Ошибок пока нет'}</h2><p class="muted">${total ? `Исправлено за этот круг: ${fixed} из ${total}.` : 'Слова, где ты ошибся с артиклем, будут собираться здесь.'}</p><div class="btns">${left ? '<button class="btn primary" id="aerr-again">Пройти ошибки ещё раз</button>' : ''}<a class="btn${left ? '' : ' primary'}" href="#g-artikel">К игре</a></div></div>`;
+      const b = $('#aerr-again'); if (b) b.onclick = () => viewArtErr(); scrollTo(0, 0) };
+    if (!list.length) return finish();
+    const show = () => {
+      if (location.hash !== '#vk-art') return; if (i >= list.length) return finish();
+      const r = list[i], im = r.im && r.im[0], art = r.o[r.c[0]];
+      const img = im ? (typeof im === 'string' ? `<img src="${im}" alt="">` : `<img data-pk='${JSON.stringify(im)}' alt="" class="pkimg">`) : '';
+      $('#app').innerHTML = head() + `<div class="row between tiny muted" style="margin:2px 2px 6px"><span>${i + 1} / ${list.length}</span><span>исправлено ${fixed}</span></div><div class="bar thin"><i style="width:${Math.round(i / list.length * 100)}%"></i></div>
+      <div class="gcard">${img ? `<div class="gimgs one"><figure>${img}</figure></div>` : ''}<div class="gword" lang="de" id="aerr-w">${esc(r.t)}</div><div class="gp">Какой артикль?</div>
+      <div class="gopts row">${r.o.map((o, k) => `<button class="opt a-${o}" data-oi="${k}" lang="de">${o}</button>`).join('')}</div><div id="gfb"></div></div>
+      <div class="actions"><a class="btn side" href="#g-artikel">К игре</a><button class="btn primary" id="gnext" disabled>Дальше${IC.chev}</button></div>`;
+      let ans = false;
+      $$('.gopts .opt').forEach(b => b.onclick = () => {
+        if (ans) return; ans = true; const oi = +b.dataset.oi, ok = r.c.includes(oi);
+        $$('.gopts .opt').forEach((x, j) => { x.classList.add('locked'); if (r.c.includes(j)) x.classList.add('right'); else if (j === oi) x.classList.add('wrong') });
+        if (ok) { save('g' + r.i, { done: 1, s: 1, t: 1 }); fixed++ } else if ((r._n = (r._n || 0) + 1) <= 2) list.push(r);
+        $('#aerr-w').innerHTML = `<span style="color:${ART_C[art] || 'inherit'}">${art}</span> ${esc(r.t)}`;
+        $('#gfb').innerHTML = `<div class="gfb ${ok ? 'ok' : 'no'}"><img src="img/${ok ? 'pip_happy' : 'pip_sad'}.webp" alt=""><div><b>${ok ? 'Верно! Убрал из ошибок.' : 'Правильно:'}</b> <span lang="de">${art} ${esc(r.t)}</span> · ${esc(r.ru || '')}${ok ? '' : '<div class="e">Слово вернётся в конце круга.</div>'}</div></div>`;
+        try { sayWord(art + ' ' + r.t) } catch (e) { }
+        const n = $('#gnext'); n.disabled = false; n.focus({ preventScroll: true }) });
+      $('#gnext').onclick = () => { i++; show() };
+      document.onkeydown = e => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = '123'.indexOf(e.key); if (k >= 0 && !ans) { const b = $$('.gopts .opt')[k]; if (b) b.click() } else if (e.key === 'Enter' && ans) $('#gnext').click() };
+      scrollTo(0, 0) };
+    show();
+  }
+  /* в самой игре: кнопка «Повторить ошибки · N» под полосой прогресса и подсказка после неверного ответа */
+  function artHook(app) {
+    if (!/^#g-artikel(-|$)/.test(location.hash)) return;
+    if (ARTN === null) { artCount(); return }
+    const fb = $('.gfb.no', app); if (fb && !fb.dataset.aerr) { fb.dataset.aerr = 1; ARTN++; const d = fb.querySelector('div'); if (d) d.insertAdjacentHTML('beforeend', '<div class="e">Слово попало в «Повторить ошибки».</div>') }
+    const ok = $('.gfb.ok', app); if (ok && !ok.dataset.aerr) { ok.dataset.aerr = 1; artCount() }
+    let a = $('#vk-aerr', app);
+    const bar = $('.bar.thin', app) || $('.start.done .btns', app); if (!bar) return;
+    if (!ARTN) { if (a) a.remove(); return }
+    const html = `Повторить ошибки · ${ARTN}`;
+    if (!a) { bar.insertAdjacentHTML(bar.classList.contains('btns') ? 'afterbegin' : 'afterend', `<a class="vk-aerr" id="vk-aerr" href="#vk-art">${html}</a>`); a = $('#vk-aerr', app) }
+    else if (a.textContent !== html) a.textContent = html;
+  }
+  addEventListener('hashchange', () => { if (/^#g-artikel/.test(location.hash)) artCount() });
 
   /* lesson */
   async function viewLesson(key, tab, at) {
@@ -1507,6 +1561,7 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+#app .vk-aerr{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 2px;padding:10px 14px;border-radius:14px;background:#fdecd8;color:#9a3b00;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 3px 0 #f1c9a0}#app .vk-aerr::before{content:"";width:18px;height:18px;background:url(img/pip_sad.webp) center/contain no-repeat}#app .start.done .btns .vk-aerr{margin:0}
 /* артикли везде в своём цвете (der синий, das зелёный, die красный), и после ответа тоже: верный с рамкой и галочкой в углу, неверный с крестиком, остальные бледнеют */
 #app button[data-art]{position:relative}
 #app button[data-art=der]{background:var(--blue-bg)!important;color:var(--blue-text)!important;box-shadow:0 4px 0 #b6caee!important}
