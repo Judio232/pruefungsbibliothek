@@ -265,6 +265,7 @@ const VK = (() => {
 
   /* level */
   function viewLevel(lv) {
+    if (finDone(lv)) lessonsOf(lv).forEach(L => { if (L.has && !passed(L.key) && !openErr(L.key + '.').length) save('vq' + L.key, { done: 1, s: 0, t: 0 }) });
     const ls = lessonsOf(lv), has = ls.filter(L => L.has), d = ls.filter(L => passed(L.key)).length;
     const next = has.find(L => !passed(L.key));
     const blocks = []; for (let i = 0; i < ls.length; i += BLOCK) blocks.push(ls.slice(i, i + BLOCK));
@@ -284,12 +285,13 @@ const VK = (() => {
   }
   function lessonRow(L) {
     const q = quizP(L.key), w = watched(L.key), g = L.has ? gamesDone(L.key) : 0;
-    const lk = lockOf(L), cls = q && q.done ? ' done' : q && q.t ? ' fail' : lk ? ' vk-lk' : '';
-    const chips = [w ? '<span class="chip" title="Видео просмотрено">▶ ✓</span>' : '', g ? `<span class="chip gold" title="Игр пройдено">${g}/6</span>` : '', q && q.t ? `<span class="chip ${q.done ? 'ok' : 'bad'}">${pct(q.s, q.t)}%</span>` : ''].join('');
+    const lk = lockOf(L), rep = L.has && !(q && q.done) && finDone(L.lv), cls = q && q.done ? ' done' : q && q.t || rep ? ' fail' : lk ? ' vk-lk' : '';
+    const chips = [w ? '<span class="chip" title="Видео просмотрено">▶ ✓</span>' : '', g ? `<span class="chip gold" title="Игр пройдено">${g}/6</span>` : '', q && q.t ? `<span class="chip ${q.done ? 'ok' : 'bad'}">${pct(q.s, q.t)}%</span>` : '', rep ? '<span class="chip bad">повторить</span>' : ''].join('');
     return `<a class="item${cls}" href="#vk-${L.key}"><span class="vk-num${L.no > 99 ? ' l' : ''}" style="background:${LVBG[L.lv]}"><small>урок</small>${L.no}</span><div class="grow"><div class="t">${esc(L.has ? L.title : 'Урок ' + L.no)}</div><div class="s">${L.has ? (L.tags.slice(0, 2).map(t => IX.tags[t] ? IX.tags[t][1] : t).join(' · ')) + ' · ' : 'конспект готовится · '}${Math.round(L.dur / 60)} мин</div></div><div class="r">${lk ? `<span class="vk-lock" title="Сначала сдай тест урока ${lk.no}">${lockIc()}</span>` : chips}</div></a>`;
   }
   /* урок открыт, когда сданы мини-тесты всех предыдущих уроков уровня, у которых есть тест */
-  function lockOf(L) { for (const x of lessonsOf(L.lv)) { if (x.key === L.key) return null; if (x.has && !passed(x.key)) return x } return null }
+  const finDone = lv => { const f = pr('vf' + lv); return !!(f && f.done) };
+  function lockOf(L) { if (finDone(L.lv)) return null; for (const x of lessonsOf(L.lv)) { if (x.key === L.key) return null; if (x.has && !passed(x.key)) return x } return null }
   const lockIc = () => IC.vklock || (IC.vklock = svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'));
   const homeIc = () => '<img src="img/ui_home.webp" alt="" width="30" height="30" style="width:30px;height:30px;object-fit:contain">';   /* объёмный домик в стиле остальных иконок сайта */
   const homeBtn = () => `<a class="iconbtn" href="#" aria-label="На главную">${homeIc()}</a>`;
@@ -1081,7 +1083,7 @@ const VK = (() => {
   /* собери предложение: плитки → строка */
   function tokens(s) { return s.replace(/\s+/g, ' ').trim().split(' ') }
   function renderBuild(box, q, done) {
-    const tk = tokens(q.a), order = shuf(tk.map((w, i) => i)); if (order.every((x, i) => x === i) && tk.length > 1) order.reverse();
+    const tk = tokens(q.a).map(w => w.replace(/[.,!?;:…]+$/, '') || w), order = shuf(tk.map((w, i) => i)); if (order.every((x, i) => x === i) && tk.length > 1) order.reverse();
     const line = [];
     box.innerHTML = `<div class="gp">Собери по-немецки:</div><div class="vk-ru">${esc(q.p)}</div><div class="vk-line" id="vkl" aria-live="polite"></div><div class="vk-pool" id="vkp"></div><div class="btns"><button class="btn" id="vkchk" disabled>Проверить</button></div><div class="vkfb"></div>`;
     const pool = $('#vkp', box), ln = $('#vkl', box);
