@@ -20,7 +20,8 @@ const VK = (() => {
     { k: 'write', n: 'Напиши слово', s: 'По-русски → по-немецки', i: 'ic_pipbook', need: j => j.vocab.length >= 4 },
   ];
   let IX = null, IXP = null, LC = {}, EXM = null, WRD = null, BYKEY = {}, BYTAG = {};
-  let TAB = 'notes', STREAK = 0;
+  let TAB = 'notes', STREAK = 0, OPEN1 = null;
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-vko]'); if (a) OPEN1 = a.dataset.vko }, true);
 
   /* ---------- utils ---------- */
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a };
@@ -182,7 +183,8 @@ const VK = (() => {
     if (YT.live && VP.L === L) vpSkipGate(from, t);
   }
   addEventListener('message', e => {
-    if (!/youtube/.test(e.origin || '')) return; let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data } catch (er) { return }
+    if (!/youtube/.test(e.origin || '')) return; { const f0 = $('#vkyt'); if (!f0 || e.source !== f0.contentWindow) return }
+    let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data } catch (er) { return }
     if (!d) return; YT.live = true;
     const inf = d.info; if (!inf || !YT.key) return;
     if (inf.playerState != null) VP.st = inf.playerState;
@@ -806,7 +808,8 @@ const VK = (() => {
   /* lesson */
   async function viewLesson(key, tab, at) {
     const L = BYKEY[key]; if (!L) return viewCourse();
-    { const lk = lockOf(L); if (lk) return viewLocked(L, lk) }
+    if (OPEN1 && OPEN1 !== key) OPEN1 = null;
+    { const lk = lockOf(L); if (lk && OPEN1 !== key) return viewLocked(L, lk) }
     let j = null; if (L.has) { loading('Пип открывает урок…'); try { j = await lesson(key) } catch (e) { return fail() } }
     if (!location.hash.startsWith('#vk-' + key)) return;
     setLastKey(key); YT.key = key; TL.key = null;
@@ -945,7 +948,7 @@ const VK = (() => {
   function whereRow(q) {
     const L = BYKEY[q.key]; if (!L) return '';
     const t = q.t != null ? q.t : null; const ans = q.kind === 'build' ? q.a : (q.gap ? q.gap.replace('___', q.a) : q.big ? q.big + ' — ' + q.a : q.a);
-    return `<a class="item" href="#vk-${L.key}${t ? '@' + t : ''}"><img class="vk-lvi" src="img/lc_${L.lv.toLowerCase()}.webp" alt="${L.lv}"><div class="grow"><div class="t" lang="de">${esc(ans)}</div><div class="s">Урок ${kLabel(L.key)} · ${esc(L.title)}${t ? ' · смотреть с ' + fmtT(t) : ''}</div></div><div class="r">${IC.chev}</div></a>`;
+    return `<a class="item" data-vko="${L.key}" href="#vk-${L.key}${t ? '@' + t : ''}"><img class="vk-lvi" src="img/lc_${L.lv.toLowerCase()}.webp" alt="${L.lv}"><div class="grow"><div class="t" lang="de">${esc(ans)}</div><div class="s">Урок ${kLabel(L.key)} · ${esc(L.title)}${t ? ' · смотреть с ' + fmtT(t) : ''}</div></div><div class="r">${IC.chev}</div></a>`;
   }
   function renderQ(box, q, done) {
     if (q.kind === 'build') return renderBuild(box, q, done);
@@ -1216,7 +1219,46 @@ const VK = (() => {
     const rows = tags.map(t => [t, lessonsForTag(t, s.lv)]).filter(x => x[1].length).slice(0, 3);
     if (!rows.length) return;
     const head = g ? (wrongN.length ? 'Повтори правило: ошибки в пропусках на эти темы' : 'Грамматика в этих пропусках') : 'Грамматика в этом тексте';
-    box.insertAdjacentHTML('beforeend', `<div class="vk-link"><div class="tiny muted" style="font-weight:800;margin-bottom:8px">${head}</div>${rows.map(([t, ls]) => `<div class="vk-lk"><a class="chip blue" href="#vk-g-${t}">${esc(IX.tags[t][1])}${g && wrongN.length ? ` · ${cnt[t]}` : ''}</a>${ls.map(L => `<a class="vk-ll" href="#vk-${L.key}"><img class="vk-lvi" src="img/lc_${L.lv.toLowerCase()}.webp" alt="${L.lv}"><span>${esc(L.title)}</span></a>`).join('')}</div>`).join('')}</div>`);
+    const card = (t, L) => `<div class="vk-gc" data-k="${L.key}" data-tag="${t}"><img class="vk-lvi" src="img/lc_${L.lv.toLowerCase()}.webp" alt="${L.lv}"><div class="grow"><a class="vk-gck" href="#vk-g-${t}">${esc(IX.tags[t][1])}${g && wrongN.length ? ` · ${cnt[t]}` : ''}</a><a class="vk-gcn" href="#vk-${L.key}" data-vko="${L.key}">${esc(L.title)}</a><div class="vk-gcs">Урок ${kLabel(L.key)}<span data-fr></span></div></div><button class="vk-gp" type="button" aria-label="Смотреть тему здесь">${vIc(VIC.play, 20)}</button><div class="vk-gv" hidden></div></div>`;
+    box.insertAdjacentHTML('beforeend', `<div class="vk-link vk-gx"><div class="vk-gxh"><img src="img/pip_normal.webp" alt="">${head}</div>${rows.map(([t, ls]) => ls.map(L => card(t, L)).join('')).join('')}</div>`);
+    const blk = box.lastElementChild, FR = {};
+    const frag = async c => { const k = c.dataset.k + '|' + c.dataset.tag; if (FR[k]) return FR[k]; const L = BYKEY[c.dataset.k]; let fr = { a: 0, b: Math.min(L.dur, 300) }; try { fr = fragOf(L, await lesson(L.key), c.dataset.tag) } catch (e) { } return FR[k] = fr };
+    const shut = c => { c.classList.remove('on'); const v = $('.vk-gv', c); v.hidden = true; v.innerHTML = ''; $('.vk-gp', c).innerHTML = vIc(VIC.play, 20) };
+    $$('.vk-gc', blk).forEach(c => frag(c).then(fr => { const L = BYKEY[c.dataset.k], sp = $('[data-fr]', c); if (sp) sp.textContent = ` · тема с ${fmtT(fr.a)}, ${Math.max(1, Math.round((fr.b - fr.a) / 60))} мин`;
+      /* в окне Claude встроить YouTube нельзя: стрелка открывает этот отрывок на YouTube */
+      if (NOEMBED()) { const b = $('.vk-gp', c); if (b && b.tagName === 'BUTTON') b.outerHTML = `<a class="vk-gp" target="_blank" rel="noopener" aria-label="Смотреть тему на YouTube" href="https://www.youtube.com/watch?v=${esc(L.yt)}&t=${fr.a | 0}s">${vIc(VIC.play, 20)}</a>` } }));
+    blk.addEventListener('click', async e => {
+      const again = e.target.closest('[data-again]'); const b = e.target.closest('button.vk-gp'); if (!b && !again) return;
+      const c = (b || again).closest('.vk-gc'), L = BYKEY[c.dataset.k], v = $('.vk-gv', c);
+      if (b && c.classList.contains('on')) return shut(c);
+      const fr = await frag(c); $$('.vk-gc.on', blk).forEach(shut);
+      if (typeof stopAudio === 'function') stopAudio();
+      c.classList.add('on'); v.hidden = false; $('.vk-gp', c).innerHTML = '✕';
+      const more = `<a class="btn small primary" href="#vk-${L.key}@${fr.b | 0}" data-vko="${L.key}">Смотреть урок дальше</a>`;
+      v.innerHTML = `<div class="vk-gvf"><iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(L.title)}" src="https://www.youtube-nocookie.com/embed/${esc(L.yt)}?enablejsapi=1&autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&start=${fr.a | 0}&end=${Math.ceil(fr.b)}&origin=${encodeURIComponent(location.origin)}"></iframe><div class="vk-gvo" hidden><b>Тема закончилась</b><div class="btns">${more}<button class="btn small" type="button" data-again>Ещё раз</button></div></div></div><div class="vk-gvr"><span class="tiny muted">Отрывок ${fmtT(fr.a)}–${fmtT(fr.b)}</span><a class="vk-gvm" href="#vk-${L.key}@${fr.a | 0}" data-vko="${L.key}">Открыть урок целиком →</a></div>`;
+      miniWatch($('iframe', v), L, fr, v); setTimeout(() => v.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+    });
+  }
+  /* отрывок урока по теме: пункт конспекта, в заголовке или тексте которого есть слова из названия темы */
+  function fragOf(L, j, t) {
+    const sg = j && j.notes ? segsOf(L, j) : []; if (!sg.length) return { a: 0, b: Math.min(L.dur, 300) };
+    const T = IX.tags[t] || [], ws = [...new Set(((T[0] || '') + ' ' + (T[1] || '')).toLowerCase().match(/[a-zäöüßа-яё]{4,}/g) || [])];
+    let best = 0, bs = 0;
+    sg.forEach((x, k) => { const nt = j.notes[x.i] || {}, h = String(x.h || '').toLowerCase(), txt = (nt.x || '').toLowerCase(); let sc = 0; ws.forEach(w => { if (h.includes(w)) sc += 3; else if (txt.includes(w)) sc += 1 }); if (sc > bs) { bs = sc; best = k } });
+    return { a: sg[best].a | 0, b: Math.min(L.dur, Math.max(sg[best].b, sg[best].a + 45)) };
+  }
+  /* маленький плеер отрывка: по окончании темы — кнопка «дальше», ушёл по времени за тему — открываем страницу урока с этого места */
+  function miniWatch(f, L, fr, v) {
+    const post = o => { try { f.contentWindow.postMessage(JSON.stringify(o), '*') } catch (e) { } };
+    let n = 0; const hs = setInterval(() => { if (!f.isConnected || ++n > 40) return clearInterval(hs); post({ event: 'listening', id: 'vkg', channel: 'widget' }) }, 700);
+    const h = e => {
+      if (!f.isConnected) { removeEventListener('message', h); clearInterval(hs); return }
+      if (e.source !== f.contentWindow) return; let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data } catch (er) { return }
+      const inf = d && d.info; if (!inf) return; clearInterval(hs);
+      if (inf.currentTime != null && inf.currentTime > fr.b + 4 && L.dur - fr.b > 15) { removeEventListener('message', h); OPEN1 = L.key; location.hash = '#vk-' + L.key + '@' + (inf.currentTime | 0); return }
+      if (inf.playerState === 0) { const o = $('.vk-gvo', v); if (o) o.hidden = false }
+    };
+    addEventListener('message', h);
   }
   function profileStats() {
     const ent = Object.entries(P).filter(([id]) => id[0] === 'v');
@@ -1375,6 +1417,18 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+#app .vk-gx{padding:14px 14px 14px;border-radius:20px;background:linear-gradient(180deg,#eef3ff,#dfe9fb);box-shadow:inset 0 0 0 2px #c8d8f5}
+.vk-gxh{display:flex;align-items:center;gap:8px;margin:0 2px 4px;font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#1d3a78}.vk-gxh img{width:30px;height:30px;object-fit:contain}
+.vk-gc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 12px;margin-top:10px;padding:10px 12px 10px 10px;border-radius:16px;background:var(--panel);box-shadow:0 3px 0 #c8d8f5}
+#app .vk-gc .vk-lvi{height:42px;width:auto;max-width:none}
+.vk-gck{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#2f5fc4;text-decoration:none}
+.vk-gcn{display:block;margin-top:2px;font-size:15px;font-weight:750;line-height:1.25;color:var(--text);text-decoration:none}
+.vk-gcs{margin-top:3px;font-size:12px;line-height:1.3;color:var(--muted)}
+.vk-gp{flex:none;width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;background:#2f5fc4;color:#fff;font-size:17px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 3px 0 #1d3a78;text-decoration:none}.vk-gp:active{transform:translateY(3px);box-shadow:none}.vk-gp svg{margin-left:2px}
+.vk-gc.on .vk-gp{background:#1c1b19;box-shadow:0 3px 0 #000}
+.vk-gv{grid-column:1/-1;margin-top:10px}.vk-gvf{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.vk-gvf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vk-gvo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;background:rgba(20,20,20,.88);color:#fff;text-align:center;font-size:17px}.vk-gvo[hidden]{display:none}.vk-gvo .btns{margin:0;justify-content:center}
+.vk-gvr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:8px}.vk-gvm{font-size:13px;font-weight:750;color:#2f5fc4;text-decoration:none}
 @media(max-width:400px){#app .lvl:not(.wide) img:not(.vk-lc){height:auto!important;width:min(88px,calc(50vw - 102px))!important}#app .lvl:not(.wide) .tiny{padding:5px 6px 6px!important}#app .lvl:not(.wide) .tiny b{font-size:16px!important}}
 #app .xtile{position:relative}#app .xtile .vk-pf{position:absolute;right:10px;bottom:24px;width:58px;height:58px;object-fit:contain;pointer-events:none}
 #app p.vk-dash{display:none}#app p.vk-rule{font-size:0;line-height:0;height:0;margin:16px 0;border-top:2px solid var(--line)}#app p.vk-rh{font-weight:800;margin:18px 0 4px}#app p.vk-rh:first-child{margin-top:0}
