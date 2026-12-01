@@ -1288,12 +1288,12 @@ const VK = (() => {
      o.rate(w, ok, again) → функция отмены или null; o.end(okL, noL, againFn) → элемент конца круга */
   let WIMG = null, WEMO = {};
   const wJson = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-  /* на артефакте иконки лежат одним файлом vk/wemo.bin (tools/pack_wemo.py), на своём хостинге — отдельными файлами */
+  /* на артефакте иконки лежат одним файлом vk/wemo.wasm (tools/pack_wemo.py), на своём хостинге — отдельными файлами */
   const WPK = { idx: null, buf: null, url: {} };
   const wimgLoad = () => WIMG ? Promise.resolve(WIMG) : Promise.all([wJson('vk/wimg.json'), wJson('vk/wemo.json'), wJson('vk/wemo_pack.json')]).then(([j, e, pk]) => {
     WIMG = {}; for (const [lv, a] of Object.entries(j || {})) WIMG[lv] = new Set(a); WEMO = e || {};
     if (!pk || !Object.keys(pk).length) return WIMG;
-    WPK.idx = pk; const got = fetch('vk/wemo.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(b => { WPK.buf = b }).catch(() => { WPK.idx = null });
+    WPK.idx = pk; const got = fetch('vk/wemo.wasm').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(b => { WPK.buf = b }).catch(() => { WPK.idx = null });
     return Promise.race([got, new Promise(r => setTimeout(r, 4000))]).then(() => WIMG) });
   const wemoSrc = e => { if (!WPK.idx) return 'vk/wemo/' + esc(e) + '.webp'; const r = WPK.idx[e]; if (!r || !WPK.buf) return '';
     return WPK.url[e] || (WPK.url[e] = URL.createObjectURL(new Blob([WPK.buf.slice(r[0], r[0] + r[1])], { type: 'image/webp' }))) };
