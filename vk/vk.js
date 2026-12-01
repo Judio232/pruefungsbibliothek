@@ -290,7 +290,7 @@ const VK = (() => {
   /* урок открыт, когда сданы мини-тесты всех предыдущих уроков уровня, у которых есть тест */
   function lockOf(L) { for (const x of lessonsOf(L.lv)) { if (x.key === L.key) return null; if (x.has && !passed(x.key)) return x } return null }
   const lockIc = () => IC.vklock || (IC.vklock = svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'));
-  const homeIc = () => IC.vkhome || (IC.vkhome = svg('<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>'));
+  const homeIc = () => '<img src="img/ui_home.webp" alt="" width="30" height="30" style="width:30px;height:30px;object-fit:contain">';   /* объёмный домик в стиле остальных иконок сайта */
   const homeBtn = () => `<a class="iconbtn" href="#" aria-label="На главную">${homeIc()}</a>`;
   function viewLocked(L, lk) {
     const need = lessonsOf(L.lv).filter(x => x.no < L.no && x.has && !passed(x.key)).length, n = Math.min(loadOf(L.lv).jump, Math.max(4, need * 2));
