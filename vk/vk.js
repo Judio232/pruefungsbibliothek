@@ -1426,6 +1426,7 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+body::before{background:transparent!important}.flagbar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:140px;background:rgba(250,247,240,.58);-webkit-backdrop-filter:saturate(1.7) blur(18px);backdrop-filter:saturate(1.7) blur(18px);pointer-events:none}
 @media(max-width:430px){#app .xtile .vk-cn{position:static!important;margin:8px 0 0!important;align-self:flex-start;flex-direction:row!important;align-items:baseline!important;gap:5px!important;padding:5px 9px 6px!important}#app .xtile .vk-cn b{font-size:16px!important}#app .xtile .vk-cn span{font-size:9px!important}}
 #app .xtile .lg:has(.vk-xlv){gap:8px}#app .xtile .lg:has(.vk-xlv) img{min-width:0;flex:0 1 auto;height:auto!important;max-height:42px}.vk-xlv{flex:none;font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:32px;font-weight:850;line-height:1;letter-spacing:-.03em;color:#106028}
 @media(max-width:400px){.vk-xlv{font-size:26px}#app .xtile .lg:has(.vk-xlv){gap:6px}}
