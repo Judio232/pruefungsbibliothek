@@ -677,7 +677,7 @@ function viewHome(){
   <div class="sec-title">Поиск по названию</div>
   <div class="search"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg><input id="q" type="search" placeholder="Например: Kita, Arbeitsunfall, Wohnung" autocomplete="off"></div>
   <div class="results list" id="res"></div>
-  <p class="tiny muted" style="margin-top:22px">Личная офлайн-копия материалов deutsch-vorbereitung.com для подготовки. ${CL.on?"Прогресс сохраняется в облаке под ником "+esc(NICK)+".":"Прогресс сохраняется на этом устройстве. Перенести его можно кодом в профиле."}</p>`;
+  <p class="tiny muted" style="margin-top:22px">Личная офлайн-копия материалов для подготовки. ${CL.on?"Прогресс сохраняется в облаке под ником "+esc(NICK)+".":"Прогресс сохраняется на этом устройстве. Перенести его можно кодом в профиле."}</p>`;
   const q=$("#q"),res=$("#res");
   q.oninput=()=>{const v=q.value.trim().toLowerCase();if(v.length<2){res.innerHTML="";return}
     const out=[];for(const s of SECS){for(const [id,t] of s.list){if(t.toLowerCase().includes(v)){out.push([s,id,t]);if(out.length>=40)break}}if(out.length>=40)break}
