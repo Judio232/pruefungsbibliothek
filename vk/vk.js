@@ -1196,7 +1196,7 @@ const VK = (() => {
     const done = Object.entries(P).filter(([id, v]) => v && v.done && /^\d+$/.test(id)).length;
     const say = $('.say', hero), rest = say ? say.textContent.replace(/^Привет,.*?!\s*/, '') : '';
     const pers = svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
-    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>Привет, ${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="iconbtn vk-hdb" href="#dict" aria-label="Мой словарь"><img src="img/ic_pipdict.webp" alt=""><span>Словарь</span></a><a class="iconbtn vk-hdb" href="#me" aria-label="Профиль"><img src="img/ui_profile.webp" alt=""><span>Профиль</span></a></div></div>`);
+    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="iconbtn vk-hdb" href="#dict" aria-label="Мой словарь"><img src="img/ic_pipdict.webp" alt=""><span>Словарь</span></a><a class="iconbtn vk-hdb" href="#me" aria-label="Профиль"><img src="img/ui_profile.webp" alt=""><span>Профиль</span></a></div></div>`);
     if (last) {
       const im = $('img', last), t = $('.t', last), sb = $('.s', last);
       hd.append(mkEl(`<a class="vk-cnt" href="${esc(last.getAttribute('href'))}"><span class="ib"><img src="${esc(im ? im.getAttribute('src') : 'img/ui_star.webp')}" alt=""></span><div class="grow"><div class="k">Продолжить</div><div class="t">${esc(t ? t.textContent : '')}</div><div class="s">${esc(sb ? sb.textContent.replace(/^Продолжить\s*·\s*/, '') : '')}</div></div><span class="btn primary small">${IC.play}Дальше</span></a>`));
@@ -1204,6 +1204,8 @@ const VK = (() => {
     }
     if (!lsWorks()) hd.append(mkEl('<div class="note">Браузер не даёт сохранять прогресс на этом устройстве (приватный режим или запрет хранения). Войди в Claude, тогда прогресс сохранится в облаке.</div>'));
     hero.replaceWith(hd);
+    { const wb = mkEl(`<a class="vk-wcb" href="#vk-w"><img src="img/ui_review.webp" alt=""><div class="grow"><div class="t">Карточки слов</div><div class="s"><span data-n>A0–C1</span> · картинки и озвучка</div></div><span class="btn small go">Учить</span></a>`);
+      hd.after(wb); wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0), el = $('[data-n]', wb); if (n && el) el.textContent = `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')}` }).catch(() => { }) }
     const SEC = { 'Уровень': ['Готовлюсь к экзамену', 'Задания как на настоящем экзамене. Выбери свой уровень.'], 'Игры': ['Игры', 'Артикли, слова и слух за пару минут.'] };
     $$('#app > .sec-title').forEach(el => { const x = SEC[el.textContent.trim()]; if (x) el.outerHTML = `<div class="vk-sec"><h2>${x[0]}</h2><p>${x[1]}</p></div>` });
     $$('#app .lvl[href^="#lv-"]:not(.wide) .tiny').forEach(t => { const b = $('b', t); if (b) t.innerHTML = `<b>${esc(b.textContent)}</b><span>упр.</span>` });
@@ -1486,6 +1488,11 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+#app .vk-wcb{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px 12px 12px;border-radius:22px;text-decoration:none;color:#0f3d2a;background:linear-gradient(115deg,#d6f6e3 0%,#9be5c2 100%);box-shadow:0 4px 0 #62bd96}
+#app .vk-wcb:active{transform:translateY(4px);box-shadow:none}.vk-wcb>img{flex:none;width:58px;height:58px;object-fit:contain}
+.vk-wcb .t{font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:20px;font-weight:800;line-height:1.15;letter-spacing:-.01em}.vk-wcb .s{margin-top:3px;font-size:13.5px;line-height:1.3;color:rgba(15,61,42,.78)}
+#app .vk-wcb .btn{flex:none;min-height:42px;padding:8px 16px;font-size:15px}
+@media(max-width:400px){.vk-wcb>img{width:48px;height:48px}.vk-wcb .t{font-size:18px}.vk-wcb .s{font-size:12.5px}#app .vk-wcb .btn{padding:8px 12px}}
 #app .gstat{position:relative;display:inline-grid;place-items:center;gap:0;flex:none;width:48px;height:48px}
 #app .gstat img{grid-area:1/1;width:48px;height:48px;content:url(img/ui_streak_n.webp)}
 #app .gstat span{grid-area:1/1;position:relative;top:7.5px;font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:17px;font-weight:900;line-height:1;letter-spacing:-.05em;color:#8a2500;text-shadow:0 .04em 0 rgba(255,255,255,.55);font-variant-numeric:normal}
