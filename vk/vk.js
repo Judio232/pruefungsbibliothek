@@ -1507,6 +1507,7 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+#app .gimgs figure:has(img[src*="vk/wemo/"]){display:grid;place-items:center;padding:14px 0 4px;background:none}#app .gimgs img[src*="vk/wemo/"]{width:min(200px,58%);height:auto;aspect-ratio:1;object-fit:contain;border-radius:0;box-shadow:none}
 #app .fc{--fk:#22a06b;--fk-d:#167a50;--fn:#f2603e;--fn-d:#c9431f}
 #app .fc-cnt.ok{color:var(--fk-d)}#app .fc-cnt.ok b{background:var(--fk);color:#fff;box-shadow:none}#app .fc-cnt.no{color:var(--fn-d)}#app .fc-cnt.no b{background:var(--fn);color:#fff;box-shadow:none}
 #app .fc-stage{min-height:clamp(360px,56vh,460px)}#app .fc-card{will-change:transform;transition:transform .26s cubic-bezier(.2,.9,.25,1.15),opacity .2s}#app .fc-card.drag{transition:none}
