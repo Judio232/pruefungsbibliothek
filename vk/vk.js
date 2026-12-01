@@ -1402,16 +1402,18 @@ const VK = (() => {
     return Promise.race([got, new Promise(r => setTimeout(r, 4000))]).then(() => WIMG) });
   const wemoSrc = e => { if (!WPK.idx) return 'vk/wemo/' + esc(e) + '.webp'; const r = WPK.idx[e]; if (!r || !WPK.buf) return '';
     return WPK.url[e] || (WPK.url[e] = URL.createObjectURL(new Blob([WPK.buf.slice(r[0], r[0] + r[1])], { type: 'image/webp' }))) };
-  const wImg = w => { if (!WIMG || !w.lv) return ''; const e = WEMO[w.lv] && WEMO[w.lv][w.n], ph = WIMG[w.lv] && WIMG[w.lv].has(w.n); if (!e && !ph) return '';
-    const src = e ? wemoSrc(e) : 'vk/wimg/' + w.lv + '/' + w.n + '.webp'; if (!src) return '';
-    return `<div class="fc-img vk-wim${e ? ' emo' : ''}"><img src="${src}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` };
+  const wSrc = w => { if (!WIMG || !w.lv) return ['', 0]; const e = WEMO[w.lv] && WEMO[w.lv][w.n], ph = WIMG[w.lv] && WIMG[w.lv].has(w.n); if (!e && !ph) return ['', 0];
+    return [e ? wemoSrc(e) : 'vk/wimg/' + w.lv + '/' + w.n + '.webp', e ? 1 : 0] };
+  const wImg = w => { const [src, e] = wSrc(w); if (!src) return '';
+    return `<div class="fc-img vk-wim${e ? ' emo' : ''}"><img src="${src}" alt="" decoding="sync" onerror="this.parentNode.remove()"></div>` };
+  const wPre = ws => ws.map(w => { const u = wSrc(w)[0]; if (!u) return null; const im = new Image(); im.decoding = 'async'; im.src = u; return im });
   function fcDeck(host, round, o) {
     const hover = matchMedia('(hover:hover)').matches, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     host.innerHTML = `<div class="fc"><div class="fc-top"><span class="fc-cnt no"><b>0</b>Не знаю</span><span class="fc-pos"></span><span class="fc-cnt ok">Знаю<b>0</b></span></div><div class="bar thin"><i style="width:0%"></i></div>
     <div class="vk-wdir tabs"><button data-d="de" class="${wcDir() === 'de' ? 'on' : ''}">Немецкий → русский</button><button data-d="ru" class="${wcDir() === 'ru' ? 'on' : ''}">Русский → немецкий</button></div>
     <div class="fc-stage"></div><p class="fc-hint">${hover ? 'Пробел или клик — перевернуть · → знаю · ← не знаю' : 'Нажми — перевернётся. Смахни вправо — знаю, влево — не знаю.'}</p><div class="fc-ctl"><button class="btn fc-no" type="button">Не знаю</button><button class="iconbtn fc-undo" type="button" aria-label="Вернуть прошлую карточку" disabled>${IC.undo}</button><button class="btn go fc-ok" type="button">Знаю</button></div></div>`;
     const box = $('.fc', host), stage = $('.fc-stage', box), pos = $('.fc-pos', box), barI = $('.bar>i', box), cNo = $('.fc-cnt.no b', box), cOk = $('.fc-cnt.ok b', box), hint = $('.fc-hint', box), ctl = $('.fc-ctl', box), bUndo = $('.fc-undo', box);
-    let i = 0, okL = [], noL = [], hist = [], card = null, busy = false, drag = null, again = false; round = round.slice();
+    let i = 0, okL = [], noL = [], hist = [], card = null, busy = false, drag = null, again = false; round = round.slice(); host._pre = wPre(round);
     const deSide = w => { const m = wMeta(w); return `<div class="fc-w" lang="de">${wDe(w.de)}</div>${m ? `<div class="fc-q" lang="de">${esc(m)}</div>` : ''}<button class="spk vk-spk" type="button" data-sw><img src="img/ui_say.webp" alt="">Озвучить</button>` };
     const face = w => { const ex = w.ex ? `<div class="vk-fex"><div lang="de">${esc(w.ex)} <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${esc(w.exru)}</div></div>` : '';
       const les = w.les || [], lk = [les.length ? 'В уроках: ' + les.slice(0, 3).map(k => `<a href="#vk-${k}">${kLabel(k)}</a>`).join(', ') : '', w.lv && w.n < 5001 && ytAt(w.lv, w.t) ? `<a href="${ytAt(w.lv, w.t)}" target="_blank" rel="noopener">в видео ${fmtT(w.t)}</a>` : ''].filter(Boolean).join(' · ');
