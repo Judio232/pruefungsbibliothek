@@ -1365,7 +1365,7 @@ const VK = (() => {
     const st = Object.fromEntries(Object.entries(ds).map(([lv, d]) => [lv, wStats(d)]));
     const due = Object.values(st).reduce((a, s) => a + s.due, 0), ln = Object.values(st).reduce((a, s) => a + s.ln, 0), all = Object.values(st).reduce((a, s) => a + s.all, 0);
     $('#app').innerHTML = topbar('', 'Карточки слов') + `
-    <div class="hero"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>Выбери уровень</h1><div class="say" style="margin-top:8px">За раз даю 10 карточек. Слова, которые знаешь, вернутся через несколько дней, а трудные уже завтра.</div></div></div>
+    <div class="hero"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>Выбери уровень</h1><div class="say" style="margin-top:8px">За раз даю до 10 новых слов. Те, что знаешь, вернутся через несколько дней, а трудные уже завтра.</div></div></div>
     ${due ? `<a class="item vk-cont" href="#vk-w-all-go" style="margin-top:12px"><img class="ic" src="img/ui_review.webp" alt=""><div class="grow"><div class="t">Повторить сегодня</div><div class="s">${nf(due)} ${ru(due, 'слово ждёт', 'слова ждут', 'слов ждут')} повтора во всех уровнях</div></div><span class="chip bad">${nf(due)}</span></a>` : ''}
     <a class="item" href="#dict" style="margin-top:12px"><img class="ic" src="img/ic_notiz.webp" alt=""><div class="grow"><div class="t">Мои слова</div><div class="s">Слова, которые ты сохранил сам</div></div><div class="r">${IC.chev}</div></a>
     <div class="sec-title">Уровни</div>
