@@ -1912,5 +1912,79 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
   const st = document.createElement('style'); st.id = 'vk-css'; st.textContent = css; (document.body || document.head).append(st);
   addEventListener('DOMContentLoaded', () => { if (document.body && st.parentNode !== document.body) document.body.append(st) });
 
+  /* ---------- Профиль: ник + пароль, прогресс в базе Supabase (02.12) ----------
+     Ник уникален (латиница), пароль хранится в базе только хешем. Вместо кода переноса: вошёл с паролем на любом устройстве — прогресс подтянулся.
+     База: course/db/accounts.sql (функции nick_register / nick_login / nick_load / nick_save / nick_delete). В артефакте claude.ai не включается. */
+  const ACC = { url: 'https://cyyrzmlcfzrdjjheaydq.supabase.co/rest/v1/rpc/', key: 'sb_publishable_WyMYyrBmdkQDvUz-NLmvHg_np1k3d8p', on: /github\.io$|^localhost$|^127\./.test(location.hostname), claim: '', t: 0, busy: false, again: false };
+  const accTokK = n => 'dv_tok:' + nkey(n);
+  const accTok = n => { try { return n ? LS.get(accTokK(n)) || '' : '' } catch (e) { return '' } };
+  const accRpc = (fn, body, keep) => fetch(ACC.url + fn, { method: 'POST', keepalive: !!keep, headers: { apikey: ACC.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(r => r.ok ? r.json() : { error: 'net' }).catch(() => ({ error: 'net' }));
+  /* ключи localStorage одного ника: dvp:<k>, dvd:<k>, dvlast:<k>, vkart:<k>, vklast:<k>, vkwclv:<k>, dvw:<k>:<id> */
+  const accKeyRe = k => new RegExp('^([a-z_]+):' + k.replace(/[~.*+?^${}()|[\]\\]/g, '\\$&') + '(:.*)?$');
+  function accCollect(n) { const k = nkey(n), re = accKeyRe(k), o = {}; for (const key of Object.keys(localStorage)) { const m = key.match(re); if (m && m[1] !== 'dv_tok') o[m[1] + (m[2] || '')] = localStorage.getItem(key) } return o }
+  function accRename(from, to) { const a = nkey(from), b = nkey(to); if (a === b) return; for (const [name, v] of Object.entries(accCollect(from))) { const i = name.indexOf(':'); const key = i < 0 ? name + ':' + b : name.slice(0, i) + ':' + b + name.slice(i); if (localStorage.getItem(key) == null) localStorage.setItem(key, v) } }
+  const pj = s => { try { return JSON.parse(s) || {} } catch (e) { return {} } };
+  function accMerge(n, srv) { /* серверные данные + локальные: упражнения и слова — по времени, остальное — локальное, если есть */
+    if (!srv || typeof srv !== 'object') return 0; const k = nkey(n); let ch = 0;
+    for (const [name, sv] of Object.entries(srv)) {
+      if (typeof sv !== 'string') continue; const i = name.indexOf(':'); const key = i < 0 ? name + ':' + k : name.slice(0, i) + ':' + k + name.slice(i);
+      const lv = localStorage.getItem(key);
+      if (lv == null) { localStorage.setItem(key, sv); ch++; continue }
+      if (name === 'dvp' || name === 'dvd') { const a = pj(lv), b = pj(sv); let c = 0; for (const [id, v] of Object.entries(b)) { if (!v || typeof v !== 'object') continue; const cur = a[id]; if (!cur || (v.ts || 0) > (cur.ts || 0)) { a[id] = v; c++ } } if (c) { localStorage.setItem(key, JSON.stringify(a)); ch += c } }
+    }
+    return ch;
+  }
+  async function accPull(n) { const t = accTok(n); if (!t) return -1; const r = await accRpc('nick_load', { p_nick: n, p_token: t }); if (r.error === 'auth') { LS.del(accTokK(n)); return -1 } if (r.error) return 0;
+    const ch = accMerge(n, r.data && r.data.keys); if (n === NICK) { P = store.get(); W = wstore.get() } return ch }
+  async function accPush(keep) { if (!ACC.on || !NICK) return; const t = accTok(NICK); if (!t) return; if (ACC.busy) { ACC.again = true; return } ACC.busy = true;
+    try { const body = { p_nick: NICK, p_token: t, p_data: { v: 1, at: Date.now(), keys: accCollect(NICK) } }; if (keep && JSON.stringify(body).length > 60000) keep = false;
+      const r = await accRpc('nick_save', body, keep); if (r.error === 'auth') LS.del(accTokK(NICK)) } finally { ACC.busy = false; if (ACC.again) { ACC.again = false; accSoon() } } }
+  const accSoon = () => { clearTimeout(ACC.t); ACC.t = setTimeout(accPush, 2500) };
+  const ERRS = { taken: 'Этот ник уже занят. Придумай другой или войди, если он твой.', no_nick: 'Такого ника нет. Нажми «Создать профиль».', wrong: 'Неверный пароль.', locked: 'Слишком много попыток. Подожди 10 минут.', bad_nick: 'Ник только латиницей: от 2 до 20 символов, буквы a–z, цифры, _ или -', bad_pass: 'Пароль: от 4 символов.', net: 'Нет связи с сервером. Проверь интернет и попробуй ещё раз.' };
+  async function accEnter(n, pass, create) {
+    if (!/^[A-Za-z0-9_-]{2,20}$/.test(n)) return { msg: ERRS.bad_nick };
+    if ((pass || '').length < 4) return { msg: ERRS.bad_pass };
+    const r = await accRpc(create ? 'nick_register' : 'nick_login', { p_nick: n, p_pass: pass }); if (r.error || !r.token) return { msg: ERRS[r.error] || ERRS.net };
+    n = r.nick || n;
+    if (create && ACC.claim) accRename(ACC.claim, n);   /* прогресс с этого устройства переезжает к новому нику */
+    LS.set(accTokK(n), r.token); ACC.claim = '';
+    const s = await ACC.signIn0(n); if (s && s.ok === false) return { msg: s.msg || ERRS.net };
+    await accPull(n); P = store.get(); W = wstore.get(); accPush(); return { ok: true };
+  }
+  function accViewNick() {
+    const L = nicks(), cl = ACC.claim;
+    $('#app').innerHTML = `<div class="hero"><img src="img/pip_normal.webp" alt="Пип"><div class="grow"><h1>Привет! Я Пип</h1><div class="say" style="margin-top:8px">${cl ? (/^[A-Za-z0-9_-]{2,20}$/.test(cl) ? `Теперь профиль защищается паролем. Придумай пароль для «${esc(cl)}» и нажми «Создать профиль». Прогресс с этого устройства сохранится.` : `Ники теперь только латиницей. Придумай новый ник и пароль, прогресс «${esc(cl)}» с этого устройства перейдёт к нему.`) : 'Войди по нику и паролю. Новый здесь? Придумай ник и пароль и нажми «Создать профиль». Прогресс сохраняется в облаке, его видно на любом устройстве.'}</div></div></div>
+  <form class="nickform" id="nf" autocomplete="on">
+    <div><label class="flabel" for="nk">Ник</label><input class="field" id="nk" name="username" autocomplete="username" maxlength="20" placeholder="Латиницей, например: anna_b1" autocapitalize="off" spellcheck="false" lang="en" value="${cl && /^[A-Za-z0-9_-]{2,20}$/.test(cl) ? esc(cl) : ''}"></div>
+    <div><label class="flabel" for="pw">Пароль</label><input class="field" id="pw" name="password" type="password" autocomplete="current-password" maxlength="100" placeholder="Не меньше 4 символов" enterkeyhint="go"></div>
+    <div class="ferr" id="nkerr" role="status"></div>
+    <div class="btns"><button class="btn primary" id="nkgo" type="submit">${cl ? 'Создать профиль' : 'Войти'}</button><button class="btn" id="nknew" type="button">${cl ? 'Войти' : 'Создать профиль'}</button></div>
+  </form>
+  ${L.length ? `<div class="sec-title">Уже были здесь</div><div class="who">${L.map(n => `<button class="btn small" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}`;
+    const inp = $('#nk'), pw = $('#pw'), err = $('#nkerr'), b1 = $('#nkgo'), b2 = $('#nknew'); (inp.value ? pw : inp).focus(); if (NICKMSG) { err.textContent = NICKMSG; NICKMSG = '' }
+    const go = async create => { err.className = 'ferr'; err.textContent = create ? 'Создаю профиль…' : 'Вхожу…'; b1.disabled = b2.disabled = true;
+      const r = await accEnter(inp.value.trim(), pw.value, create); b1.disabled = b2.disabled = false; if (!r.ok) { err.textContent = r.msg; return } err.textContent = ''; location.hash = ''; route() };
+    $('#nf').onsubmit = e => { e.preventDefault(); go(!!cl) }; b2.onclick = () => go(!cl);
+    $$('.who .btn', $('#app')).forEach(b => b.onclick = async () => { const n = b.dataset.n;
+      if (accTok(n)) { const s = await ACC.signIn0(n); if (s && s.ok === false) { err.textContent = s.msg; return } await accPull(n); P = store.get(); W = wstore.get(); location.hash = ''; route(); return }
+      ACC.claim = n; accViewNick() });
+  }
+  addEventListener('DOMContentLoaded', () => {
+    if (!ACC.on || typeof signIn !== 'function') return;
+    ACC.signIn0 = signIn;
+    window.signIn = async (n, o) => accTok(n) ? ACC.signIn0(n, o) : { ok: false, msg: 'Войди по нику и паролю.' };
+    window.viewNick = accViewNick;
+    const del0 = deleteProfile; window.deleteProfile = async () => { const t = accTok(NICK); if (t) await accRpc('nick_delete', { p_nick: NICK, p_token: t }); try { LS.del(accTokK(NICK)) } catch (e) { } return del0() };
+    const me0 = viewMe; window.viewMe = () => { me0(); const app = $('#app'); const tt = [...app.querySelectorAll('.sec-title')].find(x => /Перенос/.test(x.textContent));
+      if (tt) { let el = tt.nextElementSibling; while (el && !el.classList.contains('sec-title')) { const nx = el.nextElementSibling; el.remove(); el = nx } tt.remove() }
+      const sy = $('.sync', app); if (sy && accTok(NICK)) { sy.classList.add('on'); sy.textContent = 'Защищён паролем · сохраняется в облаке' } };
+    try { const s0 = LS.set; LS.set = (k, v) => { s0(k, v); if (NICK && k !== accTokK(NICK) && accKeyRe(nkey(NICK)).test(k)) accSoon() } } catch (e) { }
+    addEventListener('pagehide', () => { if (ACC.t) { clearTimeout(ACC.t); ACC.t = 0; accPush(true) } });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && ACC.t) { clearTimeout(ACC.t); ACC.t = 0; accPush(true) } });
+    if (NICK && !accTok(NICK)) { ACC.claim = NICK; NICK = ''; LS.del('dv_nick'); P = {}; W = {}; if ($('#app') && $('#app').children.length) route() }   /* старый профиль без пароля: сначала пароль */
+    else if (NICK) accPull(NICK).then(ch => { if (ch > 0 && /^(|me|vk|lv-[a-z0-9]+)$/.test(location.hash.slice(1))) route() });
+  });
+
   return { route, homeTile, afterEx, profileStats, load };
 })();
