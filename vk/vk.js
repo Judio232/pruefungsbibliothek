@@ -415,7 +415,7 @@ const VK = (() => {
   const BK = { db: null, t: 0 };
   const bkOpen = () => new Promise((res, rej) => { try { const r = indexedDB.open('dv_backup', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) } catch (e) { rej(e) } });
   const bkDo = async (mode, fn) => { const db = BK.db || (BK.db = await bkOpen()); return new Promise((res, rej) => { const tx = db.transaction('kv', mode), rq = fn(tx.objectStore('kv')); tx.oncomplete = () => res(rq && rq.result); tx.onerror = tx.onabort = () => rej(tx.error) }) };
-  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|dv_wcdir$|vksub$)/;
+  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vkart:|dv_wcdir$|vksub$)/;
   const bkNow = async () => { try { const o = {}; for (const k of Object.keys(localStorage)) if (BK_RE.test(k)) { o[k] = localStorage.getItem(k); if (/^dvp:/.test(k)) { try { JSON.parse(o[k]) } catch (er) { return } } } await bkDo('readwrite', st => st.put({ at: Date.now(), o }, 'ls')) } catch (e) { } };
   const bkSave = () => { clearTimeout(BK.t); BK.t = setTimeout(bkNow, 3000) };
   async function bkRestore() {
@@ -876,8 +876,29 @@ const VK = (() => {
     show();
   }
   /* в самой игре: кнопка «Повторить ошибки · N» под полосой прогресса и подсказка после неверного ответа */
+  /* порция на день: 10 слов, потом экран «Порция готова» с кнопкой «Ещё 10» (vkart:<ник> = {d: день, goal, n: отвечено сегодня, ok}) */
+  const artDay = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() };
+  function artP() { let a = null; try { a = JSON.parse(LS.get('vkart:' + nkey(NICK)) || 'null') } catch (e) { } const d = artDay(); if (!a || a.d !== d) a = { d, goal: 10, n: 0, ok: 0 }; return a }
+  const artSave = a => LS.set('vkart:' + nkey(NICK), JSON.stringify(a));
+  let ART_ENTRY = false;
+  function artPortionDone(app) {
+    const a = artP(), err = ARTN || 0;
+    app.innerHTML = topbar('', 'Der, die, das') + `<div class="start done" id="art-pd"><img src="img/pip_fire.webp" alt=""><h2>Порция на сегодня готова!</h2><p class="muted">Сегодня ${a.n} ${a.n % 10 === 1 && a.n % 100 !== 11 ? 'слово' : a.n % 10 >= 2 && a.n % 10 <= 4 && (a.n % 100 < 12 || a.n % 100 > 14) ? 'слова' : 'слов'}, верно ${a.ok}. Завтра будет новая порция из 10.</p><div class="btns"><button class="btn primary" id="art-more">Ещё 10 слов</button>${err ? `<a class="btn" href="#vk-art">Повторить ошибки · ${err}</a>` : ''}<a class="btn" href="#">Все игры</a></div></div>`;
+    $('#art-more').onclick = () => { const b = artP(); b.goal = b.n + 10; artSave(b); ART_ENTRY = false; dispatchEvent(new HashChangeEvent('hashchange')) };
+    scrollTo(0, 0);
+  }
   function artHook(app) {
-    if (!/^#g-artikel(-|$)/.test(location.hash)) return;
+    if (!/^#g-artikel(-|$)/.test(location.hash) || $('#art-pd', app)) return;
+    const ap = artP();
+    if (ART_ENTRY && $('.gopts', app)) { ART_ENTRY = false; if (ap.n >= ap.goal) return artPortionDone(app) }
+    const row = $('.row.between.tiny.muted', app);
+    if (row && $('.gcard', app)) { const sp = row.firstElementChild, txt = `Сегодня ${Math.min(ap.n, ap.goal)} из ${ap.goal}`; if (sp && sp.textContent !== txt) sp.textContent = txt;
+      const g = $('#gdone', app); if (g && !/^всего/.test(g.textContent)) g.textContent = 'всего ' + g.textContent;
+      const bi = $('.bar.thin i', app), w = Math.round(Math.min(ap.n, ap.goal) / ap.goal * 100) + '%'; if (bi && bi.style.width !== w) bi.style.width = w }
+    const nb = $('.gfb', app); if (nb && !nb.dataset.cnt) { nb.dataset.cnt = 1; ap.n++; if (nb.classList.contains('ok')) ap.ok++; artSave(ap);
+      const sp = row && row.firstElementChild; if (sp) sp.textContent = `Сегодня ${Math.min(ap.n, ap.goal)} из ${ap.goal}`;
+      const bi = $('.bar.thin i', app); if (bi) bi.style.width = Math.round(Math.min(ap.n, ap.goal) / ap.goal * 100) + '%';
+      const nx = $('#gnext', app); if (nx && ap.n >= ap.goal) nx.innerHTML = 'Готово на сегодня' + IC.chev }
     if (ARTN === null) { artCount(); return }
     const fb = $('.gfb.no', app); if (fb && !fb.dataset.aerr) { fb.dataset.aerr = 1; ARTN++; const d = fb.querySelector('div'); if (d) d.insertAdjacentHTML('beforeend', '<div class="e">Слово попало в «Повторить ошибки».</div>') }
     const ok = $('.gfb.ok', app); if (ok && !ok.dataset.aerr) { ok.dataset.aerr = 1; artCount() }
@@ -888,7 +909,8 @@ const VK = (() => {
     if (!a) { bar.insertAdjacentHTML(bar.classList.contains('btns') ? 'afterbegin' : 'afterend', `<a class="vk-aerr" id="vk-aerr" href="#vk-art">${html}</a>`); a = $('#vk-aerr', app) }
     else if (a.textContent !== html) a.textContent = html;
   }
-  addEventListener('hashchange', () => { if (/^#g-artikel/.test(location.hash)) artCount() });
+  addEventListener('hashchange', () => { if (/^#g-artikel/.test(location.hash)) { ART_ENTRY = true; artCount() } });
+  if (/^#g-artikel/.test(location.hash)) ART_ENTRY = true;
 
   /* lesson */
   async function viewLesson(key, tab, at) {
@@ -1561,6 +1583,8 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+/* главная: блок «Словарь» повторял кнопку «Мой словарь» в шапке */
+#app .sec-title:has(+ a.item[href="#dict"]),#app .sec-title + a.item[href="#dict"]{display:none}
 #app .vk-aerr{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 2px;padding:10px 14px;border-radius:14px;background:#fdecd8;color:#9a3b00;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 3px 0 #f1c9a0}#app .vk-aerr::before{content:"";width:18px;height:18px;background:url(img/pip_sad.webp) center/contain no-repeat}#app .start.done .btns .vk-aerr{margin:0}
 /* артикли везде в своём цвете (der синий, das зелёный, die красный), и после ответа тоже: верный с рамкой и галочкой в углу, неверный с крестиком, остальные бледнеют */
 #app button[data-art]{position:relative}
