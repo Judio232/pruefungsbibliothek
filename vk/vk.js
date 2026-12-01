@@ -73,7 +73,7 @@ const VK = (() => {
   const auWarm = texts => auIdx().then(() => { const gs = new Set(); texts.forEach(t => { const r = AU.idx[auKey(t)]; if (r) gs.add(r[0]) }); [...gs].slice(0, 4).forEach(g => auPack(g).catch(() => { })) });
   function vkToast(t) { let el = document.getElementById('vktoast'); if (!el) { el = document.createElement('div'); el.id = 'vktoast'; el.className = 'vk-toast'; document.body.append(el) } el.textContent = t; el.classList.add('on'); clearTimeout(vkToast.t); vkToast.t = setTimeout(() => el.classList.remove('on'), 2200) }
   const noVoice = () => vkToast('Для этого текста озвучки пока нет');
-  const AU_RATE = .68;   /* скорость озвучки: голос Piper записан в быстром темпе, для ученика замедляем без изменения высоты */
+  const AU_RATE = .8;   /* скорость озвучки: голос Piper записан в быстром темпе, для ученика замедляем без изменения высоты */
   function pipSay(t, orig, rate) {
     orig = noVoice;                       /* голос браузера не используем совсем */
     const k = auKey(t), my = ++AU.n;
@@ -361,7 +361,7 @@ const VK = (() => {
       el.replaceChildren(fr);
     });
   }
-  addEventListener('DOMContentLoaded', () => { const app = document.getElementById('app'); if (!app) return; noStar(app); const tick = () => { noStar(app); addHome(app); dictCards(app); extLinks(app); dashFix(app); if (location.hash.length < 2) $$('.tiny.muted', app).forEach(el => { if (el.firstChild && el.firstChild.nodeType === 3 && /vorbereitung\.com/i.test(el.firstChild.nodeValue)) el.firstChild.nodeValue = el.firstChild.nodeValue.replace(/\s*deutsch-?vorbereitung\.com/i, '') }); $$('.chip.gold', app).forEach(c => { if (c.textContent.trim() === 'ответы Claude') { c.className = 'chip ok'; c.textContent = 'есть ключ' } }); $$('a.xtile[href*="pflege"]:not([data-pf])', app).forEach(t => { t.setAttribute('data-pf', '1'); { const lg = t.querySelector('.lg img[src$="lg_telc.webp"]'); if (lg) { lg.src = 'img/lg_telc_s.webp'; lg.style.height = '30px' } } t.insertAdjacentHTML('beforeend', '<img class="vk-pf" src="img/g_pflege.webp" alt="">') }) }; tick(); new MutationObserver(tick).observe(app, { childList: true, subtree: true }) });
+  addEventListener('DOMContentLoaded', () => { const app = document.getElementById('app'); if (!app) return; noStar(app); const tick = () => { noStar(app); addHome(app); dictCards(app); extLinks(app); dashFix(app); if (location.hash.length < 2) $$('.tiny.muted', app).forEach(el => { if (el.firstChild && el.firstChild.nodeType === 3 && /vorbereitung\.com/i.test(el.firstChild.nodeValue)) el.firstChild.nodeValue = el.firstChild.nodeValue.replace(/\s*deutsch-?vorbereitung\.com/i, '') }); $$('.chip.gold', app).forEach(c => { if (c.textContent.trim() === 'ответы Claude') { c.className = 'chip ok'; c.textContent = 'есть ключ' } }); $$('a.xtile[href*="beruf"]:not([data-lv])', app).forEach(t => { t.setAttribute('data-lv', '1'); const m = (t.getAttribute('href') || '').match(/#ex-([abc][12])-/), lg = t.querySelector('.lg'); if (m && lg && lg.querySelector('img')) lg.insertAdjacentHTML('afterbegin', `<span class="vk-xlv">${m[1].toUpperCase()}</span>`) }); $$('a.xtile[href*="pflege"]:not([data-pf])', app).forEach(t => { t.setAttribute('data-pf', '1'); { const lg = t.querySelector('.lg img[src$="lg_telc.webp"]'); if (lg) { lg.src = 'img/lg_telc_s.webp'; lg.style.height = '30px' } } t.insertAdjacentHTML('beforeend', '<img class="vk-pf" src="img/g_pflege.webp" alt="">') }) }; tick(); new MutationObserver(tick).observe(app, { childList: true, subtree: true }) });
   /* словарь + карточки слов: на странице «Мой словарь» сверху карточки по уровням и кнопка «учить мои слова карточками» */
   function dictCards(app) {
     if (location.hash !== '#dict' || app.querySelector('#vkdict')) return;
@@ -1426,6 +1426,9 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 .vk-h{font-size:22px;margin:2px 2px 0}
+@media(max-width:430px){#app .xtile .vk-cn{position:static!important;margin:8px 0 0!important;align-self:flex-start;flex-direction:row!important;align-items:baseline!important;gap:5px!important;padding:5px 9px 6px!important}#app .xtile .vk-cn b{font-size:16px!important}#app .xtile .vk-cn span{font-size:9px!important}}
+#app .xtile .lg:has(.vk-xlv){gap:8px}#app .xtile .lg:has(.vk-xlv) img{min-width:0;flex:0 1 auto;height:auto!important;max-height:42px}.vk-xlv{flex:none;font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:32px;font-weight:850;line-height:1;letter-spacing:-.03em;color:#106028}
+@media(max-width:400px){.vk-xlv{font-size:26px}#app .xtile .lg:has(.vk-xlv){gap:6px}}
 .vp-card.out .vp-ry{display:block;-webkit-line-clamp:unset;overflow:visible;max-width:none}
 #app .vk-gx{padding:14px 14px 14px;border-radius:20px;background:linear-gradient(180deg,#eef3ff,#dfe9fb);box-shadow:inset 0 0 0 2px #c8d8f5}
 .vk-gxh{display:flex;align-items:center;gap:8px;margin:0 2px 4px;font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#1d3a78}.vk-gxh img{width:30px;height:30px;object-fit:contain}
