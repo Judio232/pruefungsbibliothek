@@ -1658,11 +1658,11 @@ const VK = (() => {
       ctl.hidden = hint.hidden = false; const w = it.w, f = face(w);
       card = mkEl(`<div class="fc-card${bk ? ' back-in' : ''}" tabindex="0" role="button" aria-label="Карточка. Нажми, чтобы перевернуть">${repTag(it)}<div class="fc-in"><div class="fc-face fc-f">${f.f}</div><div class="fc-face fc-b">${f.b}</div></div><div class="fc-tag" aria-hidden="true"></div></div>`);
       stage.prepend(card); const cd = card;
-      cd.flip = () => { cd.classList.toggle('flip'); if (cd.classList.contains('flip') && wcDir() === 'ru') sayWord(w.de) };
+      cd.flip = () => { cd.classList.toggle('flip') };
       $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
       $$('[data-sx]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.ex) });
       $$('a', cd).forEach(a => a.onclick = e => e.stopPropagation());
-      if (wcDir() === 'de') sayWord(w.de); bind(cd) }
+      bind(cd) }
     /* выбор из вариантов: узнать слово легче, чем вспомнить, поэтому трудное слово сначала возвращается так */
     function showMC(it) {
       const w = it.w, de = wcDir() === 'de', key = x => String((de ? x.ru : x.de) || '').trim(), right = key(w);
@@ -1676,10 +1676,10 @@ const VK = (() => {
         <div class="vk-mco">${all.map((t, k) => `<button class="opt" type="button" data-k="${k}"${de ? '' : ' lang="de"'}><kbd>${k + 1}</kbd>${de ? esc(t) : wDe(t)}</button>`).join('')}</div></div></div></div>`);
       stage.prepend(card); const cd = card; cd.mcPick = k => { if (busy || cd !== card) return; const ok = all[k] === right; busy = true;
         $$('.opt', cd).forEach((b, j) => { b.classList.add('locked'); if (all[j] === right) b.classList.add('right'); else if (j === k) b.classList.add('wrong') });
-        if (!de) sayWord(w.de); setTimeout(() => { busy = false; if (cd !== card) return; grade(ok, true); card = null; show() }, ok ? 650 : 1500) };
+        setTimeout(() => { busy = false; if (cd !== card) return; grade(ok, true); card = null; show() }, ok ? 650 : 1500) };
       $$('.opt', cd).forEach(b => b.onclick = e => { e.stopPropagation(); cd.mcPick(+b.dataset.k) });
       $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
-      if (de) sayWord(w.de); return true }
+      return true }
     /* ответ по слову: обновить очередь круга и прогресс */
     function grade(ok, wasMc) {
       const snap = { q: q.map(x => Object.assign({}, x)), done: doneL.map(x => Object.assign({}, x)) };
@@ -1708,7 +1708,7 @@ const VK = (() => {
       cd.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cd.flip() } }) }
     function answer(ok, from) { if (busy || !card || card.mcPick || !q.length) return;
       if (card._rev) ok = false;
-      else if (!ok && !card.classList.contains('flip')) { const c0 = card; c0._rev = true; settle(c0); c0.dataset.dir = wcDir(); c0.classList.add('flip', 'rv'); box.classList.add('rev'); $('.fc-no', box).textContent = 'Дальше'; hint.textContent = 'Запомни перевод. Слово вернётся через пару карточек.'; if (wcDir() === 'ru') sayWord(q[0].w.de); return }
+      else if (!ok && !card.classList.contains('flip')) { const c0 = card; c0._rev = true; settle(c0); c0.dataset.dir = wcDir(); c0.classList.add('flip', 'rv'); box.classList.add('rev'); $('.fc-no', box).textContent = 'Дальше'; hint.textContent = 'Запомни перевод. Слово вернётся через пару карточек.'; return }
       busy = true; const cd = card; grade(ok, false);
       cd.classList.remove('drag', 'lean-ok', 'lean-no'); cd.classList.add('out', ok ? 'lean-ok' : 'lean-no'); const t = $('.fc-tag', cd); t.textContent = ok ? 'Знаю' : cd._rev ? 'Дальше' : 'Не знаю'; t.style.opacity = 1;
       const dir = cd._rev && from ? Math.sign(from) : ok ? 1 : -1; cd.style.transform = `translateX(${dir * (innerWidth + 160)}px) rotate(${dir * 16}deg)`; card = null; setTimeout(() => cd.remove(), reduce ? 0 : 260); show(); setTimeout(() => { busy = false }, reduce ? 0 : 110) }
