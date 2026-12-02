@@ -1566,6 +1566,7 @@ const VK = (() => {
   const isLearned = w => { const p = wst(w); return !!p && p.s >= LEARNED };
   const wStats = d => { let seen = 0, due = 0, ln = 0; const td = today(); for (const w of d) { const p = wst(w); if (!p) continue; seen++; if (p.t <= td) due++; if (p.s >= LEARNED) ln++ } return { all: d.length, seen, due, ln, fresh: d.length - seen } };
   const nw = w => String(w || '').trim().replace(/^(der|die|das|sich)\s+/i, '').replace(/\s*\(.*?\)/g, '').toLowerCase().replace(/^[\s.,!?]+|[\s.,!?]+$/g, '');
+  const noDot = t => String(t || '').replace(/\.\s*$/, '');
   const artOf = de => (de.match(/^(der|die|das)\s/) || [])[1] || '';
   const wDe = de => { const a = artOf(de); return a ? `<span style="color:${ART_C[a]}">${a}</span> ${esc(de.slice(a.length + 1))}` : esc(de) };
   const wMeta = w => [w.pos === 'n' ? (w.pl === 'Pl.' ? 'только мн. ч.' : w.pl && w.pl !== '-' ? 'мн. ' + w.pl : w.pl === '-' ? 'без мн. ч.' : '') : '', w.forms].filter(Boolean).join(' · ');
@@ -1603,7 +1604,7 @@ const VK = (() => {
     <div class="btns" style="margin-top:14px">${I.yt ? `<a class="btn" href="https://www.youtube.com/watch?v=${I.yt}" target="_blank" rel="noopener">Видео-тренажёр на YouTube</a>` : ''}<a class="btn" href="#vk-${lv === 'A0' ? 'A0' : lv}">Видеоуроки ${lv}</a></div>`;
     const draw = () => { const q = wFold($('#vkwq').value || ''), f = FL[F][1];
       const L = d.filter(w => f(w) && (!q || wFold(w.de).includes(q) || w.ru.toLowerCase().includes(q)));
-      $('#vkwl').innerHTML = L.length ? L.slice(0, 400).map(w => { const p = wst(w), m = wMeta(w); return `<div class="dw vk-wr"><span class="vk-box b${p ? Math.min(p.s, 6) : 'n'}" title="${p ? (isLearned(w) ? 'выучено' : 'учу') : 'новое'}"></span><div class="grow"><div class="w" lang="de">${wDe(w.de)}${m ? ` <span class="muted small">· ${esc(m)}</span>` : ''}</div><div class="tr">${esc(w.ru)}</div>${w.ex ? `<div class="ex"><span lang="de">${esc(w.ex)}</span><br><span class="vk-exru">${esc(w.exru)}</span></div>` : ''}${false && w.les.length ? `<div class="ex">В уроках: ${w.les.map(k => `<a href="#vk-${k}">${kLabel(k)}</a>`).join(', ')}</div>` : ''}</div>${sayBtn(w.de)}</div>` }).join('') + (L.length > 400 ? `<p class="tiny muted">Показаны первые 400 из ${nf(L.length)}. Уточни поиск.</p>` : '') : '<p class="muted small">Ничего не нашлось.</p>' };
+      $('#vkwl').innerHTML = L.length ? L.slice(0, 400).map(w => { const p = wst(w), m = wMeta(w); return `<div class="dw vk-wr"><span class="vk-box b${p ? Math.min(p.s, 6) : 'n'}" title="${p ? (isLearned(w) ? 'выучено' : 'учу') : 'новое'}"></span><div class="grow"><div class="w" lang="de">${wDe(w.de)}${m ? ` <span class="muted small">· ${esc(m)}</span>` : ''}</div><div class="tr">${esc(w.ru)}</div>${w.ex ? `<div class="ex"><span lang="de">${esc(noDot(w.ex))}</span><br><span class="vk-exru">${esc(noDot(w.exru))}</span></div>` : ''}${false && w.les.length ? `<div class="ex">В уроках: ${w.les.map(k => `<a href="#vk-${k}">${kLabel(k)}</a>`).join(', ')}</div>` : ''}</div>${sayBtn(w.de)}</div>` }).join('') + (L.length > 400 ? `<p class="tiny muted">Показаны первые 400 из ${nf(L.length)}. Уточни поиск.</p>` : '') : '<p class="muted small">Ничего не нашлось.</p>' };
     $('#vkwf').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; $$('#vkwf button').forEach(x => x.classList.toggle('on', x === b)); flt = b.dataset.f; viewWCLevel(lv, flt) };
     $('#vkwq').oninput = draw; draw(); if (!flt) scrollTo(0, 0);
   }
@@ -1641,9 +1642,11 @@ const VK = (() => {
     const mk = (w, seen) => ({ w, need: 1, f: 0, mc: false, seen: !!seen });
     let q = round.map(w => mk(w)), N = q.length, doneL = [], hist = [], card = null, busy = false, drag = null;
     const deSide = w => { const m = wMeta(w); return `<div class="fc-w" lang="de">${wDe(w.de)}</div>${m ? `<div class="fc-q" lang="de">${esc(m)}</div>` : ''}<button class="spk vk-spk" type="button" data-sw><img src="img/ui_say.webp" alt="">Озвучить</button>` };
-    const face = w => { const ex = w.ex ? `<div class="vk-fex"><div lang="de">${esc(w.ex)} <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${esc(w.exru)}</div></div>` : '';
-      return wcDir() === 'ru' ? { f: `${POSN[w.pos] ? `<div class="fc-q">${esc(POSN[w.pos])}</div>` : ''}${wImg(w)}<div class="fc-r">${esc(w.ru)}</div><div class="fc-q">Как по-немецки?</div>`, b: `${deSide(w)}<div class="fc-r" style="font-size:19px">${esc(w.ru)}</div>${ex}` }
-        : { f: `${wImg(w)}${deSide(w)}<div class="fc-q">Что это значит?</div>`, b: `${wImg(w)}<div class="fc-w" lang="de" style="font-size:24px">${wDe(w.de)}</div><div class="fc-r">${esc(w.ru)}</div>${ex}` } };
+    const face = w => { const ex = w.ex ? `<div class="vk-fex"><div lang="de">${esc(noDot(w.ex))} <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${esc(noDot(w.exru))}</div></div>` : '';
+      /* пример на лицевой стороне: немецкий при «немецкий → русский», русский при обратном направлении */
+      const exF = wcDir() === 'ru' ? (w.exru ? `<div class="vk-fex vk-fexf"><div class="muted">${esc(noDot(w.exru))}</div></div>` : '') : (w.ex ? `<div class="vk-fex vk-fexf"><div lang="de">${esc(noDot(w.ex))}</div></div>` : '');
+      return wcDir() === 'ru' ? { f: `${POSN[w.pos] ? `<div class="fc-q">${esc(POSN[w.pos])}</div>` : ''}${wImg(w)}<div class="fc-r">${esc(w.ru)}</div>${exF}<div class="fc-q">Как по-немецки?</div>`, b: `${deSide(w)}<div class="fc-r" style="font-size:19px">${esc(w.ru)}</div>${ex}` }
+        : { f: `${wImg(w)}${deSide(w)}${exF}<div class="fc-q">Что это значит?</div>`, b: `${wImg(w)}<div class="fc-w" lang="de" style="font-size:24px">${wDe(w.de)}</div><div class="fc-r">${esc(w.ru)}</div>${ex}` } };
     const upd = () => { const learn = q.filter(x => x.f).length; cNo.textContent = learn; cOk.textContent = doneL.length; pos.textContent = q.length ? `осталось ${q.length}` : ''; barI.style.width = (doneL.length / Math.max(1, N) * 100) + '%'; bUndo.disabled = !hist.length };
     const hint0 = hint.textContent;
     const repTag = it => it.f ? `<div class="vk-rep">${it.need > 1 ? 'Трудное слово: ещё 2 раза' : 'Трудное слово: последний раз'}</div>` : '';
@@ -1756,6 +1759,7 @@ const VK = (() => {
 
   /* ---------- styles ---------- */
   const css = `
+#app .vk-fexf{margin-top:2px;max-width:100%}#app .vk-fexf div{font-size:16px;line-height:1.35}
 #app .gopts .opt .g-ru{display:block;margin-top:6px;font-size:14px;font-weight:600;line-height:1.35;opacity:.8}#app .g-ruw{text-align:center;margin:-4px 0 8px;font-size:17px;font-weight:700;color:var(--muted)}
 /* 02.12 карточки: выбор из вариантов, метка трудного слова, трудные слова в конце круга */
 #app .fc-card.mc{height:auto;min-height:clamp(360px,56vh,460px);cursor:default;touch-action:auto}
