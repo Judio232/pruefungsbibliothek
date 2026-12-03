@@ -310,15 +310,9 @@ const VK = (() => {
     <p class="tiny muted">Урок засчитан, когда мини-тест сдан на 70 % и выше. После каждых ${BLOCK} уроков будет контрольная по блоку. Смотрел уроки раньше? Открой свой урок: Пип даст быстрый тест и откроет его.</p></div>
     <a class="item vk-wlv" href="#vk-w-${WOF[lv]}-go" style="margin-top:12px"><img class="ic" src="img/ic_pipdict.webp" alt=""><div class="grow"><div class="t">Слова уровня ${WOF[lv]}: карточки</div><div class="s">Все слова уровня из видео-тренажёра автора, с повтором по дням</div></div><div class="r">${IC.chev}</div></a>
     ${blocks.map((b, bi) => {
-      const bh = b.filter(L => L.has).length, bp = pr('vb' + lv + '_' + (bi + 1)), bd = b.filter(L => passed(L.key)).length, cur = next && b.includes(next) ? next : null;
-      const [c1, c2] = LVC[lv] || LVC.A1, last = b[b.length - 1];
-      const tc = {}; b.forEach(L => (L.tags || []).slice(0, 2).forEach(t => tc[t] = (tc[t] || 0) + 1));
-      const topic = Object.keys(tc).sort((x, y) => tc[y] - tc[x]).slice(0, 2).map(t => IX.tags[t] ? IX.tags[t][1] : t).join(', ');
-      const dim = !bd && !cur && b.every(L => !L.has || lockOf(L));
-      const chest = bh >= 2 ? islTest(`#vk-${lv}-b${bi + 1}`, `Контрольная по блоку ${bi + 1}`, bp && bp.done, bd < bh) : '';
-      return `<details class="vk-isl${dim ? ' dim' : ''}" style="--c:${c1};--d:${c2}"><summary><div class="h"><b>Уроки ${b[0].no}–${last.no}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}
-      <div class="dots">${b.map(L => islCoin(L, next)).join('')}${chest}</div>${cur ? `<div class="cn"><b>Урок ${cur.no}.</b> ${esc(cur.title)}</div>` : ''}<div class="tg">Список уроков</div></summary>
-      <div class="list">${b.map(L => lessonRow(L)).join('')}</div></details>`
+      const bh = b.filter(L => L.has).length, bp = pr('vb' + lv + '_' + (bi + 1)), bd = b.filter(L => passed(L.key)).length, [c1, c2] = LVC[lv] || LVC.A1;
+      return isl7({ title: `Уроки ${b[0].no}–${b[b.length - 1].no}`, items: b.map(L => ({ L, n: L.no })), next, c: c1, d: c2, word: 'Урок', list: 'Все уроки блока',
+        test: bh >= 2 ? [`#vk-${lv}-b${bi + 1}`, `Контрольная по блоку ${bi + 1}`, bp && bp.done, bd < bh] : null })
     }).join('')}
     ${grSec(lv)}
     ${has.length >= 5 ? `<div class="sec-title">Итог</div><a class="item vk-blk vk-fin${fin && fin.done ? ' done' : ''}" href="#vk-${lv}-final"><img class="ic" src="img/ui_win.webp" alt=""><div class="grow"><div class="t">Итоговый тест уровня ${lv}</div><div class="s">30 вопросов по всему уровню, сначала из твоих ошибок · зачёт 75 %</div></div><div class="r">${fin && fin.t ? `<span class="chip ${fin.done ? 'ok' : 'bad'}">${pct(fin.s, fin.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}`;
@@ -331,6 +325,17 @@ const VK = (() => {
     const st = ok ? 'ok' : cur ? 'cur' : lk ? 'lk' : na ? 'na' : 'op', t = `${w || 'Урок'} ${no}${L.has ? ': ' + L.title : ''}`;
     return `<a class="vk-mc ${st}" href="#vk-${L.key}" title="${esc(t)}" aria-label="${esc(t)}">${ok ? SV_OK : cur ? SV_GO : lk ? SV_LK : `<b>${no}</b>`}</a>` }
   const islTopic = b => { const tc = {}; b.forEach(L => (L.tags || []).slice(0, 2).forEach(t => tc[t] = (tc[t] || 0) + 1)); return Object.keys(tc).sort((x, y) => tc[y] - tc[x]).slice(0, 2).map(t => IX.tags[t] ? IX.tags[t][1] : t).join(', ') };
+  function isl7(o) {
+    const b = o.items, bd = b.filter(x => passed(x.L.key)).length, cur = b.find(x => x.L === o.next), nx = cur || b.find(x => x.L.has && !passed(x.L.key)), w = o.word;
+    const dim = !bd && !cur && b.every(x => !x.L.has || lockOf(x.L)), topic = islTopic(b.map(x => x.L));
+    const segs = b.map(x => { const ok = passed(x.L.key), c = x === cur, lk = !ok && !c && x.L.has && lockOf(x.L), t = `${w} ${x.n}${x.L.has ? ': ' + x.L.title : ''}`;
+      return `<a class="sg${ok ? ' ok' : c ? ' cur' : lk ? ' lk' : ''}" href="#vk-${x.L.key}" title="${esc(t)}" aria-label="${esc(t)}"></a>` }).join('');
+    const mins = x => x.L.dur ? ` · ${Math.round(x.L.dur / 60)} мин` : '';
+    const nxt = nx ? `<a class="nx" href="#vk-${nx.L.key}"><span class="no">${nx.n}</span><div class="grow"><div class="k">${cur ? 'Следующая' : 'Дальше в блоке'}${mins(nx)}</div><div class="t">${esc(nx.L.title)}</div></div></a>${cur ? `<a class="vk-ibtn" href="#vk-${nx.L.key}">${IC.play}${watched(nx.L.key) ? 'Продолжить' : 'Начать'} ${w === 'Тема' ? 'тему' : 'урок'} ${nx.n}</a>` : ''}`
+      : `<div class="vk-idone">${SV_OK}${b.some(x => x.L.has) ? 'Всё пройдено' : 'Скоро'}${o.test && !o.test[2] && b.some(x => x.L.has) ? ', осталась контрольная' : ''}</div>`;
+    return `<div class="vk-isl vk-i7${dim ? ' dim' : ''}" style="--c:${o.c};--d:${o.d}"><div class="h"><b>${o.title}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}
+      <div class="sgs">${segs}${o.test ? islTest(...o.test) : ''}</div>${nxt}<details class="all"><summary>${o.list}</summary><div class="list">${b.map(x => lessonRow(x.L, x.n)).join('')}</div></details></div>`
+  }
   const islTest = (href, label, done, off) => `<a class="vk-mch${done ? ' ok' : ''}${off ? ' off' : ''}" href="${href}" aria-label="${esc(label)}" title="${esc(label)}"><img src="img/vk_test.webp" alt=""></a>`;
   function lessonRow(L, n) {
     if (!n && L.lv === 'GR' && L.glv) n = grOf(L.glv).indexOf(L) + 1;
@@ -1406,14 +1411,9 @@ const VK = (() => {
   }
   function grSec(lv) {
     const g = grOf(lv); if (!g.length) return '';
-    const gh = g.filter(L => L.has).length, bp = pr('vbGR_' + lv), next = g.find(L => L.has && !passed(L.key)), bl = [];
-    for (let k = 0; k < g.length; k += BLOCK) bl.push(g.slice(k, k + BLOCK));
-    return `<div class="sec-title">Грамматика ${lv} · ${g.length} ${ru(g.length, 'тема', 'темы', 'тем')}</div>${bl.map((b, bi) => {
-      const o = bi * BLOCK, bd = b.filter(L => passed(L.key)).length, cur = next && b.includes(next) ? next : null, topic = islTopic(b);
-      return `<details class="vk-isl" style="--c:#2bb39a;--d:#1d8a76"><summary><div class="h"><b>${bl.length > 1 ? `Темы ${o + 1}–${o + b.length}` : `Темы 1–${b.length}`}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}
-      <div class="dots">${b.map((L, k) => islCoin(L, next, o + k + 1, 'Тема')).join('')}${bi === bl.length - 1 && gh >= 2 ? islTest(`#vk-${lv}-gr`, `Контрольная по грамматике ${lv}`, bp && bp.done, false) : ''}</div>${cur ? `<div class="cn"><b>Тема ${o + b.indexOf(cur) + 1}.</b> ${esc(cur.title)}</div>` : ''}<div class="tg">Список тем</div></summary>
-      <div class="list">${b.map((L, k) => lessonRow(L, o + k + 1)).join('')}</div></details>`
-    }).join('')}<div class="list" style="margin-top:12px">
+    const gh = g.filter(L => L.has).length, bp = pr('vbGR_' + lv), next = g.find(L => L.has && !passed(L.key));
+    return `<div class="sec-title">Грамматика ${lv} · ${g.length} ${ru(g.length, 'тема', 'темы', 'тем')}</div>${isl7({ title: `Темы 1–${g.length}`, items: g.map((L, k) => ({ L, n: k + 1 })), next, c: '#2bb39a', d: '#1d8a76', word: 'Тема', list: 'Все темы',
+      test: gh >= 2 ? [`#vk-${lv}-gr`, `Контрольная по грамматике ${lv}`, bp && bp.done, false] : null })}<div class="list" style="margin-top:12px">
       ${gh >= 2 ? `<a class="item vk-blk${bp && bp.done ? ' done' : ''}" href="#vk-${lv}-gr"><img class="ic" src="img/vk_test.webp" alt=""><div class="grow"><div class="t">Контрольная по грамматике ${lv}</div><div class="s">15 вопросов: правила, пропуски, «найди ошибку»</div></div><div class="r">${bp && bp.t ? `<span class="chip ${bp.done ? 'ok' : 'bad'}">${pct(bp.s, bp.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}</div>`;
   }
   function viewGrammar() {
@@ -1451,6 +1451,7 @@ const VK = (() => {
       hd.append(mkEl(`<a class="vk-cnt" href="${esc(last.getAttribute('href'))}"><span class="ib"><img src="${esc(im ? im.getAttribute('src') : 'img/ui_star.webp')}" alt=""></span><div class="grow"><div class="k">Продолжить</div><div class="t">${esc(t ? t.textContent : '')}</div><div class="s">${esc(sb ? sb.textContent.replace(/^Продолжить\s*[·,]\s*/, '') : '')}</div></div><span class="btn primary small">${IC.play}Дальше</span></a>`));
       last.remove();
     }
+    { const ps = $('.vk-psay', hd), cn = $('.vk-cnt', hd), card = mkEl('<div class="vk-hcard"></div>'); if (ps) { ps.replaceWith(card); card.append(ps); if (cn) card.append(cn) } }
     if (!lsWorks()) hd.append(mkEl('<div class="note">Браузер не даёт сохранять прогресс на этом устройстве (приватный режим или запрет хранения). Войди в Claude, тогда прогресс сохранится в облаке.</div>'));
     hero.replaceWith(hd);
     { const wl = wcLast(), wb = mkEl(`<a class="vk-wcb" href="${wcHref()}"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Популярные слова</div><div class="s"><span data-n>Слова от A0 до C1 по карточкам</span></div></div><span class="btn small go">${wl ? 'Продолжить ' + wl : 'Начать'}</span></a>`);
@@ -1910,6 +1911,7 @@ const VK = (() => {
         + `<a class="vk-nt" data-t="vk" href="#vk"><span class="vk-ni"><img src="img/ic_pipbook.webp" alt=""></span>Курс</a>`
         + `<a class="vk-nt" data-t="news" href="#vk-news"><span class="vk-ni"><img src="img/ui_news.webp" alt=""></span>Новости</a>`;
       document.body.appendChild(NAV);
+      NAV.querySelectorAll('.vk-nt').forEach(a => { const t = a.textContent.trim(); a.setAttribute('aria-label', t); a.title = t });
       $('[data-t="home"]', NAV).onclick = e => { e.preventDefault(); if (location.hash.length > 1) location.hash = ''; else scrollTo({ top: 0, behavior: 'smooth' }) };
       $('[data-t="games"]', NAV).onclick = e => { e.preventDefault(); if (location.hash.length > 1) { location.hash = ''; setTimeout(navGames, 350) } else navGames() };
       $('[data-t="go"]', NAV).onclick = e => { e.preventDefault(); location.hash = navGo() };
@@ -2952,6 +2954,27 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app .item.vk-blk.vk-fin:not(.done) .t{color:#2b1c00;font-size:20px;font-weight:900}#app .item.vk-blk.vk-fin:not(.done) .s{color:#6b4a00}#app .item.vk-blk.vk-fin:not(.done) .r svg{color:#6b4a00}
 #app .item.vk-blk.vk-fin .ic{width:68px;height:68px;filter:drop-shadow(0 4px 6px rgba(140,80,0,.35))}
 #app .item.vk-blk.vk-fin:not(.done)::before{background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%)}
+.vk-hcard{padding:14px 16px 16px;border-radius:24px;background:#fff;box-shadow:0 3px 0 #e6e1d5}
+.vk-hcard .vk-psay{align-items:center;gap:12px;margin:0}
+.vk-hcard .vk-psay>img{width:72px;height:72px;margin:-4px 0 -2px -4px}
+.vk-hcard .vk-bub{margin:0;padding:0;background:none;box-shadow:none;border-radius:0}.vk-hcard .vk-bub::before{display:none}
+#app .vk-hcard .vk-cnt{margin-top:12px;padding:14px 0 0;border-radius:0;background:none;box-shadow:none;border-top:2px solid #f1eee6}
+.vk-nav a.vk-nt{font-size:0;gap:0;padding:8px 0 4px}.vk-nav .vk-nfl{display:none}
+.vk-nav a.vk-nt::after{content:"";width:5px;height:5px;margin-top:5px;border-radius:3px;background:transparent}.vk-nav a.vk-nt.on::after{background:#1e1e1e}
+.vk-i7 .sgs{display:flex;align-items:center;gap:5px;margin-top:14px}
+.vk-i7 .sg{flex:1 1 0;min-width:6px;height:24px;display:flex;align-items:center;-webkit-tap-highlight-color:transparent}
+.vk-i7 .sg::before{content:"";flex:1;height:10px;border-radius:5px;background:#ece8dc;transition:transform .15s}
+.vk-i7 .sg.ok::before{background:var(--c)}.vk-i7 .sg.cur::before{background:#ffd25a}.vk-i7 .sg:hover::before{transform:scaleY(1.3)}
+.vk-i7 .sg:focus-visible{outline:2.5px solid #2f6fdf;outline-offset:2px;border-radius:6px}
+.vk-i7 .vk-mch{width:36px;height:34px;margin-left:4px;border-radius:10px}.vk-i7 .vk-mch img{width:24px;height:24px}
+.vk-i7 .nx{display:flex;align-items:center;gap:12px;margin-top:14px;color:inherit;text-decoration:none}
+.vk-i7 .nx .no{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,#fff);color:var(--d);font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.vk-i7 .nx .k{font-size:13px;font-weight:800;color:#8a877e}.vk-i7 .nx .t{font-size:16px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.vk-ibtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:14px;border-radius:14px;background:var(--c);box-shadow:0 4px 0 var(--d);color:#fff!important;font-weight:900;font-size:16px;text-decoration:none}
+.vk-ibtn svg{width:16px;height:16px;fill:currentColor}.vk-ibtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}
+.vk-idone{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14.5px;font-weight:800;color:var(--d)}.vk-idone svg{width:20px;height:20px;stroke:var(--c);stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.vk-i7 .all{margin-top:10px}.vk-i7 .all>summary{list-style:none;cursor:pointer;text-align:center;font-size:13.5px;font-weight:800;color:#2f6fdf;padding:6px 0}.vk-i7 .all>summary::-webkit-details-marker{display:none}
+.vk-i7 .all>summary::after{content:" ▾"}.vk-i7 .all[open]>summary::after{content:" ▴"}.vk-i7 .all>.list{margin-top:8px}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
