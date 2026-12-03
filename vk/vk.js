@@ -3065,6 +3065,59 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 /* 03.12: видеоплашка на широком экране: фон-сцена уходит в тёмный плавно, без вертикального шва */@media(min-width:641px){#app .vk-bn:not(.vk-grb){background:#1c1b19}#app .vk-bn:not(.vk-grb)::before{content:"";position:absolute;top:0;right:0;bottom:0;aspect-ratio:728/520;background:url(img/vk_bn_bg.webp) center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 22%,#000 50%);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 22%,#000 50%);pointer-events:none}#app .vk-bn:not(.vk-grb)>:not(img){position:relative;z-index:2}}
 /* 03.12: плитки уровней со сценой: Пип вписан в сцену (lvlbg_*), сверху плавно в цвет уровня под подписью */html body #app .lvl:not(.wide)[href="#lv-a1"]{background:url(img/lvlbg_a1.webp?v=1203f) 50% 100%/cover no-repeat!important}html body #app .lvl:not(.wide)[href="#lv-a2"]{background:url(img/lvlbg_a2.webp?v=1203f) 50% 100%/cover no-repeat!important}html body #app .lvl:not(.wide)[href="#lv-b1"]{background:url(img/lvlbg_b1.webp?v=1203f) 50% 100%/cover no-repeat!important}html body #app .lvl:not(.wide)[href="#lv-b2"]{background:url(img/lvlbg_b2.webp?v=1203f) 50% 100%/cover no-repeat!important}html body #app .lvl:not(.wide)[href^="#lv-"] img:not(.vk-lc){display:none!important}@media(max-width:400px){html body #app .lvl:not(.wide)[href="#lv-a1"]{background:url(img/lvlbg_a1_m.webp?v=1203f) 50% 100%/cover no-repeat!important}html body #app .lvl:not(.wide)[href="#lv-a2"]{background:url(img/lvlbg_a2_m.webp?v=1203f) 50% 100%/cover no-repeat!important}html body #app .lvl:not(.wide)[href="#lv-b1"]{background:url(img/lvlbg_b1_m.webp?v=1203f) 50% 100%/cover no-repeat!important}html body #app .lvl:not(.wide)[href="#lv-b2"]{background:url(img/lvlbg_b2_m.webp?v=1203f) 50% 100%/cover no-repeat!important}}
 /* 03.12: на плитках уровней только крупные буквы, подпись словами скрыта (остаётся для экранного диктора) */html body #app .lvl:not(.wide) .code img.vk-lc{height:66px!important}@media(min-width:401px){html body #app .lvl:not(.wide) .code img.vk-lc{height:74px!important}}html body #app .lvl:not(.wide) .meta>.sub{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0);white-space:nowrap!important;margin:0;padding:0}
+/* 03.12: первый запуск */body.vk-ob-on{overflow:hidden}
+#vk-ob{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:#faf7f0;color:#1e1e1e;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
+#vk-ob>*{width:100%;max-width:480px;margin:0 auto;box-sizing:border-box}
+#vk-ob .ob-top{display:grid;grid-template-columns:48px 1fr auto;align-items:center;min-height:56px;padding:6px 12px 0}
+#vk-ob .ob-top>span:last-child{width:48px}
+#vk-ob .ob-back{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:#1e1e1e;border-radius:12px;cursor:pointer}
+#vk-ob .ob-back:hover{background:#efe9dd}
+#vk-ob .ob-skip{height:44px;padding:0 10px;border:0;background:none;color:#77746b;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#vk-ob .ob-bar{display:flex;gap:6px;justify-self:center;width:min(200px,60%)}
+#vk-ob .ob-bar i{flex:1;height:5px;border-radius:3px;background:#e6dfd1;transition:background .25s}
+#vk-ob .ob-bar i.on{background:#1e1e1e}
+#vk-ob .ob-dots{display:flex;gap:8px;justify-self:center}
+#vk-ob .ob-dots i{width:8px;height:8px;border-radius:50%;background:#ddd5c5}
+#vk-ob .ob-dots i.on{background:#1e1e1e}
+#vk-ob .ob-body{flex:1;overflow-y:auto;padding:12px 24px 16px;display:flex;flex-direction:column}
+#vk-ob .ob-body.in-r{animation:obInR .32s cubic-bezier(.2,.8,.2,1)}
+#vk-ob .ob-body.in-l{animation:obInL .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes obInR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes obInL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+#vk-ob .ob-h{margin:8px 0 0;font-size:28px;line-height:1.15;font-weight:850;text-align:center;letter-spacing:-.01em}
+#vk-ob .ob-sub{margin:10px auto 0;max-width:340px;font-size:16px;line-height:1.4;color:#77746b;text-align:center}
+#vk-ob .ob-foot{padding:12px 24px 20px;display:flex;flex-direction:column;gap:4px}
+#vk-ob .ob-next{width:100%;height:54px;font-size:17px}
+#vk-ob .ob-next:disabled{opacity:.4;cursor:default}
+#vk-ob .ob-alt{height:44px;border:0;background:none;color:#1e1e1e;font:inherit;font-size:15px;font-weight:750;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c9c0ae}
+#vk-ob .ob-hi{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:24px}
+#vk-ob .ob-pip{width:min(200px,52vw);height:auto;animation:obBob 3.2s ease-in-out infinite}
+@keyframes obBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#vk-ob .ob-hello{height:64px;margin-top:20px;display:grid;place-items:center}
+#vk-ob .ob-hello span{font-size:52px;line-height:1;font-weight:850;letter-spacing:-.02em;transition:opacity .26s,transform .26s}
+#vk-ob .ob-hello span.out{opacity:0;transform:translateY(-8px)}
+#vk-ob .ob-list{margin-top:24px;background:#fff;border-radius:18px;box-shadow:0 3px 0 #e3ddd0;overflow:hidden}
+#vk-ob .ob-cell{width:100%;min-height:62px;display:flex;align-items:center;gap:12px;padding:10px 16px;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative}
+#vk-ob .ob-cell+.ob-cell::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:#eee8dc}
+#vk-ob .ob-cell b{display:block;font-size:17px;font-weight:800}
+#vk-ob .ob-cell small{display:block;margin-top:2px;font-size:14px;color:#77746b}
+#vk-ob .ob-cell:hover{background:#fbf8f2}
+#vk-ob .ob-ck{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid #d9d1c1;color:transparent;font-style:normal;transition:background .15s,border-color .15s}
+#vk-ob .on>.ob-ck{background:#1e1e1e;border-color:#1e1e1e;color:#fff}
+#vk-ob .ob-lv{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#vk-ob .ob-lvc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px 14px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 0 #e3ddd0;font:inherit;color:inherit;cursor:pointer}
+#vk-ob .ob-lvc img{height:46px;width:auto}
+#vk-ob .ob-lvc span{font-size:15px;font-weight:750}
+#vk-ob .ob-lvc .ob-ck{position:absolute;top:10px;right:10px;width:22px;height:22px}
+#vk-ob .ob-lvc.on{box-shadow:inset 0 0 0 2.5px #1e1e1e,0 3px 0 #e3ddd0}
+#vk-ob .ob-form{margin-top:24px;display:flex;flex-direction:column;gap:6px}
+#vk-ob .ob-form .field{margin-bottom:8px}
+#vk-ob .ob-note{margin:6px 2px 0;font-size:12px;line-height:1.4;color:#9a968c}
+#vk-ob .ob-tour{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:24px}
+#vk-ob .ob-tim{width:min(180px,48vw);height:auto;margin-bottom:12px}
+#vk-ob .ob-tim.wide{width:min(260px,70vw)}
+@media(prefers-reduced-motion:reduce){#vk-ob .ob-body.in-r,#vk-ob .ob-body.in-l,#vk-ob .ob-pip{animation:none}}
+/* 03.12: плашка «2000 самых частых слов» пока скрыта; у кнопки «Начать» первого экрана нет рамки фокуса при открытии */#app .vk-top{display:none!important}#vk-ob .ob-next:focus:not(:focus-visible){outline:none}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
@@ -3175,6 +3228,100 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
       if (accTok(n)) { const s = await ACC.signIn0(n); if (s && s.ok === false) { err.textContent = s.msg; return } await accPull(n); P = store.get(); W = wstore.get(); location.hash = ''; route(); return }
       ACC.claim = n; accViewNick() });
   }
+  /* ---------- первый запуск (03.12): как настройка iPhone. Привет → цель → уровень → слов в день → профиль → короткий тур → готово.
+     Показывается только новому человеку: на устройстве нет ника, нет списка «уже были здесь» и dv_onb ≠ 1 ---------- */
+  const OB = { i: 0, goal: '', lv: '', n: 10, login: false, back: 0, hi: 0 };
+  const obNeed = () => !NICK && !ACC.claim && !(typeof nicks === 'function' && nicks().length) && LS.get('dv_onb') !== '1';
+  const OB_HI = ['Hallo', 'Привет', 'Привіт', 'Hello', 'Cześć', 'Salut', 'Merhaba', 'Ciao'];
+  const OB_GOALS = [['exam', 'Сдать экзамен', 'telc, Goethe, ÖSD'], ['work', 'Работа', 'Профессия и общение с коллегами'], ['citizen', 'Гражданство', 'Einbürgerungstest'], ['life', 'Жизнь в Германии', 'Магазин, врач, документы'], ['self', 'Для себя', 'Фильмы, поездки, интерес к языку']];
+  const OB_LV = [['A0', 'С нуля'], ['A1', 'Начальный'], ['A2', 'Базовый'], ['B1', 'Средний'], ['B2', 'Выше среднего'], ['C1', 'Продвинутый']];
+  const OB_N = [[5, 'Спокойно', '5 слов, около 3 минут'], [10, 'Обычно', '10 слов, около 5 минут'], [20, 'Интенсивно', '20 слов, около 10 минут']];
+  const OB_TOUR = [['img/ic_pipdict.webp', 'Слова каждый день', 'Карточки от A0 до C1. Пип сам помнит, какие слова пора повторить'], ['img/lvl_vk.webp', 'Видеоуроки', 'Курс с нуля до C1, после каждого урока короткий тест'], ['img/ui_news.webp', 'Новости на немецком', 'Каждый день свежие новости под твой уровень. Незнакомое слово Пип переведёт и сохранит в «Мои слова»']];
+  const OB_ST = ['hi', 'goal', 'lv', 'n', 'acc', 't0', 't1', 't2', 'done'];
+  const OB_CHK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const OB_BACK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  function obOpen() { OB.i = 0; OB.login = false; document.body.classList.add('vk-ob-on'); obView(1) }
+  function obGo(d) {
+    let i = OB.i + d;
+    if (d > 0 && OB_ST[OB.i] === 'hi' && OB.login) i = OB_ST.indexOf('acc');
+    if (d < 0 && OB_ST[OB.i] === 'acc' && OB.login) i = 0;
+    OB.i = Math.max(0, Math.min(OB_ST.length - 1, i)); obView(d);
+  }
+  function obDone() {
+    LS.set('dv_onb', '1'); clearInterval(OB.hi); document.body.classList.remove('vk-ob-on'); const ob = $('#vk-ob'); if (ob) ob.remove();
+    location.hash = ''; route();
+  }
+  function obApply() {
+    if (!NICK) return;
+    if (OB.lv) LS.set('vkwclv:' + nkey(NICK), OB.lv);
+    LS.set('dv_goaln', String(OB.n)); try { GOAL = OB.n } catch (e) { }
+    try { logE('onb', { goal: OB.goal, lv: OB.lv, n: OB.n }) } catch (e) { }
+  }
+  function obCells(list, cur, key) {
+    return `<div class="ob-list" role="radiogroup">${list.map(([v, t, d]) => `<button class="ob-cell${String(cur) === String(v) ? ' on' : ''}" type="button" role="radio" aria-checked="${String(cur) === String(v)}" data-${key}="${v}"><span class="grow"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><i class="ob-ck">${OB_CHK}</i></button>`).join('')}</div>`;
+  }
+  function obView(d) {
+    const k = OB_ST[OB.i]; clearInterval(OB.hi);
+    let ob = $('#vk-ob'); if (!ob) { ob = mkEl('<div id="vk-ob" role="dialog" aria-modal="true" aria-label="Настройка"></div>'); document.body.append(ob) }
+    const setup = ['goal', 'lv', 'n', 'acc'].indexOf(k), tour = ['t0', 't1', 't2'].indexOf(k);
+    const top = `<div class="ob-top">${OB.i > 0 && k !== 'done' && !(tour >= 0 && OB.i === OB_ST.indexOf('t0')) ? `<button class="ob-back" type="button" aria-label="Назад">${OB_BACK}</button>` : '<span></span>'}${setup >= 0 && !OB.login ? `<div class="ob-bar" aria-hidden="true">${[0, 1, 2, 3].map(j => `<i class="${j <= setup ? 'on' : ''}"></i>`).join('')}</div>` : tour >= 0 ? `<div class="ob-dots" aria-hidden="true">${[0, 1, 2].map(j => `<i class="${j === tour ? 'on' : ''}"></i>`).join('')}</div>` : '<span></span>'}${tour >= 0 ? '<button class="ob-skip" type="button">Пропустить</button>' : '<span></span>'}</div>`;
+    let body = '', next = 'Продолжить', alt = '', ok = true;
+    if (k === 'hi') {
+      body = `<div class="ob-hi"><img class="ob-pip" src="img/pip_happy.webp" alt=""><div class="ob-hello" aria-live="off"><span>${OB_HI[0]}</span></div><p class="ob-sub">Немецкий с Пипом: слова, уроки и подготовка к экзамену</p></div>`;
+      next = 'Начать'; alt = 'У меня уже есть профиль';
+    } else if (k === 'goal') {
+      body = `<h2 class="ob-h">Для чего тебе немецкий?</h2><p class="ob-sub">Пип подберёт, с чего начать</p>${obCells(OB_GOALS, OB.goal, 'g')}`; ok = !!OB.goal;
+    } else if (k === 'lv') {
+      body = `<h2 class="ob-h">Какой у тебя уровень?</h2><p class="ob-sub">Если не уверен, выбери пониже. Поменять можно в любой момент</p><div class="ob-lv" role="radiogroup">${OB_LV.map(([v, t]) => `<button class="ob-lvc${OB.lv === v ? ' on' : ''}" type="button" role="radio" aria-checked="${OB.lv === v}" data-l="${v}"><img src="img/lc_${v.toLowerCase()}.webp" alt="${v}"><span>${t}</span><i class="ob-ck">${OB_CHK}</i></button>`).join('')}</div>`; ok = !!OB.lv;
+    } else if (k === 'n') {
+      body = `<h2 class="ob-h">Сколько слов в день?</h2><p class="ob-sub">Лучше понемногу, но каждый день</p>${obCells(OB_N, OB.n, 'n')}`;
+    } else if (k === 'acc') {
+      const on = ACC.on;
+      body = `<h2 class="ob-h">${OB.login ? 'Вход в профиль' : 'Создай профиль'}</h2><p class="ob-sub">${OB.login ? 'Введи свой ник и пароль' : 'Пип сохранит прогресс, и ты продолжишь с любого устройства'}</p>
+        <form class="ob-form" id="obf" autocomplete="on"><label class="flabel" for="obn">Ник</label><input class="field" id="obn" name="username" autocomplete="username" maxlength="20" placeholder="Латиницей, например: anna_b1" autocapitalize="off" spellcheck="false" lang="en">
+        ${on ? `<label class="flabel" for="obp">Пароль</label><input class="field" id="obp" name="password" type="password" autocomplete="${OB.login ? 'current-password' : 'new-password'}" maxlength="100" placeholder="Не меньше 4 символов" enterkeyhint="go">` : ''}
+        <div class="ferr" id="oberr" role="status"></div><button type="submit" hidden></button></form>
+        ${on ? '<p class="ob-note">Сайт записывает, какие разделы открыты, сколько времени и ошибки, чтобы находить и чинить баги. Пароли и тексты ответов не записываются.</p>' : ''}`;
+      next = OB.login ? 'Войти' : 'Создать профиль'; alt = OB.login ? 'Создать новый профиль' : 'У меня уже есть профиль';
+    } else if (tour >= 0) {
+      const [im, h, t] = OB_TOUR[tour];
+      body = `<div class="ob-tour"><img class="ob-tim${tour === 1 ? ' wide' : ''}" src="${im}" alt=""><h2 class="ob-h">${h}</h2><p class="ob-sub">${t}</p></div>`; next = tour === 2 ? 'Понятно' : 'Дальше';
+    } else if (k === 'done') {
+      body = `<div class="ob-hi"><img class="ob-pip" src="img/pip_fire.webp" alt=""><h2 class="ob-h">Всё готово${NICK ? ', ' + esc(NICK) : ''}!</h2><p class="ob-sub">Пип ждёт тебя на главной</p></div>`; next = 'Поехали';
+    }
+    ob.className = 'ob-' + k;
+    ob.innerHTML = `${top}<div class="ob-body${d ? (d > 0 ? ' in-r' : ' in-l') : ''}">${body}</div><div class="ob-foot"><button class="btn primary ob-next" type="button"${ok ? '' : ' disabled'}>${next}</button>${alt ? `<button class="ob-alt" type="button">${alt}</button>` : ''}</div>`;
+    const nb = $('.ob-next', ob), upd = () => { nb.disabled = (k === 'goal' && !OB.goal) || (k === 'lv' && !OB.lv) };
+    const bk = $('.ob-back', ob); if (bk) bk.onclick = () => obGo(-1);
+    const sk = $('.ob-skip', ob); if (sk) sk.onclick = () => { OB.i = OB_ST.indexOf('done'); obView(1) };
+    const pick = (sel, attr, set) => $$(sel, ob).forEach(b => b.onclick = () => { set(b.dataset[attr]); $$(sel, ob).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)) }); upd() });
+    pick('[data-g]', 'g', v => OB.goal = v); pick('[data-l]', 'l', v => OB.lv = v); pick('[data-n]', 'n', v => OB.n = +v);
+    if (k === 'hi') {
+      const sp = $('.ob-hello span', ob); let j = 0;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) OB.hi = setInterval(() => { j = (j + 1) % OB_HI.length; sp.classList.add('out'); setTimeout(() => { sp.textContent = OB_HI[j]; sp.classList.remove('out') }, 260) }, 1700);
+      $('.ob-alt', ob).onclick = () => { OB.login = true; obGo(1) };
+      nb.onclick = () => { OB.login = false; obGo(1) }; return;
+    }
+    if (k === 'acc') {
+      const inp = $('#obn', ob), pw = $('#obp', ob), err = $('#oberr', ob);
+      setTimeout(() => inp.focus({ preventScroll: true }), 280);
+      const enter = async () => {
+        err.className = 'ferr'; err.textContent = OB.login ? 'Вхожу…' : 'Создаю профиль…'; nb.disabled = true;
+        let r; const n = inp.value.trim();
+        if (ACC.on) r = await accEnter(n, pw.value, !OB.login); else { r = typeof NICK_RE !== 'undefined' && !NICK_RE.test(n) ? { msg: 'Ник только латиницей: от 2 до 20 символов' } : await signIn(n) }
+        nb.disabled = false; if (!r || !r.ok) { err.textContent = (r && r.msg) || 'Не получилось. Попробуй ещё раз'; return }
+        err.textContent = ''; if (OB.login) { OB.i = OB_ST.indexOf('done'); obView(1) } else { obApply(); obGo(1) }
+      };
+      $('#obf', ob).onsubmit = e => { e.preventDefault(); enter() }; nb.onclick = enter;
+      $('.ob-alt', ob).onclick = () => { OB.login = !OB.login; obView(0) };
+      return;
+    }
+    nb.onclick = () => k === 'done' ? obDone() : obGo(1);
+  }
+  addEventListener('DOMContentLoaded', () => setTimeout(() => {
+    const v0 = window.viewNick; window.viewNick = () => obNeed() ? obOpen() : v0();
+    if (obNeed() && !$('#vk-ob')) obOpen();
+  }, 0));
   /* ---------- игры «Значение слова», «Pflege», «Идиомы» (02.12): после ответа под каждым вариантом его перевод, под словом перевод слова.
      Переводы: data/g/<игра>_ru.json {i: {w, o: [...]}} ---------- */
   const GRU = {}, GRU_K = /^#g-(bedeutung|pflege|redewendung|hoeren)-(\d+)$/;
