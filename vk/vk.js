@@ -1735,7 +1735,7 @@ const VK = (() => {
     const pool = (o.pool && o.pool.length >= 4 ? o.pool : round);
     const mk = (w, seen) => ({ w, need: 1, f: 0, mc: false, seen: !!seen });
     let q = round.map(w => mk(w)), N = q.length, doneL = [], hist = [], card = null, busy = false, drag = null, since = 0, lastDir = '', pairs = false;
-    const typing = () => LS.get('dv_wctype') === '1', autoSay = () => LS.get('dv_wcau') !== '0', prStrict = () => LS.get('dv_wcprs') === '1';
+    const typing = () => LS.get('dv_wctype') === '1', autoSay = () => LS.get('dv_wcau') !== '0', prStrict = () => LS.get('dv_wcprs') !== '0';
     /* направление карточки: вперемешку без трёх одинаковых подряд, новое слово в первый раз немецким */
     let streak = 0;
     const pickDir = it => { const m = wcMode(); if (m !== 'mix') return m; if (!it.seen) return 'de';
