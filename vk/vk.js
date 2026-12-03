@@ -2991,7 +2991,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-hfl.off{font-size:13.5px;font-weight:800;color:#8a877e}
 #app .vk-hdD .vk-hdb,#app .vk-hdD .vk-ava{position:relative;flex:none;display:grid;place-items:center;width:48px;height:48px;min-width:0;max-width:none;padding:0!important;border-radius:14px;background:#fff;box-shadow:0 3px 0 #e3ddd0}
 #app .vk-hdD .vk-hdb img,#app .vk-hdD .vk-ava>img{width:32px;height:32px;max-width:32px;object-fit:contain}
-#app .vk-hdD .vk-hdc{background:#2f6fdf}
+#app .vk-hdD .vk-hdc{background:#1e1e1e}
 .vk-psay{display:flex;align-items:flex-end;gap:8px;margin-bottom:2px}
 .vk-psay>img{flex:none;width:96px;height:96px;object-fit:contain;margin-bottom:-4px}
 .vk-bub{position:relative;flex:1;min-width:0;margin-bottom:16px;padding:12px 16px;border-radius:20px;background:#fff;box-shadow:0 3px 0 #e6e1d5}
