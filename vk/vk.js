@@ -311,9 +311,13 @@ const VK = (() => {
 </div>
     <a class="item vk-wlv" href="#vk-w-${WOF[lv]}-go" style="margin-top:12px"><img class="ic" src="img/ic_pipdict.webp" alt=""><div class="grow"><div class="t">Слова уровня ${WOF[lv]}: карточки</div><div class="s">Все слова уровня из видео-тренажёра автора, с повтором по дням</div></div><div class="r">${IC.chev}</div></a>
     ${blocks.map((b, bi) => {
-      const bh = b.filter(L => L.has).length, bp = pr('vb' + lv + '_' + (bi + 1)), bd = b.filter(L => passed(L.key)).length, [c1, c2] = LVC[lv] || LVC.A1;
-      return isl7({ title: `Уроки ${b[0].no}–${b[b.length - 1].no}`, items: b.map(L => ({ L, n: L.no })), next, c: c1, d: c2, word: 'Урок', list: 'Все уроки блока',
-        test: bh >= 2 ? [`#vk-${lv}-b${bi + 1}`, `Контрольная по блоку ${bi + 1}`, bp && bp.done, false] : null })
+      const bh = b.filter(L => L.has).length, bp = pr('vb' + lv + '_' + (bi + 1)), bd = b.filter(L => passed(L.key)).length, cur = next && b.includes(next) ? next : null;
+      const [c1, c2] = LVC[lv] || LVC.A1, last = b[b.length - 1], topic = islTopic(b);
+      const dim = !bd && !cur && b.every(L => !L.has || lockOf(L));
+      const chest = bh >= 2 ? islTest(`#vk-${lv}-b${bi + 1}`, `Контрольная по блоку ${bi + 1}`, bp && bp.done, false) : '';
+      return `<details class="vk-isl${dim ? ' dim' : ''}" style="--c:${c1};--d:${c2}"><summary><div class="h"><b>Уроки ${b[0].no}–${last.no}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}
+      <div class="dots">${b.map(L => islCoin(L, next)).join('')}${chest}</div>${cur ? `<div class="cn"><b>Урок ${cur.no}.</b> ${esc(cur.title)}</div>` : ''}<div class="tg">Список уроков</div></summary>
+      <div class="list">${b.map(L => lessonRow(L)).join('')}</div></details>`
     }).join('')}
     ${grSec(lv)}
     ${has.length >= 5 ? `<div class="sec-title">Итог</div><a class="item vk-blk vk-fin${fin && fin.done ? ' done' : ''}" href="#vk-${lv}-final"><img class="ic" src="img/ui_win.webp" alt=""><div class="grow"><div class="t">Итоговый тест уровня ${lv}</div><div class="s">30 вопросов по всему уровню, сначала из твоих ошибок · зачёт 75 %</div></div><div class="r">${fin && fin.t ? `<span class="chip ${fin.done ? 'ok' : 'bad'}">${pct(fin.s, fin.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}`;
@@ -1483,8 +1487,8 @@ const VK = (() => {
     { const ps = $('.vk-psay', hd), cn = $('.vk-cnt', hd), card = mkEl('<div class="vk-hcard"></div>'); if (ps) { ps.replaceWith(card); card.append(ps); if (cn) card.append(cn) } }
     if (!lsWorks()) hd.append(mkEl('<div class="note">Браузер не даёт сохранять прогресс на этом устройстве (приватный режим или запрет хранения). Войди в Claude, тогда прогресс сохранится в облаке.</div>'));
     hero.replaceWith(hd);
-    { const wl = wcLast(), wb = mkEl(`<a class="vk-wcb" href="${wcHref()}"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Популярные слова</div><div class="s"><span data-n>Слова от A0 до C1 по карточкам</span></div></div><span class="btn small go">${wl ? 'Продолжить ' + wl : 'Начать'}</span></a>`);
-      hd.after(wb); prgTile(wb); wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0), el = $('[data-n]', wb); if (n && el) el.textContent = `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')} от A0 до C1 по карточкам` }).catch(() => { }) }
+    { const wl = wcLast(), wb = mkEl(`<a class="vk-wcb" href="${wcHref()}"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Популярные слова</div><div class="s"><span data-n>Слова от A0 до C1</span></div></div><span class="btn small go">${wl ? 'Продолжить ' + wl : 'Начать'}</span></a>`);
+      hd.after(wb); prgTile(wb); wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0), el = $('[data-n]', wb); if (n && el) el.textContent = `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')} от A0 до C1` }).catch(() => { }) }
     { const st = $$('#app > .sec-title').find(x => x.textContent.trim() === 'Игры'), g = st && st.nextElementSibling && st.nextElementSibling.matches('.gtiles') ? st.nextElementSibling : null;
       if (st && g) { const ims = $$('a.gtile img', g).slice(0, 3).map(i => i.getAttribute('src')), n = $$('a.gtile', g).length;
         const bn = mkEl(`<a class="vk-gmb" href="#vk-games"><div class="grow"><div class="k">${n} ${ru(n, 'игра', 'игры', 'игр')}</div><div class="t">Игры</div><div class="s">Артикли, слова и слух за пару минут</div><span class="go">Играть${IC.chev}</span></div><div class="ims" aria-hidden="true">${ims.map(x => `<span><img src="${esc(x)}" alt=""></span>`).join('')}</div></a>`);
@@ -2960,7 +2964,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-isl .cn{margin-top:12px;font-size:14px;line-height:1.35;color:#55544e}.vk-isl .cn b{color:#1e1e1e}
 .vk-isl .tg{margin-top:10px;font-size:13px;font-weight:800;color:#2f6fdf}.vk-isl .tg::after{content:" ▾"}.vk-isl[open] .tg::after{content:" ▴"}
 .vk-isl>.list{margin-top:12px}
-.vk-isl.dim>:not(.sgs),.vk-isl.dim .sg{opacity:.62}
+.vk-isl.dim>:not(.sgs),.vk-isl.dim .sg{opacity:.62}.vk-isl.dim>summary>:not(.dots),.vk-isl.dim .vk-mc{opacity:.62}
 .vk-p2{display:flex;align-items:center;gap:14px;padding:16px;border-radius:24px;background:#3b6fd8;color:#fff}
 .vk-p2 .av{flex:none;width:84px;height:84px;border-radius:22px;background:#f5d35c;display:grid;place-items:end center;overflow:hidden}
 .vk-p2 .av img{width:88px;height:88px;object-fit:contain;margin-bottom:-8px}
