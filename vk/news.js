@@ -1,4 +1,4 @@
-/* НОВОСТИ НА НЕМЕЦКОМ: каждый день 4–6 коротких новостей, текст отдельно под уровень A1/A2/B1/B2.
+/* НОВОСТИ НА НЕМЕЦКОМ: выпуск раз в неделю (пн), 5–6 коротких новостей, текст отдельно под уровень A1/A2/B1/B2.
    Данные: data/news/index.json {latest, days:[{d, n}]}, data/news/<дата>.json {date, items:[{id, topic, ru, src:{name,url}, lv:{A1:{t,x,v,q,au?}}}]}.
    q: {k:'rf', s, a} — richtig/falsch; {k:'mc', q, o:[...], c} — a/b/c (варианты перемешиваются при показе).
    Маршруты: #vk-news · #vk-news-<дата> · #vk-news-<дата>-<id>. Подключение в vk.js: VKNEWS.route(hash), VKNEWS.tile().
@@ -38,6 +38,7 @@ window.VKNEWS = (() => {
   const setRes = (d, id, lv, v) => { const o = st(); (o.r = o.r || {})[d + '/' + id + '/' + lv] = v; stSet(o) };
   const pickLv = it => { const l = curLv(); if (it.lv[l]) return l; return LVS.find(x => it.lv[x]) };
   const dLong = d => { const t = new Date(d + 'T12:00:00'); return `${WD[t.getDay()]}, ${t.getDate()} ${MON[t.getMonth()]}` };
+  const todayIso = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}` };
   const dShort = d => { const t = new Date(d + 'T12:00:00'); return `${t.getDate()} ${MON[t.getMonth()]}` };
   const ru = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c };
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
@@ -73,17 +74,17 @@ window.VKNEWS = (() => {
   async function viewDay(d) {
     const ix = await idx(); d = d || ix.latest; const J = await day(d); const lv = curLv();
     const days = (ix.days || []).map(x => x.d || x).filter(x => x !== d).slice(0, 7);
-    const isToday = d === ix.latest;
+    const isNew = d === ix.latest, isToday = d === todayIso();
     const cards = J.items.map((it, i) => {
       const l = pickLv(it), L = it.lv[l], r = res(d, it.id, l);
       const badge = r ? `<span class="nw-done${r[0] === r[1] ? ' ok' : ''}">${I.chk}${r[0]}/${r[1]}</span>` : `<span class="nw-go">${I.chev}</span>`;
       return `<a class="nw-card" href="#vk-news-${d}-${it.id}"><div class="nw-n">${i + 1}</div><div class="grow"><div class="nw-meta">${chip(it.topic)}${l !== lv ? `<span class="nw-tp" style="--b:#eee;--f:#555">${l}</span>` : ''}</div><div class="nw-ct" lang="de">${E(L.t)}</div><div class="nw-cr">${E(it.ru)}</div></div>${badge}</a>`
     }).join('');
     app().innerHTML = top('', 'Новости') + `
-      <div class="nw-hero"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><div class="nw-k">${isToday ? 'Сегодня' : 'Архив'} · ${dLong(d)}</div><h1>Новости на немецком</h1><p>${J.items.length} ${ru(J.items.length, 'короткая новость', 'короткие новости', 'коротких новостей')} дня. Текст под твой уровень, слова и вопросы как на экзамене.</p></div></div>
+      <div class="nw-hero"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><div class="nw-k">${isToday ? 'Сегодня' : isNew ? 'Свежий выпуск' : 'Архив'} · ${dLong(d)}</div><h1>Новости на немецком</h1><p>${J.items.length} ${ru(J.items.length, 'короткая новость', 'короткие новости', 'коротких новостей')}. Текст под твой уровень, слова и вопросы как на экзамене.</p></div></div>
       ${lvBar(lv)}
       <div class="nw-list">${cards}</div>
-      ${days.length ? `<div class="sec-title">Прошлые дни</div><div class="nw-days">${days.map(x => `<a class="nw-day" href="#vk-news-${x}">${dShort(x)}</a>`).join('')}${d !== ix.latest ? `<a class="nw-day on" href="#vk-news">Сегодня</a>` : ''}</div>` : ''}
+      ${days.length ? `<div class="sec-title">Прошлые выпуски</div><div class="nw-days">${days.map(x => `<a class="nw-day" href="#vk-news-${x}">${dShort(x)}</a>`).join('')}${d !== ix.latest ? `<a class="nw-day on" href="#vk-news">Свежий выпуск</a>` : ''}</div>` : ''}
       <p class="tiny muted nw-foot">Тексты написаны для учеников по фактам из открытых новостных источников, ссылка на источник есть под каждой новостью.</p>`;
     onLv(app(), () => viewDay(d));
     fin();
@@ -115,7 +116,7 @@ window.VKNEWS = (() => {
         <div class="nw-qz">${qs}</div>
         <div class="nw-res" ${r0 ? '' : 'hidden'}>${r0 ? resHtml(r0) : ''}</div>
         <div class="nw-src">Факты: <a href="${E(it.src.url)}" target="_blank" rel="noopener">${E(it.src.name)} ${I.ext}</a><span>Текст написан для учеников, оригинал на другом языке или сложнее.</span></div>
-        <div class="nw-nav">${nx ? `<a class="btn primary" href="#vk-news-${d}-${nx.id}">Следующая новость ${I.next}</a>` : `<a class="btn primary" href="#vk-news${d ? '-' + d : ''}">Все новости дня</a>`}</div>
+        <div class="nw-nav">${nx ? `<a class="btn primary" href="#vk-news-${d}-${nx.id}">Следующая новость ${I.next}</a>` : `<a class="btn primary" href="#vk-news${d ? '-' + d : ''}">Все новости выпуска</a>`}</div>
       </div>`;
     const root = app();
     onLv(root, () => viewItem(d, id));
@@ -153,8 +154,8 @@ window.VKNEWS = (() => {
   function tile() {
     css();
     const lv = curLv();
-    idx().then(ix => day(ix.latest)).then(J => { const el = Q('#nwtile .nw-tn'); if (el) el.textContent = `Сегодня ${J.items.length} ${ru(J.items.length, 'новость', 'новости', 'новостей')} · ${dShort(J.date)}` }).catch(() => { });
-    return `<a id="nwtile" class="nw-tile" href="#vk-news"><img src="img/pip_happy.webp" alt=""><div class="grow"><div class="nw-tk">Читаю каждый день</div><div class="nw-tt">Новости на немецком</div><div class="nw-tn">Свежие новости на твоём уровне</div></div><span class="nw-tl" style="--c:${LVBG[lv]}">${lv}</span></a>`;
+    idx().then(ix => day(ix.latest)).then(J => { const el = Q('#nwtile .nw-tn'); if (el) el.textContent = `${J.date === todayIso() ? 'Сегодня' : 'Выпуск ' + dShort(J.date)} · ${J.items.length} ${ru(J.items.length, 'новость', 'новости', 'новостей')}` }).catch(() => { });
+    return `<a id="nwtile" class="nw-tile" href="#vk-news"><img src="img/pip_happy.webp" alt=""><div class="grow"><div class="nw-tk">Чтение на немецком</div><div class="nw-tt">Новости на немецком</div><div class="nw-tn">Свежие новости на твоём уровне</div></div><span class="nw-tl" style="--c:${LVBG[lv]}">${lv}</span></a>`;
   }
 
   /* ---------- стили ---------- */
