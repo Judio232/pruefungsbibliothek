@@ -471,7 +471,7 @@ const VK = (() => {
   const BK = { db: null, t: 0 };
   const bkOpen = () => new Promise((res, rej) => { try { const r = indexedDB.open('dv_backup', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) } catch (e) { rej(e) } });
   const bkDo = async (mode, fn) => { const db = BK.db || (BK.db = await bkOpen()); return new Promise((res, rej) => { const tx = db.transaction('kv', mode), rq = fn(tx.objectStore('kv')); tx.oncomplete = () => res(rq && rq.result); tx.onerror = tx.onabort = () => rej(tx.error) }) };
-  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vkart:|dv_wcdir$|vksub$|dv_goal$|dv_wctype$|dv_swh$)/;
+  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vkart:|dv_wcdir$|vksub$|dv_goal$|dv_wctype$|dv_swh$|dv_wcau$)/;
   const bkNow = async () => { try { const o = {}; for (const k of Object.keys(localStorage)) if (BK_RE.test(k)) { o[k] = localStorage.getItem(k); if (/^dvp:/.test(k)) { try { JSON.parse(o[k]) } catch (er) { return } } } await bkDo('readwrite', st => st.put({ at: Date.now(), o }, 'ls')) } catch (e) { } };
   const bkSave = () => { clearTimeout(BK.t); BK.t = setTimeout(bkNow, 3000) };
   async function bkRestore() {
@@ -1696,7 +1696,7 @@ const VK = (() => {
     const pool = (o.pool && o.pool.length >= 4 ? o.pool : round);
     const mk = (w, seen) => ({ w, need: 1, f: 0, mc: false, seen: !!seen });
     let q = round.map(w => mk(w)), N = q.length, doneL = [], hist = [], card = null, busy = false, drag = null, since = 0, lastDir = '', pairs = false;
-    const typing = () => LS.get('dv_wctype') === '1';
+    const typing = () => LS.get('dv_wctype') === '1', autoSay = () => LS.get('dv_wcau') !== '0';
     /* направление карточки: вперемешку без трёх одинаковых подряд, новое слово в первый раз немецким */
     let streak = 0;
     const pickDir = it => { const m = wcMode(); if (m !== 'mix') return m; if (!it.seen) return 'de';
@@ -1723,7 +1723,8 @@ const VK = (() => {
       ctl.hidden = hint.hidden = false; const w = it.w, f = face(w, dir);
       card = mkEl(`<div class="fc-card${bk ? ' back-in' : ''}" tabindex="0" role="button" aria-label="Карточка. Нажми, чтобы перевернуть">${repTag(it)}<div class="fc-in"><div class="fc-face fc-f">${f.f}</div><div class="fc-face fc-b">${f.b}</div></div><div class="fc-tag" aria-hidden="true"></div></div>`);
       stage.prepend(card); const cd = card; cd._dir = dir;
-      cd.flip = () => { if (!cd.classList.contains('flip')) LS.set('dv_swh', String((+LS.get('dv_swh') || 0) + 1)); cd.classList.toggle('flip') };
+      cd.flip = () => { const toBack = !cd.classList.contains('flip'); if (toBack) LS.set('dv_swh', String((+LS.get('dv_swh') || 0) + 1)); cd.classList.toggle('flip'); if (toBack && dir === 'ru' && autoSay()) sayWord(w.de) };
+      if (dir === 'de' && autoSay()) setTimeout(() => { if (cd === card && !cd.classList.contains('flip')) sayWord(w.de) }, 220);
       $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
       $$('[data-sx]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.ex) });
       $$('[data-book]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); wordSheet(w) });
@@ -1752,6 +1753,7 @@ const VK = (() => {
         setTimeout(() => { busy = false; if (cd !== card) return; grade(ok, true); card = null; show() }, ok ? 650 : 1500) };
       $$('.opt', cd).forEach(b => b.onclick = e => { e.stopPropagation(); cd.mcPick(+b.dataset.k) });
       $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
+      if (de && autoSay()) setTimeout(() => { if (cd === card) sayWord(w.de) }, 220);
       return true }
     /* сопоставление пар: 4 уже встречавшихся слова круга, немецкие слева, переводы справа */
     function showPairs() {
@@ -1811,12 +1813,13 @@ const VK = (() => {
       const okL = doneL.filter(x => !x.f).map(x => x.w), hard = doneL.filter(x => x.f).sort((a, b) => b.f - a.f), hardL = hard.map(x => x.w);
       const end = o.end(okL, hardL, () => { q = shuf(hardL).map(w => mk(w, true)); N = q.length; doneL = []; hist = []; show() }); stage.innerHTML = ''; stage.append(end) }
     { const top = $('#app .top'); $$('#app .vk-set').forEach(x => x.remove());
-      const set = mkEl(`<span class="vk-set"><button class="iconbtn vk-gear" type="button" aria-label="Настройки карточек" aria-expanded="false" aria-haspopup="true">${IC_GEAR}</button><div class="vk-dmenu" hidden><div class="vk-dmh">Какой стороной показывать</div>${DIRS.map(([k, t, d]) => `<button type="button" data-d="${k}" role="menuitemradio" aria-checked="${wcMode() === k}" class="${wcMode() === k ? 'on' : ''}"><span><b>${t}</b><small>${d}</small></span><i>${IC_CHK}</i></button>`).join('')}<div class="vk-dmh">Проверка</div><button type="button" class="vk-dsw" data-t role="menuitemcheckbox" aria-checked="${typing()}"><span><b>Писать немецкое слово</b><small>на карточках «рус → нем» вместо смахивания</small></span><i class="sw"></i></button></div></span>`);
+      const set = mkEl(`<span class="vk-set"><button class="iconbtn vk-gear" type="button" aria-label="Настройки карточек" aria-expanded="false" aria-haspopup="true">${IC_GEAR}</button><div class="vk-dmenu" hidden><div class="vk-dmh">Какой стороной показывать</div>${DIRS.map(([k, t, d]) => `<button type="button" data-d="${k}" role="menuitemradio" aria-checked="${wcMode() === k}" class="${wcMode() === k ? 'on' : ''}"><span><b>${t}</b><small>${d}</small></span><i>${IC_CHK}</i></button>`).join('')}<div class="vk-dmh">Звук и проверка</div><button type="button" class="vk-dsw" data-a role="menuitemcheckbox" aria-checked="${autoSay()}"><span><b>Озвучивать слово сразу</b><small>немецкое слово звучит, как только его видно</small></span><i class="sw"></i></button><button type="button" class="vk-dsw" data-t role="menuitemcheckbox" aria-checked="${typing()}"><span><b>Писать немецкое слово</b><small>на карточках «рус → нем» вместо смахивания</small></span><i class="sw"></i></button></div></span>`);
       if (top) top.append(set); else $('.fc-top', box).append(set);
       const gear = $('.vk-gear', set), menu = $('.vk-dmenu', set);
       const close = () => { menu.hidden = true; gear.setAttribute('aria-expanded', 'false'); gear.classList.remove('on') };
       gear.onclick = e => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; gear.setAttribute('aria-expanded', String(open)); gear.classList.toggle('on', open) };
-      menu.onclick = e => { e.stopPropagation(); const t = e.target.closest('[data-t]'); if (t) { const on = !typing(); LS.set('dv_wctype', on ? '1' : '0'); t.setAttribute('aria-checked', String(on)); if (card && !busy && !card.mcPick && !card.classList.contains('flip')) show(); return }
+      menu.onclick = e => { e.stopPropagation(); const a = e.target.closest('[data-a]'); if (a) { const on = !autoSay(); LS.set('dv_wcau', on ? '1' : '0'); a.setAttribute('aria-checked', String(on)); return }
+        const t = e.target.closest('[data-t]'); if (t) { const on = !typing(); LS.set('dv_wctype', on ? '1' : '0'); t.setAttribute('aria-checked', String(on)); if (card && !busy && !card.mcPick && !card.classList.contains('flip')) show(); return }
         const b = e.target.closest('[data-d]'); if (!b) return; close(); if (b.dataset.d === wcMode()) return; LS.set('dv_wcdir', b.dataset.d); $$('[data-d]', menu).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)) }); if (card && !busy && !card.mcPick) show() };
       const out = e => { if (!box.isConnected) { set.remove(); document.removeEventListener('pointerdown', out, true); removeEventListener('keydown', esc1); return } if (!menu.hidden && !e.target.closest('.vk-set')) close() };
       const esc1 = e => { if (e.key === 'Escape' && !menu.hidden) close() };
