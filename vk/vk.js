@@ -1980,7 +1980,7 @@ const VK = (() => {
       NAV = document.createElement('nav'); NAV.className = 'vk-nav'; NAV.setAttribute('aria-label', 'Разделы');
       NAV.innerHTML = `<a class="vk-nt" data-t="home" href="#"><span class="vk-ni"><img src="img/ui_home.webp" alt=""><span class="vk-nfi" hidden><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1.5c1 3.6 3.6 5.4 5.6 8.2 1.9 2.6 3.4 5.3 3.4 8.6 0 5-4 8.7-9 8.7s-9-3.7-9-8.7c0-3.4 1.6-6 3.3-7.9.3 1.9 1.2 3.2 2.5 3.8C8.6 9.3 10 5.2 12 1.5z"/></svg><b></b></span></span>Главная</a>`
         + `<a class="vk-nt" data-t="games" href="#"><span class="vk-ni"><img src="img/ui_games.webp" alt=""></span>Игры</a>`
-        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить: продолжить с того места, где остановился"><span class="vk-nfb"><img src="img/pip_nav.webp?v=1203e" alt=""><b class="vk-nbd" hidden></b></span><span class="vk-nfl">Учить</span></a>`
+        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить: продолжить с того места, где остановился"><span class="vk-nfb"><img src="img/pip_nav.webp?v=1203h" alt=""><b class="vk-nbd" hidden></b></span><span class="vk-nfl">Учить</span></a>`
         + `<a class="vk-nt" data-t="vk" href="#vk"><span class="vk-ni"><img src="img/ic_pipbook.webp" alt=""></span>Курс</a>`
         + `<a class="vk-nt" data-t="news" href="#vk-news"><span class="vk-ni"><img src="img/ui_news.webp" alt=""></span>Новости</a>`;
       document.body.appendChild(NAV);
