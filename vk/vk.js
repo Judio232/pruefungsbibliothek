@@ -321,7 +321,7 @@ const VK = (() => {
       <div class="list">${b.map(L => lessonRow(L)).join('')}</div></details>`
     }).join('')}
     ${grSec(lv)}
-    ${has.length >= 5 ? `<div class="sec-title">Итог</div><a class="item vk-blk${fin && fin.done ? ' done' : ''}" href="#vk-${lv}-final"><img class="ic" src="img/ui_win.webp" alt=""><div class="grow"><div class="t">Итоговый тест уровня ${lv}</div><div class="s">30 вопросов по всему уровню, сначала из твоих ошибок · зачёт 75 %</div></div><div class="r">${fin && fin.t ? `<span class="chip ${fin.done ? 'ok' : 'bad'}">${pct(fin.s, fin.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}`;
+    ${has.length >= 5 ? `<div class="sec-title">Итог</div><a class="item vk-blk vk-fin${fin && fin.done ? ' done' : ''}" href="#vk-${lv}-final"><img class="ic" src="img/ui_win.webp" alt=""><div class="grow"><div class="t">Итоговый тест уровня ${lv}</div><div class="s">30 вопросов по всему уровню, сначала из твоих ошибок · зачёт 75 %</div></div><div class="r">${fin && fin.t ? `<span class="chip ${fin.done ? 'ok' : 'bad'}">${pct(fin.s, fin.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}`;
     scrollTo(0, 0);
   }
   const LVC = { A00: ['#22a88f', '#17806c'], A0: ['#3fae39', '#2e8729'], A1: ['#6fa312', '#55800a'], A2: ['#e0a414', '#b5820c'], B1: ['#2a93c8', '#1f73a0'], B2: ['#4a6fe6', '#3654bb'], C1: ['#7c57e0', '#5f40b5'], GR: ['#ee8420', '#c36a12'] };
@@ -1428,7 +1428,7 @@ const VK = (() => {
       return `<div class="sec-title">${bi + 1}. ${esc(name)}<span class="tiny muted" style="margin-left:8px;font-weight:700">${bd} / ${bl.length}</span></div><div class="list">${bl.map(x => lessonRow(x)).join('')}
       ${bh >= 2 ? `<a class="item vk-blk${bp && bp.done ? ' done' : ''}" href="#vk-GR-b${bi + 1}"><img class="ic" src="img/vk_test.webp" alt=""><div class="grow"><div class="t">Контрольная: ${esc(name)}</div><div class="s">15 вопросов по ${bh} ${ru(bh, 'уроку', 'урокам', 'урокам')} блока${bh < bl.length ? ` (готовы ${bh} из ${bl.length})` : ''}</div></div><div class="r">${bp && bp.t ? `<span class="chip ${bp.done ? 'ok' : 'bad'}">${pct(bp.s, bp.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}</div>`;
     }).join('')}
-    ${has.length >= 5 ? `<div class="sec-title">Итог</div><a class="item vk-blk${fin && fin.done ? ' done' : ''}" href="#vk-GR-final"><img class="ic" src="img/ui_win.webp" alt=""><div class="grow"><div class="t">Итоговый тест грамматики</div><div class="s">30 вопросов по всем темам, сначала из твоих ошибок · зачёт 75 %</div></div><div class="r">${fin && fin.t ? `<span class="chip ${fin.done ? 'ok' : 'bad'}">${pct(fin.s, fin.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}`;
+    ${has.length >= 5 ? `<div class="sec-title">Итог</div><a class="item vk-blk vk-fin${fin && fin.done ? ' done' : ''}" href="#vk-GR-final"><img class="ic" src="img/ui_win.webp" alt=""><div class="grow"><div class="t">Итоговый тест грамматики</div><div class="s">30 вопросов по всем темам, сначала из твоих ошибок · зачёт 75 %</div></div><div class="r">${fin && fin.t ? `<span class="chip ${fin.done ? 'ok' : 'bad'}">${pct(fin.s, fin.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}`;
     scrollTo(0, 0);
   }
 
@@ -1442,7 +1442,10 @@ const VK = (() => {
     const done = Object.entries(P).filter(([id, v]) => v && v.done && /^\d+$/.test(id)).length;
     const say = $('.say', hero), rest = say ? say.textContent.replace(/^Привет,.*?!\s*/, '') : '';
     const pers = svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
-    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><a class="iconbtn vk-hdb" href="#dict" aria-label="Мои слова: слова, которые ты выделил в заданиях"><img src="img/ic_pipdict.webp" alt=""><span>Мои слова</span>${(() => { try { const n = myWords().length; return n ? `<b class="vk-hdc">${n > 99 ? '99+' : n}</b>` : '' } catch (e) { return '' } })()}</a><div class="grow"><h1>${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="vk-ava" href="#me" aria-label="Мой профиль"><img src="img/ui_profile.webp" alt="">${(() => { try { const g = goalGet(), st = g.last >= today() - 1 ? g.st || 0 : 0; return st ? `<span class="vk-avf" title="${st} ${ru(st, 'день', 'дня', 'дней')} подряд"><img src="img/ui_flame.webp" alt=""><b>${st}</b></span>` : '' } catch (e) { return '' } })()}</a></div></div>`);
+    const st0 = (() => { try { const g = goalGet(); return g.last >= today() - 1 ? g.st || 0 : 0 } catch (e) { return 0 } })(), nw = (() => { try { return myWords().length } catch (e) { return 0 } })();
+    const hd = mkEl(`<div class="vk-hd vk-hdD"><div class="vk-hdt">${st0 ? `<span class="vk-hfl" title="${st0} ${ru(st0, 'день', 'дня', 'дней')} подряд"><img src="img/ui_flame.webp" alt=""><b>${st0}</b><span>${ru(st0, 'день', 'дня', 'дней')} подряд</span></span>` : '<span class="vk-hfl off">Начни серию сегодня</span>'}<a class="iconbtn vk-hdb" href="#dict" aria-label="Мои слова: слова, которые ты выделил в заданиях" title="Мои слова"><img src="img/ic_pipdict.webp" alt="">${nw ? `<b class="vk-hdc">${nw > 99 ? '99+' : nw}</b>` : ''}</a><a class="vk-ava" href="#me" aria-label="Мой профиль" title="Мой профиль"><img src="img/ui_profile.webp" alt=""></a></div>
+      <div class="vk-psay"><img src="img/pip_happy.webp" alt=""><div class="vk-bub"><b>Hallo, ${esc(NICK)}!</b><span class="vk-hint">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}. Продолжим?` : 'С чего начнём?'}</span></div></div></div>`);
+    if (typeof wcDueTotal === 'function') wcDueTotal().then(n => { const h = $('.vk-hint', hd); if (h && n > 0) h.textContent = `Повторим ${n} ${ru(n, 'слово', 'слова', 'слов')}, потом урок?` }).catch(() => { });
     if (last) {
       const im = $('img', last), t = $('.t', last), sb = $('.s', last);
       hd.append(mkEl(`<a class="vk-cnt" href="${esc(last.getAttribute('href'))}"><span class="ib"><img src="${esc(im ? im.getAttribute('src') : 'img/ui_star.webp')}" alt=""></span><div class="grow"><div class="k">Продолжить</div><div class="t">${esc(t ? t.textContent : '')}</div><div class="s">${esc(sb ? sb.textContent.replace(/^Продолжить\s*[·,]\s*/, '') : '')}</div></div><span class="btn primary small">${IC.play}Дальше</span></a>`));
@@ -2901,9 +2904,12 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-mc.na{background:#f4f1ea;box-shadow:0 5px 0 #e3ddd0}.vk-mc.na b{color:#b3ab98}
 .vk-mc:active{transform:translateY(3px);box-shadow:0 2px 0 var(--d)}
 .vk-mc:focus-visible,.vk-mch:focus-visible{outline:2.5px solid #2f6fdf;outline-offset:3px}
-.vk-mch{flex:none;display:grid;place-items:center;width:42px;height:38px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px #ece8dc,0 5px 0 #e3ddd0}
-.vk-mch img{width:30px;height:30px;object-fit:contain}
-.vk-mch.off img{filter:grayscale(1);opacity:.45}.vk-mch.ok{background:#e9f7df;box-shadow:inset 0 0 0 2px #8fd36a,0 5px 0 #5fa83c}
+.vk-mch{flex:none;position:relative;overflow:hidden;display:grid;place-items:center;width:42px;height:38px;border-radius:12px;background:radial-gradient(120% 160% at 85% 50%,#4a3712 0,#1c1b19 62%);box-shadow:inset 0 0 0 1.5px #d9a406,0 0 0 3px rgba(255,206,0,.2),0 5px 0 #0f0e0d}
+.vk-mch::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-100%);animation:vkshine 3.8s ease-in-out infinite;pointer-events:none}
+.vk-mch img{position:relative;width:30px;height:30px;object-fit:contain}
+.vk-mch.off{opacity:.55}.vk-mch.off::before{display:none}
+.vk-mch.ok{background:linear-gradient(110deg,#1f9a52,#12693a);box-shadow:0 5px 0 #0c4c29}.vk-mch.ok::before{display:none}
+@media(prefers-reduced-motion:reduce){.vk-mch::before{animation:none;display:none}}
 .vk-isl .cn{margin-top:12px;font-size:14px;line-height:1.35;color:#55544e}.vk-isl .cn b{color:#1e1e1e}
 .vk-isl .tg{margin-top:10px;font-size:13px;font-weight:800;color:#2f6fdf}.vk-isl .tg::after{content:" ▾"}.vk-isl[open] .tg::after{content:" ▴"}
 .vk-isl>.list{margin-top:12px}
@@ -2927,6 +2933,25 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-p2a>div{padding:12px 6px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 2px #ece8dc;text-align:center}
 .vk-p2a img{width:44px;height:44px;object-fit:contain;margin:0 auto 6px;display:block}.vk-p2a b{display:block;font-size:13px;font-weight:900;line-height:1.15}.vk-p2a span{font-size:11.5px;color:#8a877e}
 .vk-p2a .off img{filter:grayscale(1);opacity:.4}
+#app .vk-hd.vk-hdD{background:none;box-shadow:none;padding:2px 0 0;gap:10px}
+#app .vk-hdD .vk-hdt{gap:10px}
+.vk-hfl{display:flex;align-items:center;gap:4px;margin-right:auto;font-weight:900;font-size:17px;color:#d9601a}
+.vk-hfl img{width:28px;height:28px;object-fit:contain}.vk-hfl span{font-size:13px;font-weight:800;color:#8a877e;margin-left:2px}
+.vk-hfl.off{font-size:13.5px;font-weight:800;color:#8a877e}
+#app .vk-hdD .vk-hdb,#app .vk-hdD .vk-ava{position:relative;flex:none;display:grid;place-items:center;width:48px;height:48px;min-width:0;max-width:none;padding:0!important;border-radius:14px;background:#fff;box-shadow:0 3px 0 #e3ddd0}
+#app .vk-hdD .vk-hdb img,#app .vk-hdD .vk-ava>img{width:32px;height:32px;max-width:32px;object-fit:contain}
+#app .vk-hdD .vk-hdc{background:#2f6fdf}
+.vk-psay{display:flex;align-items:flex-end;gap:8px;margin-bottom:2px}
+.vk-psay>img{flex:none;width:96px;height:96px;object-fit:contain;margin-bottom:-4px}
+.vk-bub{position:relative;flex:1;min-width:0;margin-bottom:16px;padding:12px 16px;border-radius:20px;background:#fff;box-shadow:0 3px 0 #e6e1d5}
+.vk-bub::before{content:"";position:absolute;left:-9px;bottom:16px;border:9px solid transparent;border-left:0;border-right-color:#fff}
+.vk-bub b{display:block;font-size:20px;font-weight:900;line-height:1.2;overflow-wrap:anywhere}.vk-bub span{display:block;margin-top:2px;font-size:14.5px;font-weight:700;color:#66645e}
+#app .vk-hdD .vk-cnt{box-shadow:0 3px 0 #e6e1d5}
+@media(max-width:360px){.vk-psay>img{width:76px;height:76px}.vk-hfl span{display:none}}
+#app .item.vk-blk.vk-fin:not(.done){padding:20px 18px;background:linear-gradient(135deg,#ffe788 0%,#ffc61f 55%,#f2a100 100%);color:#3a2600;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 5px 0 #c98a00,0 12px 26px rgba(240,160,0,.35)}
+#app .item.vk-blk.vk-fin:not(.done) .t{color:#2b1c00;font-size:20px;font-weight:900}#app .item.vk-blk.vk-fin:not(.done) .s{color:#6b4a00}#app .item.vk-blk.vk-fin:not(.done) .r svg{color:#6b4a00}
+#app .item.vk-blk.vk-fin .ic{width:68px;height:68px;filter:drop-shadow(0 4px 6px rgba(140,80,0,.35))}
+#app .item.vk-blk.vk-fin:not(.done)::before{background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%)}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
