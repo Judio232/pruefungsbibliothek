@@ -1,0 +1,240 @@
+{
+  "date": "2026-12-03",
+  "items": [
+    {
+      "id": "rakete",
+      "topic": "Wissenschaft",
+      "ru": "Мюнхенская фирма хочет построить самую большую ракету Европы",
+      "src": { "name": "The Local", "url": "https://www.thelocal.de/20261201/today-in-germany-a-roundup-of-the-latest-news-on-tuesday-151" },
+      "lv": {
+        "A1": {
+          "t": "Eine sehr große Rakete",
+          "x": ["Isar Aerospace ist eine Firma aus München. Die Firma baut Raketen.", "Jetzt plant sie eine neue Rakete. Sie ist 101 Meter hoch. Das ist sehr groß!", "In fünf Jahren soll die Rakete fliegen."],
+          "v": [["die Firma", "фирма"], ["die Rakete", "ракета"], ["bauen", "строить"], ["hoch", "высокий"], ["groß", "большой"], ["fliegen", "летать"], ["das Jahr", "год"]],
+          "q": [
+            { "k": "rf", "s": "Die Firma ist aus München", "a": true },
+            { "k": "rf", "s": "Die Rakete ist 11 Meter hoch", "a": false }
+          ]
+        },
+        "A2": {
+          "t": "Münchner Firma plant Riesenrakete",
+          "x": ["Die Firma Isar Aerospace aus München hat am Montag eine neue Rakete vorgestellt. Sie heißt Spectrum Super Heavy und ist 101 Meter hoch.", "Die Rakete soll bis zu 50 Tonnen ins All bringen. Man kann sie mehrmals benutzen.", "In fünf Jahren soll sie zum ersten Mal fliegen. Das Projekt kostet mehrere Milliarden Euro."],
+          "v": [["vorstellen", "представлять"], ["das All", "космос"], ["mehrmals", "несколько раз"], ["benutzen", "использовать"], ["zum ersten Mal", "впервые"], ["kosten", "стоить"], ["die Milliarde", "миллиард"]],
+          "q": [
+            { "k": "rf", "s": "Man kann die Rakete nur einmal benutzen", "a": false },
+            { "k": "rf", "s": "Das Projekt ist sehr teuer", "a": true },
+            { "k": "rf", "s": "Die Rakete fliegt schon nächste Woche", "a": false }
+          ]
+        },
+        "B1": {
+          "t": "Europas größte Rakete soll aus Bayern kommen",
+          "x": ["Das Münchner Raumfahrtunternehmen Isar Aerospace will die größte Rakete Europas bauen. Firmenchef Daniel Metzler stellte am Montag die „Spectrum Super Heavy“ vor: Sie ist 101 Meter hoch und soll bis zu 50 Tonnen transportieren können.", "Die Rakete soll wiederverwendbar sein und innerhalb von fünf Jahren starten. Die Entwicklung kostet nach Angaben der Firma mehrere Milliarden Euro.", "Im neuen Firmensitz in Vaterstetten können pro Jahr bis zu 40 kleinere Raketen gebaut werden. Bisher ist Europa stark von amerikanischen Anbietern abhängig: Im letzten Jahr startete Europa acht Raketen, SpaceX allein dagegen 170."],
+          "v": [["das Raumfahrtunternehmen", "космическая компания"], ["wiederverwendbar", "многоразовый"], ["die Entwicklung", "разработка"], ["nach Angaben", "по данным"], ["der Firmensitz", "штаб-квартира"], ["abhängig von", "зависимый от"], ["der Anbieter", "поставщик"], ["dagegen", "зато, напротив"]],
+          "q": [
+            { "k": "mc", "q": "Was ist das Besondere an der neuen Rakete?", "o": ["Sie kann mehrmals verwendet werden", "Sie fliegt schon im Januar", "Sie wird in Amerika gebaut"], "c": 0 },
+            { "k": "rf", "s": "Europa startet mehr Raketen als SpaceX", "a": false },
+            { "k": "rf", "s": "In Vaterstetten sollen jedes Jahr bis zu 40 Raketen entstehen", "a": true }
+          ]
+        },
+        "B2": {
+          "t": "Isar Aerospace kündigt Schwerlastrakete an – Europas Antwort auf SpaceX?",
+          "x": ["Mit einer 101 Meter hohen Trägerrakete will das Münchner Start-up Isar Aerospace Europas Abhängigkeit von US-Anbietern verringern. Die „Spectrum Super Heavy“, die Firmenchef Daniel Metzler am Montag präsentierte, soll bis zu 50 Tonnen Nutzlast in den Orbit befördern und wiederverwendbar sein.", "Der Erstflug ist innerhalb von fünf Jahren geplant; die Entwicklungskosten beziffert das Unternehmen auf mehrere Milliarden Euro. Bereits Anfang 2027 soll zunächst die kleinere Spectrum-Rakete ihren ersten kommerziellen Auftrag erfüllen.", "Der Abstand zur Konkurrenz ist allerdings enorm: Während Europa im vergangenen Jahr acht Raketen startete, kam SpaceX allein auf 170 Starts. Laut Metzler muss die Firma derzeit rund 90 Prozent der Anfragen ablehnen – die Nachfrage übersteigt also deutlich die Kapazitäten."],
+          "v": [["die Trägerrakete", "ракета-носитель"], ["verringern", "уменьшать"], ["die Nutzlast", "полезная нагрузка"], ["befördern", "доставлять"], ["beziffern auf", "оценивать в (сумму)"], ["der Auftrag", "заказ"], ["die Nachfrage", "спрос"], ["übersteigen", "превышать"]],
+          "q": [
+            { "k": "mc", "q": "Warum lehnt Isar Aerospace viele Anfragen ab?", "o": ["Die Kunden zahlen zu wenig", "Die Nachfrage ist größer als die Kapazitäten", "Die Firma baut nur für den Staat"], "c": 1 },
+            { "k": "mc", "q": "Welche Aussage über die Pläne ist richtig?", "o": ["Die große Rakete fliegt schon 2027", "Die Kosten sind noch völlig unbekannt", "Die kleinere Rakete soll 2027 einen kommerziellen Auftrag erfüllen"], "c": 2 },
+            { "k": "rf", "s": "Europa und SpaceX starteten im letzten Jahr ungefähr gleich viele Raketen", "a": false }
+          ]
+        }
+      }
+    },
+    {
+      "id": "inflation",
+      "topic": "Wirtschaft",
+      "ru": "Инфляция в Германии в ноябре снизилась до 2,6 %",
+      "src": { "name": "The Local", "url": "https://www.thelocal.de/20261201/today-in-germany-a-roundup-of-the-latest-news-on-tuesday-151" },
+      "lv": {
+        "A1": {
+          "t": "Die Preise steigen langsamer",
+          "x": ["In Deutschland kostet vieles mehr als letztes Jahr.", "Aber im November steigen die Preise nicht so stark.", "Die Inflation ist jetzt 2,6 Prozent. Im Oktober war sie 2,8 Prozent. Das ist eine gute Nachricht."],
+          "v": [["der Preis", "цена"], ["kosten", "стоить"], ["steigen", "расти"], ["stark", "сильно"], ["jetzt", "сейчас"], ["die Nachricht", "новость"]],
+          "q": [
+            { "k": "rf", "s": "Im Oktober war die Inflation höher", "a": true },
+            { "k": "rf", "s": "Die Inflation ist jetzt 3,6 Prozent", "a": false }
+          ]
+        },
+        "A2": {
+          "t": "Inflation im November gesunken",
+          "x": ["Die Preise in Deutschland sind im November um 2,6 Prozent gestiegen. Im Oktober waren es noch 2,8 Prozent.", "Das hat das Statistische Bundesamt am Montag mitgeteilt. Experten hatten mit einer etwas höheren Zahl gerechnet.", "Energie ist aber immer noch viel teurer als vor einem Jahr: plus 10 Prozent."],
+          "v": [["sinken", "снижаться"], ["steigen", "расти"], ["mitteilen", "сообщать"], ["rechnen mit", "рассчитывать на"], ["die Energie", "энергия"], ["teuer", "дорогой"], ["immer noch", "всё ещё"]],
+          "q": [
+            { "k": "rf", "s": "Die Inflation war im November niedriger als im Oktober", "a": true },
+            { "k": "rf", "s": "Energie ist billiger als vor einem Jahr", "a": false },
+            { "k": "rf", "s": "Die Experten hatten eine niedrigere Zahl erwartet", "a": false }
+          ]
+        },
+        "B1": {
+          "t": "Inflationsrate sinkt auf 2,6 Prozent",
+          "x": ["Die Inflation in Deutschland hat sich im November leicht abgeschwächt. Nach ersten Berechnungen des Statistischen Bundesamts lagen die Verbraucherpreise 2,6 Prozent über dem Niveau des Vorjahresmonats. Im Oktober hatte die Rate noch bei 2,8 Prozent gelegen.", "Ökonomen hatten mit einem etwas höheren Wert gerechnet. Ein Grund für die Entwicklung: Energie verteuerte sich langsamer – um 10 Prozent statt 12 Prozent im Vormonat.", "Die sogenannte Kerninflation, bei der Energie und Lebensmittel nicht mitgezählt werden, lag bei 2,2 Prozent. Die Bundesregierung hatte im Herbst einen Tankrabatt eingeführt, um die Kosten für Autofahrer zu senken."],
+          "v": [["sich abschwächen", "ослабевать"], ["die Berechnung", "расчёт"], ["die Verbraucherpreise", "потребительские цены"], ["der Vorjahresmonat", "тот же месяц прошлого года"], ["sich verteuern", "дорожать"], ["der Vormonat", "предыдущий месяц"], ["einführen", "вводить"], ["senken", "снижать"]],
+          "q": [
+            { "k": "mc", "q": "Warum ist die Inflation gesunken?", "o": ["Lebensmittel sind billiger geworden", "Die Löhne sind gesunken", "Energie ist langsamer teurer geworden"], "c": 2 },
+            { "k": "rf", "s": "Bei der Kerninflation zählt man Energie nicht mit", "a": true },
+            { "k": "rf", "s": "Die Ökonomen hatten eine Rate unter 2,6 Prozent erwartet", "a": false }
+          ]
+        },
+        "B2": {
+          "t": "Preisauftrieb lässt nach – doch Energie bleibt der Kostentreiber",
+          "x": ["Die Teuerung in Deutschland hat im November an Tempo verloren. Laut vorläufigen Zahlen des Statistischen Bundesamts stiegen die Verbraucherpreise im Vergleich zum Vorjahresmonat um 2,6 Prozent, nach 2,8 Prozent im Oktober. Damit fiel der Wert etwas niedriger aus, als Analysten prognostiziert hatten.", "Maßgeblich für die Entspannung war der Energiesektor: Zwar lagen die Energiepreise noch immer zehn Prozent über dem Vorjahresniveau, im Oktober hatte das Plus jedoch zwölf Prozent betragen. Die Kerninflation, die schwankungsanfällige Posten wie Energie und Nahrungsmittel ausklammert, lag bei 2,2 Prozent.", "Ob sich der Trend fortsetzt, ist offen. Der Tankrabatt, den die Bundesregierung im Herbst eingeführt hat, läuft Ende Dezember aus – Ökonomen halten daher zum Jahreswechsel wieder steigende Spritpreise für möglich."],
+          "v": [["die Teuerung", "подорожание"], ["vorläufig", "предварительный"], ["maßgeblich", "решающий"], ["die Entspannung", "ослабление (напряжения)"], ["schwankungsanfällig", "подверженный колебаниям"], ["ausklammern", "исключать"], ["auslaufen", "истекать (о сроке)"], ["der Spritpreis", "цена на топливо"]],
+          "q": [
+            { "k": "mc", "q": "Was war laut Text der wichtigste Grund für den Rückgang?", "o": ["Ein schwächerer Anstieg der Energiepreise", "Sinkende Lebensmittelpreise", "Höhere Zinsen"], "c": 0 },
+            { "k": "mc", "q": "Was halten Ökonomen zum Jahreswechsel für möglich?", "o": ["Dass der Tankrabatt verlängert wird", "Dass Benzin und Diesel wieder teurer werden", "Dass die Inflation auf null fällt"], "c": 1 },
+            { "k": "rf", "s": "Der Wert lag über den Prognosen der Analysten", "a": false }
+          ]
+        }
+      }
+    },
+    {
+      "id": "trier",
+      "topic": "Gesellschaft",
+      "ru": "В Трире на несколько часов закрыли рождественскую ярмарку",
+      "src": { "name": "The Local", "url": "https://www.thelocal.de/20261201/today-in-germany-a-roundup-of-the-latest-news-on-tuesday-151" },
+      "lv": {
+        "A1": {
+          "t": "Weihnachtsmarkt in Trier kurz geschlossen",
+          "x": ["Trier ist eine Stadt in Deutschland. Am Montag war der Weihnachtsmarkt dort geschlossen.", "Die Polizei hatte eine Warnung bekommen. Sie hat einen jungen Mann festgenommen.", "Am Abend war der Markt wieder offen."],
+          "v": [["der Weihnachtsmarkt", "рождественская ярмарка"], ["die Stadt", "город"], ["geschlossen", "закрыт"], ["die Polizei", "полиция"], ["die Warnung", "предупреждение"], ["festnehmen", "задержать"], ["der Abend", "вечер"], ["offen", "открыт"]],
+          "q": [
+            { "k": "rf", "s": "Am Abend war der Markt wieder offen", "a": true },
+            { "k": "rf", "s": "Trier ist eine Stadt in Österreich", "a": false }
+          ]
+        },
+        "A2": {
+          "t": "Polizei schließt Weihnachtsmarkt in Trier",
+          "x": ["Am Montag hat die Polizei in Trier den Weihnachtsmarkt und die Innenstadt geschlossen. Es gab eine Warnung vor einer möglichen Gefahr.", "Die Polizei hat einen 22 Jahre alten Studenten festgenommen. In seiner Wohnung hat sie nichts Gefährliches gefunden.", "Um 18 Uhr durfte der Markt wieder öffnen. Viele Stände blieben aber geschlossen."],
+          "v": [["die Innenstadt", "центр города"], ["die Gefahr", "опасность"], ["möglich", "возможный"], ["die Wohnung", "квартира"], ["finden", "находить"], ["dürfen", "иметь право, мочь"], ["der Stand", "ларёк"], ["bleiben", "оставаться"]],
+          "q": [
+            { "k": "rf", "s": "Die Polizei hat in der Wohnung etwas Gefährliches gefunden", "a": false },
+            { "k": "rf", "s": "Am Abend durfte der Markt wieder öffnen", "a": true },
+            { "k": "rf", "s": "Am Abend waren alle Stände offen", "a": false }
+          ]
+        },
+        "B1": {
+          "t": "Sicherheitsalarm: Trierer Weihnachtsmarkt stundenlang gesperrt",
+          "x": ["Wegen einer möglichen Bedrohung hat die Polizei am Montag den Weihnachtsmarkt und die Innenstadt von Trier gesperrt. Der Hinweis kam nach Medienberichten von einem ausländischen Geheimdienst.", "Die Beamten nahmen einen 22-jährigen Austauschstudenten fest und durchsuchten seine Wohnung im Stadtteil Olewig. Gefunden wurde dort nichts. Was genau auf dem Video zu sehen war, das den Alarm ausgelöst hatte, sagte die Polizei nicht.", "Um 18 Uhr wurde der Markt wieder freigegeben, die meisten Stände blieben jedoch zu. Für viele Menschen in Trier ist das Thema besonders sensibel: Vor sechs Jahren starben bei einer Amokfahrt in der Innenstadt mehrere Menschen."],
+          "v": [["die Bedrohung", "угроза"], ["sperren", "перекрывать"], ["der Hinweis", "сигнал, наводка"], ["der Geheimdienst", "спецслужба"], ["durchsuchen", "обыскивать"], ["auslösen", "вызывать, запускать"], ["freigeben", "снова открывать"], ["sensibel", "чувствительный"]],
+          "q": [
+            { "k": "mc", "q": "Woher kam laut Medien der Hinweis?", "o": ["Von einem Marktbesucher", "Von der Universität", "Von einem ausländischen Geheimdienst"], "c": 2 },
+            { "k": "rf", "s": "Die Polizei hat erklärt, was auf dem Video zu sehen war", "a": false },
+            { "k": "rf", "s": "Nach 18 Uhr waren die meisten Stände weiter geschlossen", "a": true }
+          ]
+        },
+        "B2": {
+          "t": "Terrorverdacht in Trier: Weihnachtsmarkt geräumt, Durchsuchung ohne Ergebnis",
+          "x": ["Ein Gefährdungshinweis hat am Montag in Trier zu einem Großeinsatz geführt. Die Polizei räumte den Weihnachtsmarkt und riegelte die Innenstadt ab; ein 22-jähriger Austauschstudent wurde vorläufig festgenommen. Den Anstoß soll Medienberichten zufolge ein ausländischer Nachrichtendienst gegeben haben.", "Die anschließende Durchsuchung seiner Wohnung im Stadtteil Olewig förderte allerdings nichts Belastendes zutage. Zu dem Video, das den Alarm ausgelöst haben soll, äußerten sich die Ermittler bislang nicht.", "Gegen 18 Uhr gaben die Behörden den Markt wieder frei, doch ein Großteil der Händler ließ die Buden geschlossen. Der Vorfall trifft die Stadt in einer sensiblen Woche: In diesen Tagen jährt sich die Amokfahrt durch die Trierer Fußgängerzone zum sechsten Mal."],
+          "v": [["der Großeinsatz", "масштабная операция"], ["abriegeln", "оцеплять"], ["vorläufig festnehmen", "временно задержать"], ["der Nachrichtendienst", "разведка"], ["zutage fördern", "выявлять"], ["belastend", "компрометирующий"], ["der Ermittler", "следователь"], ["sich jähren", "исполняться (о годовщине)"]],
+          "q": [
+            { "k": "mc", "q": "Was ergab die Durchsuchung der Wohnung?", "o": ["Belastendes Material", "Nichts Belastendes", "Ein weiteres Video"], "c": 1 },
+            { "k": "mc", "q": "Warum ist die Woche für Trier besonders sensibel?", "o": ["Wegen eines traurigen Jahrestags", "Wegen der Eröffnung des Marktes", "Wegen einer Wahl"], "c": 0 },
+            { "k": "rf", "s": "Alle Händler öffneten am Abend wieder ihre Buden", "a": false }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bahn",
+      "topic": "Verkehr",
+      "ru": "Deutsche Bahn начнёт продавать билеты FlixTrain, 13 декабря новое расписание",
+      "src": { "name": "IamExpat", "url": "https://www.iamexpat.de/expat-info/germany-news/december-2026-9-changes-affecting-expats-germany" },
+      "lv": {
+        "A1": {
+          "t": "Neue Tickets in der DB-App",
+          "x": ["Viele Menschen fahren gern Zug.", "Ab 7. Dezember kann man Tickets für FlixTrain auch bei der Deutschen Bahn kaufen. Das geht in der App und auf der Webseite.", "Ab 13. Dezember gibt es einen neuen Fahrplan."],
+          "v": [["der Zug", "поезд"], ["fahren", "ехать"], ["kaufen", "покупать"], ["die Webseite", "сайт"], ["der Fahrplan", "расписание"], ["neu", "новый"]],
+          "q": [
+            { "k": "rf", "s": "Ab 7. Dezember kann man FlixTrain-Tickets bei der Bahn kaufen", "a": true },
+            { "k": "rf", "s": "Der neue Fahrplan kommt im Januar", "a": false }
+          ]
+        },
+        "A2": {
+          "t": "FlixTrain-Tickets bald bei der Bahn",
+          "x": ["Ab dem 7. Dezember kann man Tickets für FlixTrain auch bei der Deutschen Bahn kaufen – in der DB-App und auf der Webseite. Bisher ging das nur bei FlixTrain selbst.", "Am 13. Dezember beginnt außerdem der neue Fahrplan. Es gibt dann mehr ICE-Züge zwischen deutschen Städten.", "Auch ins Ausland fahren mehr Züge direkt, also ohne Umsteigen."],
+          "v": [["bisher", "до сих пор"], ["außerdem", "кроме того"], ["zwischen", "между"], ["das Ausland", "заграница"], ["direkt", "напрямую"], ["umsteigen", "делать пересадку"], ["beginnen", "начинаться"]],
+          "q": [
+            { "k": "rf", "s": "Früher konnte man FlixTrain-Tickets nicht bei der Bahn kaufen", "a": true },
+            { "k": "rf", "s": "Mit dem neuen Fahrplan gibt es weniger ICE-Züge", "a": false },
+            { "k": "rf", "s": "Ins Ausland muss man jetzt immer umsteigen", "a": false }
+          ]
+        },
+        "B1": {
+          "t": "Bahn verkauft künftig auch FlixTrain-Tickets",
+          "x": ["Wer mit dem Zug reist, kann bald bequemer vergleichen: Ab dem 7. Dezember verkauft die Deutsche Bahn in ihrer App und auf ihrer Webseite auch Fahrkarten des Konkurrenten FlixTrain. Bisher mussten Fahrgäste dafür eine andere Plattform nutzen.", "Kurz danach, am 13. Dezember, tritt der neue Fahrplan in Kraft. Die Bahn bietet dann zusätzliche ICE-Verbindungen zwischen deutschen Großstädten an, außerdem mehr direkte Züge ins Ausland.", "Für Kundinnen und Kunden mit Deutschlandticket gibt es eine Frist: Wer sein Abo über die DB oder die S-Bahn gekauft und nicht bestätigt hat, kann es bis zum 31. Dezember noch reaktivieren. Ab Januar wird das Ticket teurer."],
+          "v": [["vergleichen", "сравнивать"], ["die Fahrkarte", "билет"], ["der Konkurrent", "конкурент"], ["der Fahrgast", "пассажир"], ["in Kraft treten", "вступать в силу"], ["die Verbindung", "рейс, сообщение"], ["die Frist", "срок"], ["bestätigen", "подтверждать"]],
+          "q": [
+            { "k": "mc", "q": "Was ändert sich am 7. Dezember?", "o": ["Der neue Fahrplan beginnt", "Die DB verkauft auch FlixTrain-Tickets", "Das Deutschlandticket wird teurer"], "c": 1 },
+            { "k": "rf", "s": "Ein nicht bestätigtes Abo kann man bis Ende Dezember reaktivieren", "a": true },
+            { "k": "rf", "s": "Das Deutschlandticket wird ab Januar billiger", "a": false }
+          ]
+        },
+        "B2": {
+          "t": "Ein Portal für zwei Konkurrenten: DB öffnet sich für FlixTrain",
+          "x": ["Bahnreisende müssen künftig seltener zwischen verschiedenen Buchungsportalen wechseln: Ab dem 7. Dezember bietet die Deutsche Bahn in ihrer App und auf ihrer Website auch Tickets des Wettbewerbers FlixTrain an. Für Fahrgäste bedeutet das vor allem mehr Transparenz beim Preisvergleich.", "Wenige Tage später, am 13. Dezember, greift der neue Jahresfahrplan. Er sieht zusätzliche ICE-Verbindungen zwischen deutschen Metropolen sowie mehr umsteigefreie Züge ins europäische Ausland vor.", "Handlungsbedarf besteht unterdessen für manche Abonnenten des Deutschlandtickets: Wer sein Abo über die DB oder die S-Bahn abgeschlossen und die geforderte Bestätigung versäumt hat, kann es noch bis Jahresende reaktivieren – andernfalls endet der Vertrag am 31. Dezember. Zum 1. Januar steigt zudem der Monatspreis."],
+          "v": [["der Wettbewerber", "конкурент"], ["das Buchungsportal", "сервис бронирования"], ["greifen", "вступать в действие"], ["vorsehen", "предусматривать"], ["umsteigefrei", "без пересадок"], ["der Handlungsbedarf", "необходимость действовать"], ["versäumen", "упустить"], ["andernfalls", "в противном случае"]],
+          "q": [
+            { "k": "mc", "q": "Welchen Vorteil nennt der Text für Fahrgäste?", "o": ["Günstigere ICE-Tickets", "Kostenlose Sitzplatzreservierung", "Einfacheren Preisvergleich"], "c": 2 },
+            { "k": "mc", "q": "Was passiert, wenn man die Bestätigung versäumt und nichts tut?", "o": ["Der Vertrag endet am 31. Dezember", "Das Abo läuft automatisch weiter", "Man muss eine Strafe zahlen"], "c": 0 },
+            { "k": "rf", "s": "Der neue Fahrplan beginnt vor dem 7. Dezember", "a": false }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tankrabatt",
+      "topic": "Alltag",
+      "ru": "31 декабря заканчивается скидка на топливо, бензин может подорожать",
+      "src": { "name": "IamExpat", "url": "https://www.iamexpat.de/expat-info/germany-news/december-2026-9-changes-affecting-expats-germany" },
+      "lv": {
+        "A1": {
+          "t": "Benzin wird wieder teurer",
+          "x": ["Viele Menschen fahren Auto.", "Seit Oktober ist Benzin etwas billiger. Der Staat hilft.", "Aber diese Hilfe endet am 31. Dezember. Im Januar kann Benzin wieder mehr kosten."],
+          "v": [["das Benzin", "бензин"], ["das Auto", "машина"], ["billig", "дешёвый"], ["der Staat", "государство"], ["helfen", "помогать"], ["enden", "заканчиваться"]],
+          "q": [
+            { "k": "rf", "s": "Die Hilfe endet am 31. Dezember", "a": true },
+            { "k": "rf", "s": "Im Januar wird Benzin sicher billiger", "a": false }
+          ]
+        },
+        "A2": {
+          "t": "Tankrabatt endet zum Jahresende",
+          "x": ["Seit dem 1. Oktober zahlen Autofahrer in Deutschland weniger Steuern auf Benzin und Diesel. Deshalb ist Tanken etwas billiger.", "Diese Regel gilt aber nur bis zum 31. Dezember. Danach können die Preise an der Tankstelle wieder steigen.", "Wer viel Auto fährt, sollte im Januar die Preise gut vergleichen."],
+          "v": [["der Autofahrer", "водитель"], ["die Steuer", "налог"], ["tanken", "заправляться"], ["die Regel", "правило"], ["gelten", "действовать"], ["die Tankstelle", "заправка"], ["vergleichen", "сравнивать"]],
+          "q": [
+            { "k": "rf", "s": "Der Tankrabatt gilt seit dem 1. Oktober", "a": true },
+            { "k": "rf", "s": "Die Regel gilt das ganze Jahr 2027", "a": false },
+            { "k": "rf", "s": "Im Januar können die Preise steigen", "a": true }
+          ]
+        },
+        "B1": {
+          "t": "Tankrabatt läuft aus: Was Autofahrer wissen sollten",
+          "x": ["Seit dem 1. Oktober gilt in Deutschland eine niedrigere Steuer auf Kraftstoff. Die Bundesregierung wollte damit Autofahrerinnen und Autofahrer entlasten, nachdem die Energiepreise stark gestiegen waren.", "Die Maßnahme ist allerdings befristet: Am 31. Dezember läuft der sogenannte Tankrabatt aus. Die Preise an den Zapfsäulen könnten deshalb ab dem 1. Januar wieder steigen.", "Auch andere Kosten ändern sich zum Jahreswechsel: Die Krankenkassen geben im Dezember ihre Zusatzbeiträge für 2027 bekannt. Wer wechseln möchte, hat dafür bis Ende Januar Zeit."],
+          "v": [["der Kraftstoff", "топливо"], ["entlasten", "облегчать нагрузку"], ["die Maßnahme", "мера"], ["befristet", "ограниченный по сроку"], ["auslaufen", "истекать"], ["die Zapfsäule", "топливная колонка"], ["die Krankenkasse", "больничная касса"], ["der Zusatzbeitrag", "дополнительный взнос"]],
+          "q": [
+            { "k": "mc", "q": "Warum hat die Regierung den Tankrabatt eingeführt?", "o": ["Um mehr Steuern einzunehmen", "Um Autofahrer zu entlasten", "Damit weniger Autos fahren"], "c": 1 },
+            { "k": "rf", "s": "Die Krankenkasse kann man bis Ende Januar wechseln", "a": true },
+            { "k": "rf", "s": "Der Tankrabatt gilt unbefristet", "a": false }
+          ]
+        },
+        "B2": {
+          "t": "Ende der Steuerentlastung: Droht zum Jahreswechsel ein Preissprung an der Zapfsäule?",
+          "x": ["Die seit dem 1. Oktober geltende Senkung der Steuer auf Benzin und Diesel endet planmäßig am 31. Dezember. Mit der Maßnahme hatte die Bundesregierung auf die stark gestiegenen Energiepreise reagiert und Autofahrer entlasten wollen.", "Dass sich das Auslaufen des Rabatts bereits Anfang Januar in höheren Spritpreisen niederschlägt, gilt als wahrscheinlich.", "Auf Verbraucher kommen zum Jahreswechsel noch weitere Veränderungen zu: Die gesetzlichen Krankenkassen legen im Dezember ihre Zusatzbeiträge fest. Das Gesundheitsministerium rechnet zwar mit weitgehend stabilen Sätzen, wer jedoch mit seinem Beitrag unzufrieden ist, kann bis zum 31. Januar die Kasse wechseln."],
+          "v": [["die Senkung", "снижение"], ["planmäßig", "по плану"], ["die Entlastung", "облегчение нагрузки"], ["sich niederschlagen in", "отражаться в"], ["festlegen", "устанавливать"], ["weitgehend", "в значительной мере"], ["der Satz", "ставка"], ["unzufrieden", "недовольный"]],
+          "q": [
+            { "k": "mc", "q": "Was gilt Anfang Januar als wahrscheinlich?", "o": ["Sinkende Spritpreise", "Unveränderte Spritpreise", "Höhere Spritpreise"], "c": 2 },
+            { "k": "mc", "q": "Was gilt für die Zusatzbeiträge der Krankenkassen?", "o": ["Sie werden im Dezember festgelegt", "Sie steigen sicher stark", "Man kann die Kasse nicht mehr wechseln"], "c": 0 },
+            { "k": "rf", "s": "Das Gesundheitsministerium erwartet stark steigende Beiträge", "a": false }
+          ]
+        }
+      }
+    }
+  ]
+}
