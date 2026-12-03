@@ -1052,7 +1052,7 @@ const VK = (() => {
       const r = list[i], im = r.im && r.im[0], art = r.o[r.c[0]];
       const img = im ? (typeof im === 'string' ? `<img src="${im}" alt="">` : `<img data-pk='${JSON.stringify(im)}' alt="" class="pkimg">`) : '';
       $('#app').innerHTML = head() + `<div class="row between tiny muted" style="margin:2px 2px 6px"><span>${i + 1} / ${list.length}</span><span>исправлено ${fixed}</span></div><div class="bar thin"><i style="width:${Math.round(i / list.length * 100)}%"></i></div>
-      <div class="gcard">${img ? `<div class="gimgs one"><figure>${img}</figure></div>` : ''}<div class="gword" lang="de" id="aerr-w">${esc(r.t)}</div><div class="gp">Какой артикль?</div>
+      <div class="gcard">${img ? `<div class="gimgs one"><figure>${img}</figure></div>` : ''}<div class="gword" lang="de" id="aerr-w">${esc(r.t)}</div>${r.ru ? `<div class="aerr-ru">${esc(r.ru)}</div>` : ''}<div class="gp">Какой артикль?</div>
       <div class="gopts row">${r.o.map((o, k) => `<button class="opt a-${o}" data-oi="${k}" lang="de">${o}</button>`).join('')}</div><div id="gfb"></div></div>
       <div class="actions"><a class="btn side" href="#g-artikel">К игре</a><button class="btn primary" id="gnext" disabled>Дальше${IC.chev}</button></div>`;
       let ans = false;
@@ -3186,6 +3186,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 /* 03.12: плашка «2000 самых частых слов» пока скрыта; у кнопки «Начать» первого экрана нет рамки фокуса при открытии */#app .vk-top{display:none!important}#vk-ob .ob-next:focus:not(:focus-visible){outline:none}
 /* 03.12: «Слушать в дороге» пока скрыто */#app a.item[href="#vk-w-radio"]{display:none!important}
 /* 03.12: уроки уровня змейкой: блоки по очереди слева направо и справа налево, дорожка за кружками и переход между блоками; на закрытых уроках номер вместо замка */
+#app .aerr-ru{margin:-4px 0 10px;text-align:center;font-size:15px;color:#8a8170}
 #app .vk-road{position:relative;margin-top:22px}
 #app .vk-rd{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:0}
 #app .vk-rd path{fill:none;stroke-linecap:round;stroke-linejoin:round}
