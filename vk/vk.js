@@ -1740,7 +1740,7 @@ const VK = (() => {
     let streak = 0;
     const pickDir = it => { const m = wcMode(); if (m !== 'mix') return m; if (!it.seen) return 'de';
       let d = Math.random() < .5 ? 'de' : 'ru'; if (d === lastDir && streak >= 2) d = d === 'de' ? 'ru' : 'de'; return d };
-    const deSide = w => { const m = wMeta(w); return `<div class="fc-w" lang="de">${wDe(w.de)}</div>${m ? `<div class="fc-q" lang="de">${esc(m)}</div>` : ''}<button class="spk vk-spk" type="button" data-sw><img src="img/ui_say.webp" alt="">Озвучить</button>` };
+    const deSide = w => { const m = wMeta(w); return `<div class="fc-w" lang="de">${wDe(w.de)} <button class="vk-say sm" type="button" data-sw aria-label="Озвучить"><img src="img/ui_say.webp" alt=""></button></div>${m ? `<div class="fc-q" lang="de">${esc(m)}</div>` : ''}` };  /* 03.12: озвучка значком рядом со словом, как у примера */
     const swh = () => '';
     const tools = '';  /* «О слове» скрыта 03.12: на карточке и так всё видно */
     const face = (w, dir) => { const ex = w.ex ? `<div class="vk-fex"><div lang="de"><span>${exDe(w)}</span> <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${exRu(w)}</div></div>` : '';
