@@ -235,6 +235,7 @@ const VK = (() => {
   /* ---------- views ---------- */
   function route(h) {
     if (/^vk-news/.test(h)) return window.VKNEWS ? VKNEWS.route(h) : null;
+    if (h === 'vk-games') return viewGames();
     auInstall();
     document.onkeydown = null; YT.key = null; $('#app').onclick = null;
     let m;
@@ -1484,6 +1485,10 @@ const VK = (() => {
     hero.replaceWith(hd);
     { const wl = wcLast(), wb = mkEl(`<a class="vk-wcb" href="${wcHref()}"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Популярные слова</div><div class="s"><span data-n>Слова от A0 до C1 по карточкам</span></div></div><span class="btn small go">${wl ? 'Продолжить ' + wl : 'Начать'}</span></a>`);
       hd.after(wb); prgTile(wb); wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0), el = $('[data-n]', wb); if (n && el) el.textContent = `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')} от A0 до C1 по карточкам` }).catch(() => { }) }
+    { const st = $$('#app > .sec-title').find(x => x.textContent.trim() === 'Игры'), g = st && st.nextElementSibling && st.nextElementSibling.matches('.gtiles') ? st.nextElementSibling : null;
+      if (st && g) { const ims = $$('a.gtile img', g).slice(0, 3).map(i => i.getAttribute('src')), n = $$('a.gtile', g).length;
+        const bn = mkEl(`<a class="vk-gmb" href="#vk-games"><div class="grow"><div class="k">${n} ${ru(n, 'игра', 'игры', 'игр')}</div><div class="t">Игры</div><div class="s">Артикли, слова и слух за пару минут</div><span class="go">Играть${IC.chev}</span></div><div class="ims" aria-hidden="true">${ims.map(x => `<span><img src="${esc(x)}" alt=""></span>`).join('')}</div></a>`);
+        st.replaceWith(bn); g.remove() } }
     const SEC = { 'Уровень': ['Готовлюсь к экзамену', 'Задания как на настоящем экзамене. Выбери свой уровень.'], 'Игры': ['Игры', 'Артикли, слова и слух за пару минут'] };
     $$('#app > .sec-title').forEach(el => { const x = SEC[el.textContent.trim()]; if (x) el.outerHTML = `<div class="vk-sec"><h2>${x[0]}</h2><p>${x[1]}</p></div>` });
     $$('#app .lvl[href^="#lv-"]:not(.wide) .tiny').forEach(t => { const b = $('b', t); if (b) t.innerHTML = `<b>${esc(b.textContent)}</b><span>упр.</span>` });
@@ -1494,6 +1499,15 @@ const VK = (() => {
   addEventListener('beforeunload', e => { if (exDirty()) { e.preventDefault(); e.returnValue = '' } });
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || !exDirty() || a.getAttribute('href') === location.hash) return;
     if (!confirm('Выйти из задания? Отмеченные ответы не сохранятся. Текст письма сохраняется сам.')) { e.preventDefault(); e.stopPropagation() } }, true);
+  /* страница игр: берём сетку игр, которую строит главная index.html, и показываем её отдельно */
+  function viewGames() {
+    if (typeof viewHome !== 'function') return;
+    viewHome();
+    const st = $$('#app > .sec-title').find(x => x.textContent.trim() === 'Игры'), g = st && st.nextElementSibling && st.nextElementSibling.matches('.gtiles') ? st.nextElementSibling : null;
+    const n = g ? $$('a.gtile', g).length : 0;
+    $('#app').innerHTML = topbar('', 'Игры') + `<p class="muted" style="margin:2px 0 14px">Артикли, слова и слух за пару минут${n ? ` · ${n} ${ru(n, 'игра', 'игры', 'игр')}` : ''}</p>` + (g ? g.outerHTML : '<p class="muted">Игры скоро появятся.</p>');
+    scrollTo(0, 0);
+  }
   function homeTile() {
     auInstall(); queueMicrotask(() => { try { homeHead() } catch (e) { } });
     const tile = (L, d, all) => { const pct = all ? Math.round(d / all * 100) : 0;
@@ -1927,7 +1941,7 @@ const VK = (() => {
     after.insertAdjacentHTML('afterend', `<div class="vk-prg"><a class="vk-prgb${d ? ' on' : ''}" href="#vk-mist"><img src="img/ui_review.webp" alt=""><div><b>Работа над ошибками</b><span>${d ? `${d} ${ru(d, 'задание', 'задания', 'заданий')} на сегодня` : 'на сегодня всё'}</span></div></a><a class="vk-prgb" href="#vk-weak"><img src="img/ui_progress.webp" alt=""><div><b>Слабые места</b><span>${w ? `${esc(secLbl(w.sc))}, ${w.pct}%` : 'пока мало данных'}</span></div></a></div>`);
   }
   /* 03.12: нижнее меню на телефоне. Пип по центру продолжает учёбу с того места, где остановился; на Пипе число слов к повторению, у «Главной» серия дней */
-  const NAV_SHOW = /^(|me|dict|vk|vk-w|vk-mist|vk-weak|vk-news(-\d{4}-\d\d-\d\d)?|lv-[a-z0-9]+|s-\d+)$/, NAV_LEARN = /^#(e-\d+-\d+|vk-w-[A-Za-z0-9]+-go|vk-(?!w-)[A-Z0-9]+_\d+|g-[a-z]+)$/;
+  const NAV_SHOW = /^(|me|dict|vk|vk-w|vk-games|vk-mist|vk-weak|vk-news(-\d{4}-\d\d-\d\d)?|lv-[a-z0-9]+|s-\d+)$/, NAV_LEARN = /^#(e-\d+-\d+|vk-w-[A-Za-z0-9]+-go|vk-(?!w-)[A-Z0-9]+_\d+|g-[a-z]+)$/;
   let NAV, NAV_DUE = 0, NAV_DT = 0;
   const navLL = () => { const h = NICK ? LS.get('dvll:' + nkey(NICK)) : ''; return h && NAV_LEARN.test(h) ? h : '' };
   const navGo = () => navLL() || wcHref();
@@ -1944,12 +1958,12 @@ const VK = (() => {
       document.body.appendChild(NAV);
       NAV.querySelectorAll('.vk-nt').forEach(a => { const t = a.textContent.trim(); a.setAttribute('aria-label', t); a.title = t });
       $('[data-t="home"]', NAV).onclick = e => { e.preventDefault(); if (location.hash.length > 1) location.hash = ''; else scrollTo({ top: 0, behavior: 'smooth' }) };
-      $('[data-t="games"]', NAV).onclick = e => { e.preventDefault(); if (location.hash.length > 1) { location.hash = ''; setTimeout(navGames, 350) } else navGames() };
+      $('[data-t="games"]', NAV).onclick = e => { e.preventDefault(); location.hash = 'vk-games' };
       $('[data-t="go"]', NAV).onclick = e => { e.preventDefault(); location.hash = navGo() };
     }
     const h = location.hash.slice(1), show = !!NICK && NAV_SHOW.test(h);
     NAV.hidden = !show; document.body.classList.toggle('vk-hasnav', show); if (!show) return;
-    const t = h === '' ? 'home' : /^gc?-[a-z]/.test(h) ? 'games' : h === 'vk' ? 'vk' : /^vk-news/.test(h) ? 'news' : h === 'vk-w' || h === 'dict' ? 'go' : '';
+    const t = h === '' ? 'home' : /^gc?-[a-z]/.test(h) || h === 'vk-games' ? 'games' : h === 'vk' ? 'vk' : /^vk-news/.test(h) ? 'news' : h === 'vk-w' || h === 'dict' ? 'go' : '';
     $$('[data-t]', NAV).forEach(a => { const on = a.dataset.t === t; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
     const g = goalGet(), st = g.last >= today() - 1 ? g.st || 0 : 0, fi = $('.vk-nfi', NAV); fi.hidden = !st; $('b', fi).textContent = st;
     $('.vk-nfl', NAV).textContent = navLL() || wcLast() ? 'Продолжить' : 'Учить';
@@ -2991,7 +3005,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-hcard .vk-bub{margin:0;padding:0;background:none;box-shadow:none;border-radius:0}.vk-hcard .vk-bub::before{display:none}
 #app .vk-hcard .vk-cnt{margin-top:12px;padding:14px 0 0;border-radius:0;background:none;box-shadow:none;border-top:2px solid #f1eee6}
 .vk-nav a.vk-nt{font-size:0;gap:0;padding:8px 0 4px}.vk-nav .vk-nfl{display:none}
-.vk-nav a.vk-nt::after{content:"";width:5px;height:5px;margin-top:5px;border-radius:3px;background:transparent}.vk-nav a.vk-nt.on::after{background:#1e1e1e}
+.vk-nav a.vk-nt .vk-ni>img{transition:transform .2s cubic-bezier(.34,1.56,.64,1),width .2s,height .2s}#app~.vk-nav a.vk-nt.on .vk-ni>img,.vk-nav a.vk-nt.on .vk-ni>img{width:40px;height:40px;transform:translateY(-4px);filter:drop-shadow(0 4px 4px rgba(0,0,0,.16));opacity:1}
 .vk-i7 .sgs{display:flex;align-items:center;gap:5px;margin-top:14px}
 .vk-i7 .sg{flex:1 1 0;min-width:6px;height:24px;display:flex;align-items:center;-webkit-tap-highlight-color:transparent}
 .vk-i7 .sg::before{content:"";flex:1;height:10px;border-radius:5px;background:#ece8dc;transition:transform .15s}
@@ -3011,6 +3025,14 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-p2s i{grid-column:2;grid-row:1/3;width:50px;height:30px;border-radius:15px;background:#d6d1c4;position:relative;transition:background .2s}
 .vk-p2s i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
 .vk-p2s[aria-checked="true"] i{background:#58a700}.vk-p2s[aria-checked="true"] i::after{transform:translateX(20px)}
+#app .vk-gmb{position:relative;display:flex;align-items:center;gap:8px;margin-top:28px;padding:18px 16px 18px 20px;border-radius:24px;background:#ece6fb;box-shadow:0 4px 0 #cfc3f0;color:#1e1e1e;text-decoration:none;overflow:hidden}
+.vk-gmb .k{font-size:13px;font-weight:900;color:#6a4fc9}.vk-gmb .t{font-size:26px;font-weight:900;line-height:1.1;margin-top:2px}.vk-gmb .s{font-size:14px;color:#55544e;margin-top:4px;max-width:180px}
+.vk-gmb .go{display:inline-flex;align-items:center;gap:4px;margin-top:12px;padding:9px 14px;border-radius:12px;background:#7c57e0;box-shadow:0 3px 0 #5f40b5;color:#fff;font-weight:900;font-size:14px}.vk-gmb .go svg{width:16px;height:16px}
+.vk-gmb .ims{position:relative;flex:none;width:132px;height:120px}
+.vk-gmb .ims span{position:absolute;display:grid;place-items:center;width:72px;height:72px;border-radius:20px;background:#fff;box-shadow:0 3px 0 #d9d0f3}
+.vk-gmb .ims span:nth-child(1){left:0;top:0;transform:rotate(-6deg)}.vk-gmb .ims span:nth-child(2){right:0;top:12px;transform:rotate(5deg)}.vk-gmb .ims span:nth-child(3){left:30px;bottom:0;transform:rotate(-2deg)}
+.vk-gmb .ims img{width:52px;height:52px;object-fit:contain}
+.vk-gmb:active{transform:translateY(3px);box-shadow:0 1px 0 #cfc3f0}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
