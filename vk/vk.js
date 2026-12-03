@@ -1438,6 +1438,10 @@ const VK = (() => {
     $$('#app .lvl[href^="#lv-"]:not(.wide) .code').forEach(c => { const k = c.textContent.trim().toLowerCase(); if (/^[ab][12]$/.test(k)) c.innerHTML = `<img class="vk-lc" src="img/lc_${k}.webp" alt="${k.toUpperCase()}">` });
   }
   { const s = document.createElement('script'); s.src = 'vk/news.js'; document.head.append(s) }
+  const exDirty = () => /^#e-/.test(location.hash) && !!document.querySelector('#app .po.sel') && !(document.querySelector('#result') && document.querySelector('#result').children.length);
+  addEventListener('beforeunload', e => { if (exDirty()) { e.preventDefault(); e.returnValue = '' } });
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || !exDirty() || a.getAttribute('href') === location.hash) return;
+    if (!confirm('Выйти из задания? Отмеченные ответы не сохранятся. Текст письма сохраняется сам.')) { e.preventDefault(); e.stopPropagation() } }, true);
   function homeTile() {
     auInstall(); queueMicrotask(() => { try { homeHead() } catch (e) { } });
     const tile = (L, d, all) => { const pct = all ? Math.round(d / all * 100) : 0;
@@ -1615,13 +1619,20 @@ const VK = (() => {
       setTimeout(() => inp.focus({ preventScroll: true }), 30) } }) }
 
   async function allDecks() { await wcIdx(); const out = {}; for (const lv of WLV) if (WCI[lv]) out[lv] = await wcDeck(lv); return out }
-  async function wcDueTotal() { try { const ds = await allDecks(); return Object.values(ds).reduce((a, d) => a + wStats(d).due, 0) } catch (e) { return 0 } }
+  const WCAP_K = () => 'dvcap:' + nkey(NICK);
+  const wcCapSt = () => { let c = {}; try { c = JSON.parse(LS.get(WCAP_K()) || '{}') || {} } catch (e) { } return c };
+  /* cap на сегодня: считается один раз при первом заходе за день, до первого занятия (поэтому смотрим last из цели до dayMark) */
+  const wcInit = () => { const td = today(); let c = wcCapSt(); if (c.d !== td) { const g = goalGet(), away = g.last ? td - g.last : 0; c = { d: td, n: 0, back: away > 3 ? 1 : 0 }; LS.set(WCAP_K(), JSON.stringify(c)) } return c };
+  function wcCap(due) { const c = wcInit(); if (!c.back && c.big == null) { c.big = due > 50 ? 1 : 0; LS.set(WCAP_K(), JSON.stringify(c)) }
+    c.cap = c.back ? 15 : c.big ? 30 : 0; return c.cap ? Math.min(due, Math.max(0, c.cap - c.n)) : due }
+  const wcCapHit = () => { const c = wcCapSt(); if (c.d === today()) { c.n = (c.n || 0) + 1; LS.set(WCAP_K(), JSON.stringify(c)) } };
+  async function wcDueTotal() { try { const ds = await allDecks(); return wcCap(Object.values(ds).reduce((a, d) => a + wStats(d).due, 0)) } catch (e) { return 0 } }
 
   async function viewWC() {
     let ds; try { ds = await allDecks() } catch (e) { return fail() }
     if (location.hash !== '#vk-w') return;
     const st = Object.fromEntries(Object.entries(ds).map(([lv, d]) => [lv, wStats(d)]));
-    const due = Object.values(st).reduce((a, s) => a + s.due, 0), ln = Object.values(st).reduce((a, s) => a + s.ln, 0), all = Object.values(st).reduce((a, s) => a + s.all, 0);
+    const dueAll = Object.values(st).reduce((a, s) => a + s.due, 0), due = wcCap(dueAll), capC = Object.assign(wcCapSt(), { cap: wcCapSt().back ? 15 : wcCapSt().big ? 30 : 0 }), ln = Object.values(st).reduce((a, s) => a + s.ln, 0), all = Object.values(st).reduce((a, s) => a + s.all, 0);
     const g = goalGet(), lern = Object.values(st).reduce((a, s) => a + s.seen - s.ln, 0), lastLv = LS.get('vkwclv:' + nkey(NICK)), goHref = due ? '#vk-w-all-go' : '#vk-w-' + (st[lastLv] ? lastLv : WLV.find(l => st[l] && st[l].fresh) || 'A1') + '-go';
     const sdL = sdGet(), sdR = sdReady(sdL).length, sdN = sdNext(sdL), sdM = sdN ? Math.max(1, Math.ceil((sdN - Date.now()) / 6e4)) : 0;
     const qkH = sdR ? `<a class="item vk-qk on" href="#vk-w-quick"><img class="ic" src="img/ui_review.webp" alt=""><div class="grow"><div class="t">Быстрый повтор</div><div class="s">${sdR} ${ru(sdR, 'новое слово', 'новых слова', 'новых слов')} · около минуты</div></div><div class="r">${IC.chev}</div></a>`
@@ -1629,7 +1640,8 @@ const VK = (() => {
     if (!sdR && sdN) setTimeout(() => { if (location.hash === '#vk-w') viewWC() }, Math.min(sdN - Date.now() + 800, 36e5));
     const top = Object.values(ds).flat().filter(w => w.fr < 99999).sort((a, b) => a.fr - b.fr).slice(0, 2000), tk = top.filter(isLearned).length;
     const topH = top.length >= 2000 ? `<div class="vk-top"><div class="h"><b>2000 самых частых слов</b><span><b>${nf(tk)}</b> / 2000</span></div><div class="bar thin"><i style="width:${tk / 20}%"></i></div><div class="s">Это около 80% живой речи</div></div>` : '';
-    $('#app').innerHTML = topbar('', 'Карточки слов') + `
+    const backH = capC.back && dueAll ? `<div class="vk-back"><img src="img/pip_happy.webp" alt=""><div class="grow"><div class="t">С возвращением!</div><div class="s">${!due ? 'На сегодня хватит. Остальные слова разложены на следующие дни.' : dueAll > due ? `Начнём с ${due} самых важных слов. Остальные ${nf(dueAll - due)} разложим на следующие дни.` : `Повторим ${due} ${ru(due, 'слово', 'слова', 'слов')}, которые тебя ждали. Это пара минут.`}</div></div></div>` : capC.cap && dueAll > due ? `<div class="vk-back sm"><div class="grow"><div class="s">Сегодня ${capC.cap} повторов. Остальные ${nf(dueAll - due)} разложены на следующие дни, чтобы не было завала.</div></div></div>` : '';
+    $('#app').innerHTML = topbar('', 'Карточки слов') + backH + `
     <div class="vk-goal"><div class="vk-gf${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%"><img src="img/pip_fire.webp" alt=""></div><div class="grow"><div class="t">${g.n >= GOAL ? 'Цель на сегодня выполнена' : 'Цель на сегодня'}</div><div class="s"><b>${Math.min(g.n, GOAL)} / ${GOAL}</b> верных карточек${g.st ? ` · ${g.st} ${ru(g.st, 'день', 'дня', 'дней')} подряд` : ''}</div><div class="vk-gsel" role="group" aria-label="Цель в день">${[5, 10, 20].map(n => `<button type="button" data-goaln="${n}" class="${n === GOAL ? 'on' : ''}" aria-pressed="${n === GOAL}">${n}</button>`).join('')}</div></div></div>
     <div class="vk-gst"><div class="a"><b>${nf(due)}</b><span>повторить</span></div><div class="b"><b>${nf(lern)}</b><span>учу</span></div><div class="c"><b>${nf(ln)}</b><span>выучено</span></div></div>
     ${qkH}${(() => { const sn = Object.values(st).reduce((a, x) => a + x.seen, 0); return sn ? `<a class="item" href="#vk-w-radio"><img class="ic" src="img/ui_listen.webp" alt=""><div class="grow"><div class="t">Слушать в дороге</div><div class="s">Пип читает твои слова, ты повторяешь вслух</div></div><div class="r">${IC.chev}</div></a>` : '' })()}${topH}
@@ -1705,7 +1717,7 @@ const VK = (() => {
     if (g.d !== td) { g = { d: td, n: 0, st: g.last >= td - 1 ? g.st || 0 : 0, last: g.last || 0 } } return g };
   const goalAdd = () => { const g = goalGet(); g.n++; if (g.n === GOAL && g.last !== g.d) { g.st = (g.last === g.d - 1 ? g.st || 0 : 0) + 1; g.last = g.d } LS.set('dv_goal', JSON.stringify(g)); return g };
   /* день засчитан за любое занятие: ответ в задании или уроке (save), игра — серия растёт один раз в день */
-  const dayMark = () => { const g = goalGet(); if (g.last === g.d) return; g.st = (g.last === g.d - 1 ? g.st || 0 : 0) + 1; g.last = g.d; LS.set('dv_goal', JSON.stringify(g)); try { navDraw() } catch (e) { } };
+  const dayMark = () => { try { wcInit() } catch (e) { } const g = goalGet(); if (g.last === g.d) return; g.st = (g.last === g.d - 1 ? g.st || 0 : 0) + 1; g.last = g.d; LS.set('dv_goal', JSON.stringify(g)); try { navDraw() } catch (e) { } };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-goaln]'); if (!b) return; e.preventDefault(); GOAL = +b.dataset.goaln; LS.set('dv_goaln', GOAL); if (location.hash === '#vk-w') viewWC() });
   /* 03.12: аудио-режим «Слушать в дороге»: слово → пауза на повтор → перевод → слово ещё раз.
      Играет через один <audio> и Media Session, поэтому продолжает с заблокированным экраном. Перевод голосом (голос браузера) — только пока экран включён */
@@ -2222,6 +2234,7 @@ const VK = (() => {
     const hash = location.hash; if (!hash.startsWith('#vk-w-')) return;
     const all = Object.values(ds).flat(), back = 'vk-w'; if (lv) LS.set('vkwclv:' + nkey(NICK), lv);
     const due = all.filter(isDue).sort((a, b) => wst(a).t - wst(b).t || wst(a).s - wst(b).s);
+    if (!lv) { const cap = wcCap(due.length); if (cap < due.length) { due.sort((a, b) => (a.fr || 99999) - (b.fr || 99999)); due.length = cap } }
     let round = due.slice(0, WC_N);
     const PK = 'vkwpk:' + nkey(NICK) + ':' + (lv || ''), byId = new Map(all.map(w => [wid(w), w]));
     let pend = []; try { pend = JSON.parse(LS.get(PK) || '[]').map(id => byId.get(id)).filter(w => w && !wst(w)) } catch (e) { }
@@ -2241,7 +2254,7 @@ const VK = (() => {
       if (r === 'ok') { iv = p ? Math.min(365, Math.max(iv + 1, Math.round(Math.max(iv, 1) * e))) : 1; e = Math.min(3, e + .05); t = td + iv }
       else if (r === 'fail') { e = Math.max(1.3, e - .2); lp++; iv = 0; t = td }
       else { iv = 1; t = td + 1 }
-      save(id, { done: 1, s: ivBox(iv), t, iv, e: Math.round(e * 100) / 100, lp });
+      if (p) wcCapHit(); save(id, { done: 1, s: ivBox(iv), t, iv, e: Math.round(e * 100) / 100, lp });
       return () => { if (prev) P[id] = Object.assign(prev, { ts: Date.now() }); else P[id] = { done: 0, s: 0, t: 0, ts: Date.now() }; store.set(P); cloudDirty(id) } };
     fcDeck($('#vkfc'), round, { rate, pool: all, fresh: w => !wst(w), end: (okL, hardL, again) => {
       const nH = hardL.length, left = all.filter(isDue).length + (lv ? all.filter(w => !wst(w)).length : 0);
@@ -2806,6 +2819,10 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-gsel{display:flex;gap:6px;margin-top:8px}
 .vk-gsel button{min-width:44px;height:32px;padding:0 10px;border:0;border-radius:10px;background:rgba(28,27,25,.06);font:inherit;font-size:13px;font-weight:800;color:#55554f;cursor:pointer}
 .vk-gsel button.on{background:#1e1e1e;color:#fff}
+.vk-back{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:18px;background:#fff6dc;box-shadow:inset 0 0 0 2px #f5d35c}
+.vk-back img{width:48px;height:48px;object-fit:contain;flex:none}
+.vk-back .t{font-weight:900;font-size:16px}.vk-back .s{font-size:14px;line-height:1.35;color:#55554f}
+.vk-back.sm{background:#f7f5f0;box-shadow:inset 0 0 0 1.5px #ece8dc}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
