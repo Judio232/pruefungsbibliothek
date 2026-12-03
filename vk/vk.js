@@ -251,6 +251,7 @@ const VK = (() => {
       if (h === 'vk-w-gap') return runGap();
       if (h === 'vk-w-quick') return runQuick();
       if (h === 'vk-w-listen') return runListen();
+      if (h === 'vk-w-radio') return viewRadio();
       if (h === 'vk-admin') return viewAdmin();
       if (m = h.match(/^vk-w-(A0|A1|A2|B1|B2|C1)$/)) return viewWCLevel(m[1]);
       if (m = h.match(/^vk-w-(A0|A1|A2|B1|B2|C1)-go$/)) return runWC(m[1]);
@@ -1629,7 +1630,7 @@ const VK = (() => {
     $('#app').innerHTML = topbar('', 'Карточки слов') + `
     <div class="vk-goal"><div class="vk-gf${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%"><img src="img/pip_fire.webp" alt=""></div><div class="grow"><div class="t">${g.n >= GOAL ? 'Цель на сегодня выполнена' : 'Цель на сегодня'}</div><div class="s"><b>${Math.min(g.n, GOAL)} / ${GOAL}</b> верных карточек${g.st ? ` · ${g.st} ${ru(g.st, 'день', 'дня', 'дней')} подряд` : ''}</div></div></div>
     <div class="vk-gst"><div class="a"><b>${nf(due)}</b><span>повторить</span></div><div class="b"><b>${nf(lern)}</b><span>учу</span></div><div class="c"><b>${nf(ln)}</b><span>выучено</span></div></div>
-    ${qkH}${topH}
+    ${qkH}${(() => { const sn = Object.values(st).reduce((a, x) => a + x.seen, 0); return sn ? `<a class="item" href="#vk-w-radio"><img class="ic" src="img/ui_listen.webp" alt=""><div class="grow"><div class="t">Слушать в дороге</div><div class="s">Пип читает твои слова, ты повторяешь вслух</div></div><div class="r">${IC.chev}</div></a>` : '' })()}${topH}
     <a class="btn primary block vk-gogo" href="${goHref}">${due ? 'Начать повтор' : 'Учить новые слова'}</a>
     <div class="vk-modes"><a class="vk-mode" href="#vk-w-gap" style="--t:#fff4cf"><div class="im"><img src="img/ic_gap.webp" onerror="this.onerror=null;this.src='img/ic_puzzle.webp'" alt=""></div><div class="tx"><b>Вставь слово</b><span>Тест на пропуск</span></div></a><a class="vk-mode" href="#vk-w-listen" style="--t:#e7eefc"><div class="im"><img src="img/ui_listen.webp" alt=""></div><div class="tx"><b>Слушать</b><span>Слово и пример</span></div></a></div>
     <a class="item" href="#dict" style="margin-top:12px"><img class="ic" src="img/ic_notiz.webp" alt=""><div class="grow"><div class="t">Мои слова</div><div class="s">Слова, которые ты сохранил сам</div></div><div class="r">${IC.chev}</div></a>
@@ -1701,6 +1702,72 @@ const VK = (() => {
   const goalGet = () => { let g = {}; try { g = JSON.parse(LS.get('dv_goal') || '{}') || {} } catch (e) { } const td = today();
     if (g.d !== td) { g = { d: td, n: 0, st: g.last >= td - 1 ? g.st || 0 : 0, last: g.last || 0 } } return g };
   const goalAdd = () => { const g = goalGet(); g.n++; if (g.n === GOAL) { g.st = (g.last === g.d - 1 ? g.st || 0 : 0) + 1; g.last = g.d } LS.set('dv_goal', JSON.stringify(g)); return g };
+  /* 03.12: аудио-режим «Слушать в дороге»: слово → пауза на повтор → перевод → слово ещё раз.
+     Играет через один <audio> и Media Session, поэтому продолжает с заблокированным экраном. Перевод голосом (голос браузера) — только пока экран включён */
+  const RD = { el: null, list: [], i: 0, on: false, tok: 0, res: null, sil: '', sil2: '', pz: 3, ru: true };
+  const rdSil = sec => { const n = Math.round(8000 * sec), b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)) };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); new Uint8Array(b, 44).fill(128);
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })) };
+  const rdClip = async t => { await auIdx(); const r = AU.idx && AU.idx[auKey(t)]; if (!r) return null; const buf = await auPack(r[0]); return URL.createObjectURL(new Blob([buf.slice(r[1], r[1] + r[2])], { type: 'audio/mpeg' })) };
+  const rdAudio = (url, rate) => new Promise(ok => { const a = RD.el; RD.res = ok; a.src = url; a.preservesPitch = a.webkitPreservesPitch = true; a.defaultPlaybackRate = a.playbackRate = rate; a.onended = a.onerror = () => ok(); const pr = a.play(); if (pr && pr.catch) pr.catch(() => ok()) });
+  const rdRu = t => new Promise(ok => { try { const ss = window.speechSynthesis; if (!ss) return ok(); const u = new SpeechSynthesisUtterance(String(t).split(/[;,]/)[0]); u.lang = 'ru-RU'; const v = ss.getVoices().find(x => /^ru/i.test(x.lang)); if (!v) return ok(); u.voice = v; u.rate = 1; let done = false; const fin = () => { if (!done) { done = true; ok() } }; u.onend = u.onerror = fin; RD.res = () => { ss.cancel(); fin() }; ss.speak(u); setTimeout(fin, 6000) } catch (e) { ok() } });
+  function rdMeta(w) { try { if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: w.de, artist: w.ru, album: 'Пип: слова в дороге', artwork: [{ src: 'img/pip_happy.webp', sizes: '512x512', type: 'image/webp' }] }) } catch (e) { } }
+  function rdUi() {
+    const w = RD.list[RD.i], c = $('#app .vk-rd'); if (!c) return;
+    $('.vk-rdn', c).textContent = RD.list.length ? `${Math.min(RD.i + 1, RD.list.length)} из ${RD.list.length}` : '';
+    $('.vk-rdw', c).innerHTML = w ? wDe(w.de) : ''; $('.vk-rdr', c).textContent = w ? w.ru : '';
+    const b = $('[data-rd="play"]', c); b.innerHTML = RD.on ? RD_PAUSE : RD_PLAY; b.setAttribute('aria-label', RD.on ? 'Пауза' : 'Слушать');
+    try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = RD.on ? 'playing' : 'paused' } catch (e) { }
+  }
+  async function rdPlay() {
+    const my = ++RD.tok;
+    while (RD.on && my === RD.tok && RD.i < RD.list.length) {
+      const w = RD.list[RD.i]; rdUi(); rdMeta(w);
+      const de = await rdClip(w.de).catch(() => null); if (my !== RD.tok) return;
+      if (!de) { RD.i++; continue }
+      for (const st of ['de', 'sil', 'ru', 'de', 'sil2']) {
+        if (!RD.on || my !== RD.tok) { URL.revokeObjectURL(de); return }
+        if (st === 'ru') { if (RD.ru && document.visibilityState === 'visible') await rdRu(w.ru); continue }
+        await rdAudio(st === 'de' ? de : st === 'sil' ? RD.sil : RD.sil2, st === 'de' ? AU_RATE : 1);
+      }
+      URL.revokeObjectURL(de); if (my === RD.tok) RD.i++;
+    }
+    if (my === RD.tok && RD.i >= RD.list.length) { RD.on = false; RD.i = 0; rdUi() }
+  }
+  function rdStop() { RD.on = false; RD.tok++; try { RD.el && RD.el.pause() } catch (e) { } try { window.speechSynthesis && speechSynthesis.cancel() } catch (e) { } const r = RD.res; RD.res = null; if (r) r() }
+  function rdGo(play) { if (play) { if (!RD.el) RD.el = new Audio(); RD.on = true; rdPlay() } else rdStop(); rdUi() }
+  function rdJump(d) { const was = RD.on; rdStop(); RD.i = Math.max(0, Math.min(RD.list.length - 1, RD.i + d)); if (was) rdGo(true); else rdUi() }
+  const RD_PLAY = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+  const RD_PAUSE = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>';
+  const RD_PREV = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 5h2.4v14H6zM19 5.5v13L9.5 12z" fill="currentColor"/></svg>';
+  const RD_NEXT = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM5 5.5v13l9.5-6.5z" fill="currentColor"/></svg>';
+  async function viewRadio() {
+    rdStop();
+    $('#app').innerHTML = topbar('vk-w', 'Слушать в дороге') + `<div class="loading"><div><img src="img/pip_normal.webp" alt=""><p>Собираю слова…</p></div></div>`;
+    let ds; try { ds = await allDecks() } catch (e) { return fail() }
+    if (location.hash !== '#vk-w-radio') return;
+    const td = today(), all = []; for (const lv in ds) for (const w of ds[lv]) { const q = wst(w); if (q) all.push([w, q]) }
+    all.sort((a, b) => (a[1].t <= td ? 0 : 1) - (b[1].t <= td ? 0 : 1) || (a[1].s >= LEARNED) - (b[1].s >= LEARNED) || a[1].t - b[1].t);
+    RD.list = all.slice(0, 30).map(x => x[0]); RD.i = 0;
+    try { RD.pz = +LS.get('dv_rdpz') || 3; RD.ru = LS.get('dv_rdru') !== '0' } catch (e) { }
+    RD.sil = rdSil(RD.pz); RD.sil2 = rdSil(1.2);
+    if (!RD.list.length) { $('#app').innerHTML = topbar('vk-w', 'Слушать в дороге') + `<div class="empty"><img src="img/pip_normal.webp" alt=""><p>Сначала поучи слова в карточках. Потом Пип будет читать их тебе в дороге.</p><div class="btns"><a class="btn primary" href="${wcHref()}">Учить слова</a></div></div>`; return }
+    $('#app').innerHTML = topbar('vk-w', 'Слушать в дороге') + `<div class="vk-rd">
+      <div class="vk-rdc"><div class="vk-rdn"></div><div class="vk-rdw" lang="de"></div><div class="vk-rdr"></div></div>
+      <div class="vk-rdb"><button class="vk-rdx" type="button" data-rd="prev" aria-label="Предыдущее слово">${RD_PREV}</button><button class="vk-rdp" type="button" data-rd="play"></button><button class="vk-rdx" type="button" data-rd="next" aria-label="Следующее слово">${RD_NEXT}</button></div>
+      <div class="vk-rdo"><span>Пауза на повтор</span><div class="vk-rds" role="group" aria-label="Пауза на повтор">${[2, 3, 5].map(v => `<button type="button" data-pz="${v}" class="${v === RD.pz ? 'on' : ''}">${v} с</button>`).join('')}</div></div>
+      <label class="vk-rdo"><span>Перевод голосом</span><input type="checkbox" id="rdru"${RD.ru ? ' checked' : ''}></label>
+      <p class="small muted">Пип говорит слово, ты повторяешь вслух в паузе, потом перевод и слово ещё раз. Сначала слова, которые пора повторить. Можно заблокировать экран: слова будут звучать дальше, а перевод голосом — только при включённом экране.</p></div>`;
+    rdUi();
+    const c = $('#app .vk-rd');
+    $('[data-rd="play"]', c).onclick = () => rdGo(!RD.on);
+    $('[data-rd="prev"]', c).onclick = () => rdJump(-1);
+    $('[data-rd="next"]', c).onclick = () => rdJump(1);
+    $$('[data-pz]', c).forEach(b => b.onclick = () => { RD.pz = +b.dataset.pz; LS.set('dv_rdpz', RD.pz); URL.revokeObjectURL(RD.sil); RD.sil = rdSil(RD.pz); $$('[data-pz]', c).forEach(x => x.classList.toggle('on', x === b)) });
+    $('#rdru', c).onchange = e => { RD.ru = e.target.checked; LS.set('dv_rdru', RD.ru ? '1' : '0') };
+    try { if ('mediaSession' in navigator) { const ms = navigator.mediaSession; ms.setActionHandler('play', () => rdGo(true)); ms.setActionHandler('pause', () => rdGo(false)); ms.setActionHandler('nexttrack', () => rdJump(1)); ms.setActionHandler('previoustrack', () => rdJump(-1)) } } catch (e) { }
+  }
+  addEventListener('hashchange', () => { if (location.hash !== '#vk-w-radio' && (RD.on || RD.res)) rdStop() });
   /* 03.12: работа над ошибками в заданиях экзамена. Неверно решённое возвращается через 1 день, потом через 3; два верных подряд в срок — уходит. dverr:<ник> = {id: {si, n, due, ok}} */
   const MQ_K = () => 'dverr:' + nkey(NICK), MQ_D = [1, 3, 7];
   const mqGet = () => { try { return JSON.parse(LS.get(MQ_K()) || '{}') || {} } catch (e) { return {} } }, mqSet = o => LS.set(MQ_K(), JSON.stringify(o));
@@ -2665,26 +2732,26 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 .vk-ll .vk-lvb{min-width:30px;height:30px;font-size:12px;border-radius:9px}
 .vk-nav{display:none}
 @media(max-width:640px){
-.vk-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:flex-end;padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid rgba(28,27,25,.08)}
+.vk-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:flex-end;padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid rgba(28,27,25,.08)}
 .vk-nav[hidden]{display:none}
 #app .vk-hd .vk-hdb.vk-hdme{display:none!important}
 #app .vk-sec{scroll-margin-top:12px}
 body.vk-hasnav #app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-.vk-nav a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0;font-family:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;font-weight:800;line-height:1.1;color:#8a8a84;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.vk-ni{position:relative;display:grid;place-items:center;width:44px;height:36px}
-.vk-ni>img{width:32px;height:32px;object-fit:contain;filter:grayscale(1);opacity:.5;transition:filter .2s,opacity .2s,transform .2s}
+.vk-nav a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;font-family:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:11px;font-weight:800;line-height:1.1;letter-spacing:.01em;color:#8a8a84;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.vk-ni{position:relative;display:grid;place-items:center;width:40px;height:30px}
+.vk-ni>img{width:26px;height:26px;object-fit:contain;filter:grayscale(1);opacity:.5;transition:filter .2s,opacity .2s,transform .2s}
 .vk-nav a.on{color:#1e1e1e}
 .vk-nav a.on .vk-ni>img{filter:none;opacity:1;transform:translateY(-1px)}
 .vk-nav a:focus-visible{outline:2.5px solid #2f6fdf;outline-offset:2px;border-radius:12px}
-.vk-nfi{position:absolute;top:-5px;right:-8px;display:flex;align-items:center;gap:1px;padding:1px 5px 1px 2px;border-radius:10px;background:#fff;box-shadow:0 0 0 1.5px #ffe0c7;color:#d9601a;font-size:11.5px;font-weight:900}
+.vk-nfi{position:absolute;top:-6px;right:-10px;display:flex;align-items:center;gap:1px;padding:1px 5px 1px 2px;border-radius:10px;background:#fff;box-shadow:0 0 0 1.5px #ffe0c7;color:#d9601a;font-size:11.5px;font-weight:900}
 .vk-nfi[hidden]{display:none}
 .vk-nfi img{width:15px;height:15px;object-fit:contain}
 .vk-nf{color:#1e1e1e!important}
-.vk-nfb{position:relative;display:grid;place-items:center;width:62px;height:62px;margin-top:-30px;border-radius:50%;background:#f5d35c;box-shadow:0 4px 0 #d4a72c,0 0 0 4px #fff}
-.vk-nfb>img{width:48px;height:48px;object-fit:contain}
+.vk-nfb{position:relative;display:grid;place-items:center;width:54px;height:54px;margin-top:-26px;border-radius:50%;background:#f5d35c;box-shadow:0 4px 0 #d4a72c,0 0 0 4px #fff}
+.vk-nfb>img{width:40px;height:40px;object-fit:contain}
 .vk-nf:active .vk-nfb{transform:translateY(3px);box-shadow:0 1px 0 #d4a72c,0 0 0 4px #fff}
-.vk-nbd{position:absolute;top:-4px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#1e1e1e;color:#fff;font-size:12px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff}
+.vk-nbd{position:absolute;top:-4px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#1e1e1e;color:#fff;font-size:11px;font-weight:900;line-height:22px;line-height:20px;text-align:center;box-shadow:0 0 0 2px #fff}
 .vk-nbd[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.vk-ni>img{transition:none}}
 }
@@ -2705,6 +2772,21 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-nfl{white-space:nowrap}
 #app .vk-hd .vk-hdb{position:relative}
 #app .vk-hdc{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#1e1e1e;color:#fff;font-size:12px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff}
+#app .vk-rd{display:flex;flex-direction:column;gap:14px}
+#app .vk-rdc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:220px;padding:24px 18px;border-radius:24px;background:#bdeed5;color:#0f3d2a;text-align:center}
+#app .vk-rdn{font-size:13px;font-weight:800;color:rgba(15,61,42,.7);font-variant-numeric:tabular-nums}
+#app .vk-rdw{font-size:clamp(28px,8vw,40px);font-weight:850;line-height:1.15;color:#0f3d2a}
+#app .vk-rdr{font-size:18px;line-height:1.3;color:rgba(15,61,42,.85)}
+#app .vk-rdb{display:flex;align-items:center;justify-content:center;gap:22px}
+#app .vk-rdp{display:grid;place-items:center;width:76px;height:76px;border:0;border-radius:50%;background:#f5d35c;color:#1e1e1e;box-shadow:0 4px 0 #d4a72c;cursor:pointer}
+#app .vk-rdp:active{transform:translateY(3px);box-shadow:0 1px 0 #d4a72c}
+#app .vk-rdx{display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:var(--panel);color:var(--text);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer}
+#app .vk-rdp:focus-visible,#app .vk-rdx:focus-visible{outline:2.5px solid #2f6fdf;outline-offset:3px}
+#app .vk-rdo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);font-size:15px;font-weight:700}
+#app .vk-rdo input{width:22px;height:22px;accent-color:#1f8a4c}
+#app .vk-rds{display:flex;gap:4px}
+#app .vk-rds button{min-width:46px;height:34px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+#app .vk-rds button.on{background:#1e1e1e;color:#fff}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
