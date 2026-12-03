@@ -1418,7 +1418,7 @@ const VK = (() => {
     const done = Object.entries(P).filter(([id, v]) => v && v.done && /^\d+$/.test(id)).length;
     const say = $('.say', hero), rest = say ? say.textContent.replace(/^Привет,.*?!\s*/, '') : '';
     const pers = svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
-    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="iconbtn vk-hdb" href="#dict" aria-label="Мой словарь"><img src="img/ic_pipdict.webp" alt=""><span>Мой словарь</span></a><a class="iconbtn vk-hdb" href="#me" aria-label="Мой профиль"><img src="img/ui_profile.webp" alt=""><span>Мой профиль</span></a></div></div>`);
+    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="iconbtn vk-hdb" href="#dict" aria-label="Мой словарь"><img src="img/ic_pipdict.webp" alt=""><span>Мой словарь</span></a><a class="iconbtn vk-hdb vk-hdme" href="#me" aria-label="Мой профиль"><img src="img/ui_profile.webp" alt=""><span>Мой профиль</span></a></div></div>`);
     if (last) {
       const im = $('img', last), t = $('.t', last), sb = $('.s', last);
       hd.append(mkEl(`<a class="vk-cnt" href="${esc(last.getAttribute('href'))}"><span class="ib"><img src="${esc(im ? im.getAttribute('src') : 'img/ui_star.webp')}" alt=""></span><div class="grow"><div class="k">Продолжить</div><div class="t">${esc(t ? t.textContent : '')}</div><div class="s">${esc(sb ? sb.textContent.replace(/^Продолжить\s*[·,]\s*/, '') : '')}</div></div><span class="btn primary small">${IC.play}Дальше</span></a>`));
@@ -2605,6 +2605,7 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 @media(max-width:640px){
 .vk-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:flex-end;padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid rgba(28,27,25,.08)}
 .vk-nav[hidden]{display:none}
+#app .vk-hd .vk-hdb.vk-hdme{display:none!important}
 #app .vk-sec{scroll-margin-top:12px}
 body.vk-hasnav #app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
