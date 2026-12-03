@@ -46,7 +46,7 @@ window.VKNEWS = (() => {
   const app = () => Q('#app');
   const top = (back, title) => typeof topbar === 'function' ? topbar(back, title) : `<div class="top"><a class="iconbtn" href="#${back}" aria-label="Назад">${I.back}</a><div class="ttl">${title}</div></div>`;
   const chip = t => { const c = TOP[t] || ['Новости', '#eee', '#555']; return `<span class="nw-tp" style="--b:${c[1]};--f:${c[2]}">${E(c[0])}</span>` };
-  const lvBar = (lv, cls = '') => `<div class="nw-lvs ${cls}" role="radiogroup" aria-label="Уровень">${LVS.map(l => `<button type="button" role="radio" aria-checked="${l === lv}" class="nw-lv${l === lv ? ' on' : ''}" data-lv="${l}"><b>${l}</b><small>${LVN[l]}</small></button>`).join('')}</div>`;
+  const lvBar = (lv, cls = '') => `<div class="nw-lvs ${cls}" role="radiogroup" aria-label="Уровень">${LVS.map(l => `<button type="button" role="radio" aria-checked="${l === lv}" class="nw-lv${l === lv ? ' on' : ''}" data-lv="${l}" aria-label="${l} · ${LVN[l]}"><span class="nw-lc"><img src="img/lc_${l.toLowerCase()}.webp" alt=""></span><small>${LVN[l]}</small></button>`).join('')}</div>`;
   const onLv = (root, fn) => QQ('.nw-lv', root).forEach(b => b.onclick = () => { if (b.dataset.lv === curLv()) return; setLv(b.dataset.lv); fn() });
   const loading = () => { const a = app(); if (a) a.innerHTML = top('', 'Новости') + `<div class="nw-empty"><img src="img/pip_normal.webp" alt=""><p>Пип несёт свежую газету…</p></div>` };
   const fail = () => { const a = app(); if (a) a.innerHTML = top('', 'Новости') + `<div class="nw-empty"><img src="img/pip_sad.webp" alt=""><p>Новости не загрузились. Проверь интернет и обнови страницу.</p></div>` };
@@ -188,18 +188,21 @@ window.VKNEWS = (() => {
 .nw-mt{color:#6f695e}
 .nw-mast h1{margin:6px 0 0;padding-bottom:8px;font:800 clamp(36px,8.4vw,58px)/1 "Playfair Display",Georgia,serif;letter-spacing:-.01em;border-bottom:3px double #1c1b19}
 .nw-ml{padding:7px 0;border-bottom:1px solid #1c1b19}
-.nw-lvs{display:flex;padding:8px 0 6px;border-bottom:1px solid #1c1b19}
-.nw-lv{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 4px;border:0;background:none;cursor:pointer;color:#8a8478;font:400 23px/1.1 "Playfair Display",Georgia,serif;-webkit-tap-highlight-color:transparent}
-#app .nw-lv{background:none;box-shadow:none;border-radius:0;min-height:0;margin:0;font-variant-numeric:lining-nums}
-.nw-lv+.nw-lv{border-left:1px solid var(--line)}
-.nw-lv b{font-weight:inherit;padding:0 2px 3px;border-bottom:3px solid transparent}
-.nw-lv.on{color:#1c1b19;font-weight:800}.nw-lv.on b{border-color:#c4161c}
-.nw-lv small{visibility:hidden;font:600 12px/1 "Source Serif 4",Georgia,serif;font-variant-caps:all-small-caps;letter-spacing:.1em;color:#6f695e;white-space:nowrap}
-.nw-lv.on small{visibility:visible}
-.nw-lv:hover:not(.on){color:#1c1b19}
-.nw-lvs.mini{justify-content:flex-start;margin-top:10px;padding:0;border-bottom:0}
-.nw-lvs.mini .nw-lv{flex:0 0 auto;padding:0 12px;font-size:18px}.nw-lvs.mini .nw-lv:first-child{padding-left:0}
-.nw-lvs.mini small{display:none}
+.nw-lvs{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 2px 10px;border-bottom:1px solid #1c1b19}
+.nw-lv{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#app .nw-lv{background:none;box-shadow:none;border-radius:0;min-height:0;margin:0}
+.nw-lc{display:grid;place-items:center;width:68px;height:68px;border-radius:20px;border:3px solid transparent;box-sizing:border-box}
+.nw-lc img{width:52px;height:52px;object-fit:contain;filter:grayscale(1);opacity:.45;transition:filter .2s,opacity .2s}
+.nw-lv.on .nw-lc{background:#fff;border-color:#ffc526;box-shadow:0 3px 0 #e6e1d5}
+.nw-lv.on .nw-lc img{filter:none;opacity:1}
+.nw-lv small{font-size:12px;font-weight:700;line-height:1.1;font-family:inherit;color:#9a9488;white-space:nowrap}
+.nw-lv.on small{color:#1c1b19}
+.nw-lv:hover:not(.on) .nw-lc img{opacity:.75}
+.nw-lv:focus-visible{outline:none}.nw-lv:focus-visible .nw-lc{outline:2px solid #1c1b19;outline-offset:2px}
+.nw-lvs.mini{margin-top:10px;padding:0 0 4px;border-bottom:0}
+.nw-lvs.mini .nw-lc{width:48px;height:48px;border-radius:14px;border-width:2.5px}
+.nw-lvs.mini .nw-lc img{width:36px;height:36px}
+.nw-lvs.mini small{font-size:11px}
 .nw-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .nw-card{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 12px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);text-decoration:none;color:inherit;transition:transform .08s}
 .nw-card:active{transform:translateY(2px)}
@@ -279,7 +282,7 @@ window.VKNEWS = (() => {
 .nt-h{margin-top:6px;font:700 clamp(19px,4.2vw,24px)/1.15 "Playfair Display",Georgia,serif;text-wrap:balance}
 .nt-ru{margin-top:6px;font:italic 400 14.5px/1.4 "Source Serif 4",Georgia,serif;color:#4a463f}
 .nt-more{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:4px;font-size:13.5px;color:#6f695e}.nt-more b{color:#1c1b19}.nt-more svg{width:16px;height:16px}
-@media (max-width:520px){.nt{padding:10px 14px 14px}.nt-body{flex-direction:column;gap:10px}.nt-img{width:100%;max-width:none}.nw-w{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.nw-w span{grid-column:1}.nw-w .nw-add{grid-column:2;grid-row:1/3}.nw-th{width:84px;min-height:84px}.nw-lv{font-size:20px}.nw-lv small{font-size:10.5px;letter-spacing:.06em}#app .nw-text.gcard{font-size:17.5px;text-align:left}}
+@media (max-width:520px){.nt{padding:10px 14px 14px}.nt-body{flex-direction:column;gap:10px}.nt-img{width:100%;max-width:none}.nw-w{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.nw-w span{grid-column:1}.nw-w .nw-add{grid-column:2;grid-row:1/3}.nw-th{width:84px;min-height:84px}.nw-lv small{font-size:11px}#app .nw-text.gcard{font-size:17.5px;text-align:left}}
 @media (prefers-reduced-motion:reduce){.nw-card,.nw-o,.nw-lv,.nw-tile{transition:none}}`;
     document.head.append(s);
   }
