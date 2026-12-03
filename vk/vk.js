@@ -340,29 +340,32 @@ const VK = (() => {
     scrollTo(0, 0);
   }
   /* 03.12: змейка уроков. Одна дорога через все кружки уровня: ряд слева направо, поворот по краю вниз, ряд справа налево. Пройденная часть цветом уровня */
-  function roadPath(P, r) {
-    const f = v => Math.round(v * 10) / 10; let d = `M${f(P[0][0])},${f(P[0][1])}`;
-    for (let i = 1; i < P.length - 1; i++) {
-      const [ax, ay] = P[i - 1], [bx, by] = P[i], [cx, cy] = P[i + 1], l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(cx - bx, cy - by);
-      if (!l1 || !l2) continue; const k = Math.min(r, l1 / 2, l2 / 2);
-      d += ` L${f(bx - (bx - ax) / l1 * k)},${f(by - (by - ay) / l1 * k)} Q${f(bx)},${f(by)} ${f(bx + (cx - bx) / l2 * k)},${f(by + (cy - by) / l2 * k)}` }
-    const z = P[P.length - 1]; return d + ` L${f(z[0])},${f(z[1])}` }
+  /* плавная кривая через точки (Catmull-Rom → кубические Безье); end: до какой точки рисовать */
+  function roadPath(P, end) {
+    const f = v => Math.round(v * 10) / 10, n = end == null ? P.length - 1 : end, g = i => P[Math.max(0, Math.min(P.length - 1, i))];
+    let d = `M${f(P[0][0])},${f(P[0][1])}`;
+    for (let i = 0; i < n; i++) { const a = g(i - 1), b = g(i), c = g(i + 1), e = g(i + 2);
+      d += ` C${f(b[0] + (c[0] - a[0]) / 6)},${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (e[0] - b[0]) / 6)},${f(c[1] - (e[1] - b[1]) / 6)} ${f(c[0])},${f(c[1])}` }
+    return d }
   function roadDraw(box) {
     const svg = $('.vk-rd', box); if (!svg || !box.isConnected) return;
-    const B = box.getBoundingClientRect(), W = B.width, S = [15, W - 15];
-    const rows = $$('.vk-isl .dots', box).map(d => [...d.children].map(e => { const r = e.getBoundingClientRect(); return { x: r.left - B.left + r.width / 2, y: r.top - B.top + r.height / 2 - 2, cur: e.classList.contains('cur'), ok: e.classList.contains('ok') } })).filter(r => r.length);
+    const dl = $$('.vk-isl .dots', box);
+    /* кружки волной: у каждого ряда своя фаза, поэтому дорога не повторяет себя */
+    dl.forEach((d, bi) => [...d.children].forEach((e, i) => { const t = Math.round(13 * Math.sin(i * 1.05 + bi * 2.2)); if (e.style.top !== t + 'px') e.style.top = t + 'px' }));
+    const B = box.getBoundingClientRect(), W = B.width;
+    const rows = dl.map(d => [...d.children].map(e => { const r = e.getBoundingClientRect(); return { x: r.left - B.left + r.width / 2, y: r.top - B.top + r.height / 2 - 2, cur: e.classList.contains('cur'), ok: e.classList.contains('ok') } })).filter(r => r.length);
     if (!rows.length) return;
-    const P = [], Q = []; let dir = 1, cut = null;
+    const P = []; let dir = 1, ci = -1, lastOk = false;
     rows.forEach((row, i) => {
-      const a = row[0], z = row[row.length - 1], turn = [];
-      if (P.length) { const x = dir > 0 ? S[1] : S[0], y0 = P[P.length - 1][1]; turn.push([x, y0], [x, a.y]) }
-      P.push(...turn, [a.x, a.y], [z.x, z.y]);
-      if (cut === null) { const c = row.find(e => e.cur); if (c) { Q.push(...turn, [a.x, a.y], [c.x, c.y]); cut = 1 } else Q.push(...turn, [a.x, a.y], [z.x, z.y]) }
-      dir = row.length > 1 ? Math.sign(z.x - a.x) || 1 : -dir });
-    if (cut === null) { const L = rows[rows.length - 1]; if (!L.some(e => e.ok)) Q.length = 0 }
+      if (P.length) { const pv = rows[i - 1], y0 = pv[pv.length - 1].y, y1 = row[0].y, x = dir > 0 ? W - 13 : 13;
+        P.push([x, y0 + (y1 - y0) * .5]) }
+      row.forEach(e => { if (e.cur && ci < 0) ci = P.length; P.push([e.x, e.y]) });
+      lastOk = row[row.length - 1].ok;
+      dir = row.length > 1 ? Math.sign(row[row.length - 1].x - row[0].x) || 1 : -dir });
+    const end = ci >= 0 ? ci : lastOk ? P.length - 1 : 0;
     svg.setAttribute('width', W); svg.setAttribute('height', B.height); svg.setAttribute('viewBox', `0 0 ${W} ${B.height}`);
-    const d = roadPath(P, 26), [pb, pp, pm] = svg.children;
-    pb.setAttribute('d', d); pm.setAttribute('d', d); pp.setAttribute('d', Q.length > 1 ? roadPath(Q, 26) : '') }
+    const d = roadPath(P), [pb, pp, pm] = svg.children;
+    pb.setAttribute('d', d); pm.setAttribute('d', d); pp.setAttribute('d', end > 0 ? roadPath(P, end) : '') }
   function roadInit() {
     const box = $('#app .vk-road'); if (!box) return; const go = () => roadDraw(box); go();
     if (window.ResizeObserver) new ResizeObserver(go).observe(box); else addEventListener('resize', go) }
@@ -3172,11 +3175,11 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app details.vk-isl{position:relative;z-index:1;margin:0!important;padding:0!important;border-radius:0;background:none!important;box-shadow:none!important}
 #app details.vk-isl+details.vk-isl{margin-top:30px!important}
 #app .vk-isl.rev .dots{flex-direction:row-reverse}
-#app .vk-isl .dots{margin-top:14px;padding:4px 34px 8px}
+#app .vk-isl .dots{margin-top:12px;padding:18px 34px 26px}#app .vk-road .dots>*{position:relative}
 #app .vk-isl .h,#app .vk-isl .tp,#app .vk-isl .cn,#app .vk-isl .tg{margin-left:40px;margin-right:40px}#app .vk-isl>.list{margin-left:34px;margin-right:34px}
 #app .vk-isl .h b{font-size:16px}
 #app .vk-isl .cn{margin-top:10px}
-#app .vk-road .vk-isl.dim .vk-mc,#app .vk-road .vk-mch.off{opacity:1}
+#app .vk-road .vk-isl.dim>summary,#app .vk-road .vk-isl.dim .vk-mc,#app .vk-road .vk-mch.off{opacity:1}
 #app .vk-road .vk-mch.off{filter:grayscale(.5)}
 #app .vk-road .vk-mc.lk,#app .vk-road .vk-mc.na{background:#fff;box-shadow:inset 0 0 0 2px #e4dccb,0 5px 0 #d9d0bd}
 #app .vk-road .vk-mc.lk b,#app .vk-road .vk-mc.na b{color:#aaa190}
