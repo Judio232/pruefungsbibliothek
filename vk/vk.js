@@ -1841,7 +1841,7 @@ const VK = (() => {
 
   /* сортировка перед новым набором (03.12): новое слово тянешь вверх — «Учить», вниз — «Уже знаю».
      «Уже знаю» ставит слово на проверку через 2 недели. done(learnL) получает слова, выбранные учить */
-  function wcPick(host, cand, need, done) {
+  function wcPick(host, cand, need, done, onPick) {
     let i = 0, hist = [], learn = [], drag = null; const hover = matchMedia('(hover:hover)').matches;
     host.innerHTML = `<div class="vk-pk"><div class="vk-pkh"><b>Выбери новые слова</b><span class="muted small">Знакомые сразу убирай, чтобы не тратить на них время</span></div>
       <button class="vk-pkz up" type="button"><span>${ARR_L.replace('M20 12H5M11 5.5 4.5 12l6.5 6.5', 'M12 20V5M5.5 11 12 4.5l6.5 6.5')}Учить</span><b class="n">0 из ${need}</b></button>
@@ -1850,18 +1850,18 @@ const VK = (() => {
       <p class="fc-hint">${hover ? 'Стрелка вверх: учить, вниз: уже знаю. Можно нажать на зону' : 'Смахни карточку вверх, чтобы учить, или вниз, если слово уже знаешь'}</p>
       <div class="btns" style="justify-content:center"><button class="iconbtn vk-pku" type="button" aria-label="Вернуть прошлую карточку" disabled>${IC.undo}</button><button class="btn small vk-pkskip" type="button">Пропустить выбор</button></div></div>`;
     const S = $('.vk-pks', host), zU = $('.vk-pkz.up', host), zD = $('.vk-pkz.dn', host), bU = $('.vk-pku', host); let known = 0;
-    const upd = () => { $('.n', zU).textContent = `${learn.length} из ${need}`; $('.n', zD).textContent = known; bU.disabled = !hist.length };
+    const upd = () => { if (onPick) onPick(learn); $('.n', zU).textContent = `${learn.length} из ${need}`; $('.n', zD).textContent = known; bU.disabled = !hist.length };
     const end = () => { document.removeEventListener('keydown', kd); done(learn) };
     function draw() { upd(); if (learn.length >= need || i >= cand.length) { end(); return }
       const w = cand[i]; wPre(cand.slice(i + 1, i + 3));
-      S.innerHTML = `<div class="vk-pkc" tabindex="0">${wImg(w)}<div class="fc-w" lang="de">${wDe(w.de)} <button class="vk-say sm" type="button" data-sw aria-label="Озвучить"><img src="img/ui_say.webp" alt=""></button></div><div class="fc-r">${esc(w.ru)}</div>${w.ex ? `<div class="vk-fex"><div lang="de">${exDe(w)}</div></div>` : ''}<div class="fc-tag" aria-hidden="true"></div></div>`;
+      S.innerHTML = `<div class="vk-pkc" tabindex="0">${wImg(w)}<div class="fc-w" lang="de">${wDe(w.de)} <button class="vk-say sm" type="button" data-sw aria-label="Озвучить"><img src="img/ui_say.webp" alt=""></button></div><div class="fc-r vk-pkr" aria-label="Перевод скрыт, нажми на карточку">${esc(w.ru)}</div>${w.ex ? `<div class="vk-fex"><div lang="de">${exDe(w)}</div></div>` : ''}<div class="fc-tag" aria-hidden="true"></div></div>`;
       const c = $('.vk-pkc', S); $('[data-sw]', c).onclick = e => { e.stopPropagation(); sayWord(w.de) };
       if (LS.get('dv_wcau') !== '0') setTimeout(() => { if (c.isConnected && !c.classList.contains('out')) sayWord(w.de) }, 220);
       c.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { id: e.pointerId, y: e.clientY, dy: 0 }; try { c.setPointerCapture(e.pointerId) } catch (er) { } c.classList.add('drag') });
       c.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; drag.dy = e.clientY - drag.y; c.style.transform = `translateY(${drag.dy}px)`; const t = $('.fc-tag', c);
         c.classList.toggle('lean-ok', drag.dy < -24); c.classList.toggle('lean-no', drag.dy > 24); t.textContent = drag.dy < 0 ? 'Учить' : 'Уже знаю'; t.style.opacity = Math.min(1, Math.max(0, (Math.abs(drag.dy) - 24) / 60)) });
       const up = e => { if (!drag || drag.id !== e.pointerId) return; const dy = drag.dy; drag = null; c.classList.remove('drag');
-        if (Math.abs(dy) > Math.min(80, c.offsetHeight * .3)) put(dy < 0); else { c.style.transform = ''; c.classList.remove('lean-ok', 'lean-no'); $('.fc-tag', c).style.opacity = 0 } };
+        if (Math.abs(dy) > Math.min(80, c.offsetHeight * .3)) put(dy < 0); else { if (Math.abs(dy) < 8 && e.type === 'pointerup') c.classList.toggle('open'); c.style.transform = ''; c.classList.remove('lean-ok', 'lean-no'); $('.fc-tag', c).style.opacity = 0 } };
       c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up) }
     function put(toLearn) { if (i >= cand.length) return; const w = cand[i], id = wid(w), prev = P[id] ? Object.assign({}, P[id]) : null;
       if (toLearn) learn.push(w); else { known++; save(id, { done: 1, s: ivBox(14), t: today() + 14, iv: 14, e: 2.5, lp: 0, k: 1 }) }
@@ -1870,7 +1870,7 @@ const VK = (() => {
       i++; setTimeout(draw, 180) }
     function undoPk() { if (!hist.length) return; const h = hist.pop(); i--; if (h.toLearn) learn.pop(); else { known--; if (h.prev) P[h.id] = Object.assign(h.prev, { ts: Date.now() }); else P[h.id] = { done: 0, s: 0, t: 0, ts: Date.now() }; store.set(P); cloudDirty(h.id) } draw() }
     const kd = e => { if (!host.isConnected) { document.removeEventListener('keydown', kd); return } if (e.target.closest('input,textarea')) return;
-      if (e.key === 'ArrowUp') { e.preventDefault(); put(true) } else if (e.key === 'ArrowDown') { e.preventDefault(); put(false) } else if (e.key === 'Backspace' || e.key === 'z') { e.preventDefault(); undoPk() } };
+      if (e.key === ' ' || e.key === 'Enter') { const c = $('.vk-pkc', S); if (c && !e.target.closest('button')) { e.preventDefault(); c.classList.toggle('open') } } else if (e.key === 'ArrowUp') { e.preventDefault(); put(true) } else if (e.key === 'ArrowDown') { e.preventDefault(); put(false) } else if (e.key === 'Backspace' || e.key === 'z') { e.preventDefault(); undoPk() } };
     document.addEventListener('keydown', kd);
     zU.onclick = () => put(true); zD.onclick = () => put(false); bU.onclick = undoPk;
     $('.vk-pkskip', host).onclick = () => { while (learn.length < need && i < cand.length) { learn.push(cand[i]); i++ } end() };
@@ -1977,13 +1977,17 @@ const VK = (() => {
     const all = Object.values(ds).flat(), back = 'vk-w'; if (lv) LS.set('vkwclv:' + nkey(NICK), lv);
     const due = all.filter(isDue).sort((a, b) => wst(a).t - wst(b).t || wst(a).s - wst(b).s);
     let round = due.slice(0, WC_N);
-    const nNew = lv && round.length < WC_N ? Math.min(WC_NEW, WC_N - round.length) : 0, cand = nNew ? all.filter(w => !wst(w)).slice(0, nNew * 4) : [];
+    const PK = 'vkwpk:' + nkey(NICK) + ':' + (lv || ''), byId = new Map(all.map(w => [wid(w), w]));
+    let pend = []; try { pend = JSON.parse(LS.get(PK) || '[]').map(id => byId.get(id)).filter(w => w && !wst(w)) } catch (e) { }
+    pend = pend.slice(0, Math.max(0, WC_N - round.length)); round = round.concat(pend);
+    const pIds = new Set(pend.map(wid)), savePk = L => LS.set(PK, JSON.stringify(pend.concat(L).map(wid)));
+    const nNew = lv && round.length < WC_N ? Math.max(0, Math.min(WC_NEW - pend.length, WC_N - round.length)) : 0, cand = nNew ? all.filter(w => !wst(w) && !pIds.has(wid(w))).slice(0, nNew * 4) : [];
     const head = topbar(back, lv ? lv + ' · карточки' : 'Повтор слов', lv ? `<a class="btn small vk-wlist" href="#vk-w-${lv}">Список</a>` : '');
     const empty = () => { $('#app').innerHTML = head + `<div class="start done"><img src="img/pip_fire.webp" alt=""><h2>Повторять нечего</h2><p class="muted">Все слова на сегодня повторены. Возьми новые в любом уровне.</p><div class="btns"><a class="btn primary" href="#vk-w">К уровням</a></div></div>` };
     if (!round.length && !cand.length && lv) round = shuf(all).slice(0, WC_N);
     if (!round.length && !cand.length) return empty();
     $('#app').innerHTML = head + '<div id="vkfc"></div>'; scrollTo(0, 0);
-    if (cand.length) { auWarm(cand.slice(0, 4).map(w => w.de)); await new Promise(res => wcPick($('#vkfc'), cand, nNew, L => { round = round.concat(L); res() }));
+    if (cand.length) { auWarm(cand.slice(0, 4).map(w => w.de)); await new Promise(res => wcPick($('#vkfc'), cand, nNew, L => { round = round.concat(L); res() }, savePk));
       if (location.hash !== hash) return; if (!round.length) return empty(); scrollTo(0, 0) }
     round = shuf(round); auWarm(round.slice(0, 6).map(w => w.de));
     const rate = (w, r) => { const id = wid(w), prev = P[id] ? Object.assign({}, P[id]) : null, p = wst(w), td = today();
@@ -2003,6 +2007,7 @@ const VK = (() => {
 
   /* ---------- styles ---------- */
   const css = `
+#app .vk-pkc{cursor:pointer}#app .vk-pkc .vk-pkr{transition:filter .2s,opacity .2s}#app .vk-pkc:not(.open) .vk-pkr{filter:blur(9px);opacity:.55;user-select:none}
 #app .vk-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 #app .vk-mode{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 14px;border-radius:20px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);text-decoration:none;color:inherit;text-align:center}
 #app .vk-mode .im{display:grid;place-items:center;width:100%;height:76px;border-radius:14px;background:var(--t)}#app .vk-mode img{width:56px;height:56px;object-fit:contain}
