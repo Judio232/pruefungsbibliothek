@@ -240,6 +240,8 @@ const VK = (() => {
       if (h === 'vk-w') return viewWC();
       if (h === 'vk-w-all-go') return runWC(null);
       if (h === 'vk-w-my') return runMy();
+      if (h === 'vk-w-gap') return runGap();
+      if (h === 'vk-w-listen') return runListen();
       if (h === 'vk-admin') return viewAdmin();
       if (m = h.match(/^vk-w-(A0|A1|A2|B1|B2|C1)$/)) return viewWCLevel(m[1]);
       if (m = h.match(/^vk-w-(A0|A1|A2|B1|B2|C1)-go$/)) return runWC(m[1]);
@@ -1586,6 +1588,7 @@ const VK = (() => {
     <div class="vk-goal"><div class="vk-gf${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%"><img src="img/pip_fire.webp" alt=""></div><div class="grow"><div class="t">${g.n >= GOAL ? 'Цель на сегодня выполнена' : 'Цель на сегодня'}</div><div class="s"><b>${Math.min(g.n, GOAL)} / ${GOAL}</b> верных карточек${g.st ? ` · ${g.st} ${ru(g.st, 'день', 'дня', 'дней')} подряд` : ''}</div></div></div>
     <div class="vk-gst"><div class="a"><b>${nf(due)}</b><span>повторить</span></div><div class="b"><b>${nf(lern)}</b><span>учу</span></div><div class="c"><b>${nf(ln)}</b><span>выучено</span></div></div>
     <a class="btn primary block vk-gogo" href="${goHref}">${due ? 'Начать повтор' : 'Учить новые слова'}</a>
+    <div class="vk-modes"><a class="vk-mode" href="#vk-w-gap"><img src="img/ic_puzzle.webp" alt=""><div><b>Вставь слово</b><span>Тест на пропуск</span></div></a><a class="vk-mode" href="#vk-w-listen"><img src="img/ui_listen.webp" alt=""><div><b>Слушать</b><span>Слово и пример</span></div></a></div>
     <div class="hero" style="margin-top:18px"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>Выбери уровень</h1><div class="say" style="margin-top:8px">Незнакомое слово возвращается в том же круге, пока не ответишь верно два раза подряд. Потом повтор завтра, через 3 дня, неделю и дальше.</div></div></div>
     ${due ? `<a class="item vk-cont" href="#vk-w-all-go" style="margin-top:12px"><img class="ic" src="img/ui_review.webp" alt=""><div class="grow"><div class="t">Повторить сегодня</div><div class="s">${nf(due)} ${ru(due, 'слово ждёт', 'слова ждут', 'слов ждут')} повтора во всех уровнях</div></div><span class="chip bad">${nf(due)}</span></a>` : ''}
     <a class="item" href="#dict" style="margin-top:12px"><img class="ic" src="img/ic_notiz.webp" alt=""><div class="grow"><div class="t">Мои слова</div><div class="s">Слова, которые ты сохранил сам</div></div><div class="r">${IC.chev}</div></a>
@@ -1878,6 +1881,97 @@ const VK = (() => {
   /* интервальный повтор по SM-2: у слова свой интервал iv (дни) и лёгкость e; знал сразу → iv × e, ошибся → завтра и e меньше */
   const ivBox = iv => iv >= 60 ? 6 : iv >= 30 ? 5 : iv >= 14 ? 4 : iv >= 7 ? 3 : iv >= 3 ? 2 : iv >= 1 ? 1 : 0;
 
+  /* ---------- 03.12: «Вставь слово» и «Слушать» по своим словам ----------
+     Слова: те, что ты уже учишь в карточках (сначала те, что пора повторить). Если таких меньше 8, берутся первые слова последнего уровня. */
+  async function wcMine() {
+    const ds = await allDecks(), all = Object.values(ds).flat();
+    const mine = all.filter(w => wst(w)).sort((a, b) => wst(a).t - wst(b).t);
+    if (mine.length >= 8) return { words: mine, all, label: 'Твои слова из карточек' };
+    const lv = LS.get('vkwclv:' + nkey(NICK)), L = ds[lv] || ds.A1 || ds[Object.keys(ds)[0]] || [];
+    return { words: mine.concat(L.filter(w => !wst(w)).slice(0, 30)), all, label: mine.length ? 'Твои слова и первые слова уровня' : 'Первые слова уровня ' + (ds[lv] ? lv : 'A1') };
+  }
+  /* где в примере стоит само слово: индекс токена или -1 */
+  const gapTok = w => { if (!w.ex) return null; const parts = noDot(w.ex).split(/([A-Za-zÄÖÜäöüß]+)/), keys = stemsOf(w.de + ' ' + (w.forms || ''), false);
+    if (!keys.length) return null; for (let i = 1; i < parts.length; i += 2) { const f = hlFold(parts[i]); if (keys.some(k => k.x ? f === k.s : f.startsWith(k.s))) return { parts, i } } return null };
+  const baseDe = w => String(w.de || '').replace(/^(der|die|das)\s+/, '').replace(/\s*\(.*?\)/g, '').split(/[,;/]/)[0].trim();
+  const gapFail = w => { if (!wst(w)) return; const p = wst(w); save(wid(w), { done: 1, s: 0, t: today(), iv: 0, e: Math.max(1.3, (p.e || 2.5) - .2), lp: (p.lp || 0) + 1 }) };
+
+  async function runGap() {
+    let src; try { await wcIdx(); src = await wcMine() } catch (e) { return fail() }
+    if (location.hash !== '#vk-w-gap') return;
+    const head = topbar('vk-w', 'Вставь слово');
+    const qs = []; for (const w of shuf(src.words)) { if (!w.exru) continue; const g = gapTok(w); if (g && g.parts[g.i].length > 1) qs.push({ w, g }); if (qs.length >= 10) break }
+    if (qs.length < 3) { $('#app').innerHTML = head + `<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>Пока мало слов</h2><p class="muted">Пройди пару кругов карточек, и тест соберётся из твоих слов.</p><div class="btns"><a class="btn primary" href="#vk-w">К карточкам</a></div></div>`; return }
+    const pool = src.all.filter(w => w.ex);
+    const optsFor = (w, ans) => { const fa = hlFold(ans), seen = new Set([fa]), out = [];
+      const same = shuf(pool.filter(x => x !== w && x.pos === w.pos && x.lv === w.lv)), any = shuf(pool.filter(x => x !== w && x.pos === w.pos));
+      for (const x of same.concat(any)) { if (out.length >= 3) break; const g = gapTok(x); let t = g ? g.parts[g.i] : baseDe(x); if (!t || / /.test(t)) continue;
+        if (w.pos !== 'n') t = /^[A-ZÄÖÜ]/.test(ans) ? t[0].toUpperCase() + t.slice(1) : x.pos === 'n' ? t : t[0].toLowerCase() + t.slice(1);
+        const f = hlFold(t); if (seen.has(f)) continue; seen.add(f); out.push(t) }
+      return shuf(out.concat([ans])) };
+    let k = 0, okN = 0; const bad = [];
+    auWarm(qs.slice(0, 4).map(q => q.w.ex));
+    const show = () => {
+      if (location.hash !== '#vk-w-gap') return;
+      if (k >= qs.length) return finish();
+      const { w, g } = qs[k], ans = g.parts[g.i], opts = optsFor(w, ans);
+      const sent = g.parts.map((p, i) => i === g.i ? '<span class="vk-gapb">&nbsp;</span>' : esc(p)).join('');
+      $('#app').innerHTML = head + `<div class="vk-gapw"><div class="vk-gpt"><span>${k + 1} / ${qs.length}</span><div class="bar thin"><i style="width:${k / qs.length * 100}%"></i></div></div>
+        <div class="vk-gapc">${IC_INF}<div class="vk-ask">Какое слово пропущено?</div><div class="vk-gs" lang="de">${sent}</div>${w.exru ? `<div class="vk-gsr">${esc(noDot(w.exru))}</div>` : ''}</div>
+        <div class="vk-gopts">${opts.map((t, j) => `<button class="opt" type="button" data-art="no" data-j="${j}" lang="de"><kbd>${j + 1}</kbd>${esc(t)}</button>`).join('')}</div>
+        <div class="vk-gnx" hidden><button class="btn primary block" type="button">Дальше</button></div></div>`;
+      const box = $('.vk-gapw'), card = $('.vk-gapc', box), nx = $('.vk-gnx', box); let done = false, tm = 0;
+      $('.vk-inf', card).onclick = e => { e.stopPropagation(); const b = e.currentTarget, open = !b.classList.contains('on'); $$('.vk-tipb', card).forEach(x => x.remove()); b.classList.toggle('on', open); if (open) { const t = mkEl('<div class="vk-tipb" role="tooltip"></div>'); t.textContent = 'Выбери слово, которое стоит на месте пропуска. Внизу перевод предложения. Клавиши 1–4.'; b.after(t) } };
+      const next = () => { clearTimeout(tm); k++; show() };
+      const pick = j => { if (done) return; done = true; const t = opts[j], ok = hlFold(t) === hlFold(ans);
+        $$('.vk-gopts .opt', box).forEach((b, i) => { b.classList.add('locked'); b.disabled = true; if (hlFold(opts[i]) === hlFold(ans)) b.classList.add('right'); else if (i === j) b.classList.add('wrong') });
+        const gb = $('.vk-gapb', card); gb.textContent = ans; gb.classList.add(ok ? 'ok' : 'no');
+        if (ok) { okN++; goalAdd() } else { bad.push(w); gapFail(w) }
+        try { window.sayWord(w.ex) } catch (e) { }
+        logE('gap', { w: w.lv + '.' + w.n, ok: ok ? 1 : 0 });
+        nx.hidden = false; $('button', nx).onclick = next; if (ok) tm = setTimeout(() => { if (location.hash === '#vk-w-gap' && $('.vk-gapw') === box) next() }, 2200) };
+      $$('.vk-gopts .opt', box).forEach(b => b.onclick = () => pick(+b.dataset.j));
+      document.onkeydown = e => { if (e.target.closest && e.target.closest('input,textarea')) return; const j = '1234'.indexOf(e.key); if (j >= 0 && j < opts.length) pick(j); else if (e.key === 'Enter' && done) next() };
+      scrollTo(0, 0) };
+    const finish = () => { document.onkeydown = null;
+      $('#app').innerHTML = head + `<div class="start done"><img src="img/${okN === qs.length ? 'pip_fire' : 'pip_happy'}.webp" alt=""><h2>${okN} из ${qs.length} верно</h2>
+        ${bad.length ? `<p class="muted">Эти слова вернутся в карточках сегодня:</p><div class="vk-gbad">${bad.map(w => `<div><b lang="de">${wDe(w.de)}</b><span>${esc(w.ru)}</span></div>`).join('')}</div>` : '<p class="muted">Ни одной ошибки!</p>'}
+        <div class="btns"><a class="btn primary" href="#vk-w-gap" data-again>Ещё 10</a><a class="btn" href="#vk-w">К карточкам</a></div></div>`;
+      $('[data-again]').onclick = e => { e.preventDefault(); runGap() } };
+    show();
+  }
+
+  /* «Слушать»: слово, пауза, пример, пауза, следующее. Конец звука ловим по аудио-элементу Пипа */
+  const sayP = t => new Promise(res => { let started = false, n = 0; try { window.sayWord(t) } catch (e) { return res() }
+    const tick = () => { const a = AU.el, playing = a && !a.paused && !a.ended && a.currentTime > 0; if (playing) started = true; n++;
+      if ((started && !playing) || (!started && n > 25) || n > 120) return res(); setTimeout(tick, 120) };
+    setTimeout(tick, 200) });
+  async function runListen() {
+    let src; try { await wcIdx(); await wimgLoad(); src = await wcMine() } catch (e) { return fail() }
+    const H = '#vk-w-listen'; if (location.hash !== H) return;
+    const L = shuf(src.words.filter(w => w.ex)).slice(0, 20); let k = 0, on = false, run = 0;
+    $('#app').innerHTML = topbar('vk-w', 'Слушать') + `<div class="vk-lsw"><div class="vk-gpt"><span class="n"></span><div class="bar thin"><i></i></div></div><div class="vk-lsc"></div>
+      <div class="vk-lsk"><button class="iconbtn" type="button" data-p aria-label="Назад">${IC.back}</button><button class="vk-lsp" type="button" data-play aria-label="Слушать"></button><button class="iconbtn vk-lsn" type="button" data-n aria-label="Дальше">${IC.back}</button></div>
+      <p class="vk-lsh">${esc(src.label)} · ${L.length} ${ru(L.length, 'слово', 'слова', 'слов')}. Можно убрать телефон и просто слушать.</p></div>`;
+    const box = $('.vk-lsw'), card = $('.vk-lsc', box), bp = $('[data-play]', box);
+    const PLAY = '<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+    const paint = () => { const w = L[k]; $('.n', box).textContent = `${k + 1} / ${L.length}`; $('.bar i', box).style.width = (k / L.length * 100) + '%';
+      card.innerHTML = `${wImg(w)}<div class="fc-w" lang="de">${wDe(w.de)}</div><div class="fc-r">${esc(w.ru)}</div><div class="vk-fex"><div lang="de">${exDe(w)}</div>${w.exru ? `<div class="muted">${exRu(w)}</div>` : ''}</div>`;
+      bp.innerHTML = on ? PAUSE : PLAY; bp.setAttribute('aria-label', on ? 'Пауза' : 'Слушать'); card.classList.remove('say1', 'say2') };
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const loop = async my => { while (on && my === run && location.hash === H) { const w = L[k]; paint(); auWarm(L.slice(k + 1, k + 3).flatMap(x => [x.de, x.ex]));
+        card.classList.add('say1'); await sayP(w.de); if (my !== run || !on) return; await wait(700); if (my !== run || !on) return;
+        card.classList.remove('say1'); card.classList.add('say2'); await sayP(w.ex); if (my !== run || !on) return; await wait(1300); if (my !== run || !on) return;
+        if (k >= L.length - 1) { on = false; paint(); $('.vk-lsh', box).textContent = 'Круг прослушан. Нажми ▶, чтобы послушать ещё раз.'; k = 0; return } k++ } };
+    const play = v => { on = v; run++; paint(); if (on) loop(run); else { try { AU.el && AU.el.pause() } catch (e) { } try { AU.src && AU.src.stop() } catch (e) { } } };
+    bp.onclick = () => play(!on);
+    $('[data-n]', box).onclick = () => { k = (k + 1) % L.length; play(on) };
+    $('[data-p]', box).onclick = () => { k = (k - 1 + L.length) % L.length; play(on) };
+    document.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); bp.click() } else if (e.key === 'ArrowRight') $('[data-n]', box).click(); else if (e.key === 'ArrowLeft') $('[data-p]', box).click() };
+    addEventListener('hashchange', function off() { if (location.hash !== H) { on = false; run++; try { AU.el && AU.el.pause() } catch (e) { } removeEventListener('hashchange', off) } });
+    paint(); scrollTo(0, 0);
+  }
+
   async function runWC(lv) {
     let ds; try { await wcIdx(); await wimgLoad(); ds = lv ? { [lv]: await wcDeck(lv) } : await allDecks() } catch (e) { return fail() }
     const hash = location.hash; if (!hash.startsWith('#vk-w-')) return;
@@ -1910,6 +2004,30 @@ const VK = (() => {
 
   /* ---------- styles ---------- */
   const css = `
+#app .vk-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#app .vk-mode{display:flex;align-items:center;gap:10px;padding:12px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);text-decoration:none;color:inherit}
+#app .vk-mode img{width:38px;height:38px;flex:none;object-fit:contain}#app .vk-mode div{display:flex;flex-direction:column;min-width:0}#app .vk-mode b{font-size:16px;font-weight:800}#app .vk-mode span{font-size:13px;color:var(--muted);line-height:1.3}
+#app .vk-gpt{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}#app .vk-gpt .bar{flex:1;margin:0}
+#app .vk-gapc{position:relative;margin-top:14px;padding:52px 18px 22px;border-radius:24px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);text-align:center}
+#app .vk-gapc .vk-ask{position:absolute;top:18px;left:0;right:0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+#app .vk-gs{font-size:24px;font-weight:750;line-height:1.5}
+#app .vk-gapb{display:inline-block;min-width:90px;border-bottom:3px solid var(--line);color:transparent;line-height:1.15;padding:0 4px}
+#app .vk-gapb.ok{color:var(--ok-text);border-color:var(--ok);background:var(--ok-bg);border-radius:6px 6px 0 0}#app .vk-gapb.no{color:var(--warn);border-color:var(--warn-edge);background:var(--warn-bg);border-radius:6px 6px 0 0}
+#app .vk-gsr{margin-top:12px;font-size:15px;color:var(--muted);line-height:1.4}
+#app .vk-gopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+#app .vk-gopts .opt{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:10px 12px 11px;text-align:center;font-size:18px;font-weight:800}
+#app .vk-gopts .opt kbd{position:static;transform:none;flex:none}
+@media(hover:none){#app .vk-gopts .opt kbd{display:none}}
+#app .vk-gnx{margin-top:14px}#app .vk-gnx .btn{width:100%}
+#app .vk-gbad{display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px;margin:6px auto 4px;text-align:left}#app .vk-gbad div{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}#app .vk-gbad span{color:var(--muted)}
+#app .vk-lsc{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px;padding:22px 18px;border-radius:24px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);text-align:center;min-height:330px;justify-content:center}
+#app .vk-lsc .vk-wim.emo{width:min(150px,44%)}#app .vk-lsc .vk-wim img{max-height:150px}#app .vk-lsc .fc-w{font-size:34px}#app .vk-lsc .fc-r{font-size:19px}
+#app .vk-lsc .vk-fex{border-top:0;background:#f6f2ea;border-radius:14px;padding:10px 14px;transition:box-shadow .2s}
+#app .vk-lsc .fc-w{transition:color .2s}#app .vk-lsc.say1 .fc-w{color:var(--blue-text)}#app .vk-lsc.say2 .vk-fex{box-shadow:inset 0 0 0 2px var(--blue-text)}
+#app .vk-lsk{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:20px}
+#app .vk-lsk .vk-lsn svg{transform:scaleX(-1)}
+#app .vk-lsp{display:grid;place-items:center;width:72px;height:72px;border:0;border-radius:50%;background:var(--brand);color:#fff;box-shadow:0 4px 0 var(--brand-edge);cursor:pointer;padding:0}
+#app .vk-lsh{margin-top:16px;text-align:center;font-size:14px;color:var(--muted)}
 #app .g-rue{white-space:pre-line;margin-top:8px;padding-top:8px;border-top:1px dashed color-mix(in srgb,currentColor 25%,transparent);font-size:15px;line-height:1.45;color:var(--muted)}
 @media(max-width:640px){#app .vk-bn:not(.vk-grb){display:flex;flex-direction:column;justify-content:flex-start;gap:4px;min-height:0;padding:0 18px 18px;background:#1c1b19}
 #app .vk-bn:not(.vk-grb) img{position:relative;order:-1;display:block;top:auto;right:auto;bottom:auto;width:calc(100% + 36px);max-width:none;height:auto;aspect-ratio:auto;height:clamp(150px,46vw,200px);object-fit:cover;object-position:50% 45%;background:url(img/vk_bn_bg.webp) 50% 45%/cover no-repeat;margin:0 -18px 12px;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent);mask-image:linear-gradient(180deg,#000 84%,transparent)}
