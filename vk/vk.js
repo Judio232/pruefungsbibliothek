@@ -1565,7 +1565,9 @@ const VK = (() => {
   const POSN = { n: 'сущ.', v: 'глагол', adj: 'прил.', adv: 'нареч.', pron: 'местоим.', prep: 'предлог', konj: 'союз', num: 'числит.', phr: 'фраза', other: '' };
   let WCI = null, WCIP = null; const WCD = {};
   const wcIdx = () => WCIP || (WCIP = gz('vk/wc.wasm').then(j => WCI = j).catch(e => { WCIP = null; throw e }));
-  const wcDeck = lv => WCD[lv] || (WCD[lv] = gz('vk/wc_' + lv + '.wasm').then(a => a.map(r => ({ lv, n: r[0], de: r[1], pl: r[2], pos: r[3], ru: r[4], ex: r[5], exru: r[6], forms: r[7], t: r[8], les: r[9] || [], fr: r[10] || 99999 }))).catch(e => { delete WCD[lv]; throw e }));
+  /* 03.12 готовые ассоциации к словам (по уровню), своя важнее */
+  const MNS = {}, mnsLoad = lv => fetch('data/wc_mn_' + lv + '.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => MNS[lv] = j || {});
+  const wcDeck = lv => WCD[lv] || (WCD[lv] = Promise.all([gz('vk/wc_' + lv + '.wasm'), MNS[lv] ? 0 : mnsLoad(lv)]).then(([a]) => a.map(r => ({ lv, n: r[0], de: r[1], pl: r[2], pos: r[3], ru: r[4], ex: r[5], exru: r[6], forms: r[7], t: r[8], les: r[9] || [], fr: r[10] || 99999 }))).catch(e => { delete WCD[lv]; throw e }));
   const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
   const wid = w => 'vc' + w.lv + '.' + w.n;
   const wst = w => { const p = pr(wid(w)); return p && p.done ? p : null };
@@ -1593,11 +1595,12 @@ const VK = (() => {
   const mnAll = () => { try { return JSON.parse(LS.get(mnKey()) || '{}') || {} } catch (e) { return {} } };
   const mnSet = (id, t) => { const m = mnAll(); if (t) m[id] = t; else delete m[id]; LS.set(mnKey(), JSON.stringify(m)) };
   const IC_BULB = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>';
-  const mnInner = w => { const t = mnAll()[wid(w)]; return t ? `<button class="vk-mnv" type="button" data-mn aria-label="Изменить ассоциацию">${IC_BULB}<span>${esc(t)}</span></button>` : `<button class="vk-mna" type="button" data-mn>${IC_BULB}<span>Своя ассоциация</span></button>` };
+  const mnSug = w => (MNS[w.lv] || {})[w.n] || '';
+  const mnInner = w => { const t = mnAll()[wid(w)], g = mnSug(w); return !t && g ? `<button class="vk-mnv vk-mns" type="button" data-mn aria-label="Ассоциация, нажми чтобы изменить">${IC_BULB}<span>${esc(g)}</span></button>` : t ? `<button class="vk-mnv" type="button" data-mn aria-label="Изменить ассоциацию">${IC_BULB}<span>${esc(t)}</span></button>` : `<button class="vk-mna" type="button" data-mn>${IC_BULB}<span>Своя ассоциация</span></button>` };
   const mnH = w => `<div class="vk-mn">${mnInner(w)}</div>`;
   function mnBind(root, w) { $$('.vk-mn', root).forEach(box => { const b = $('[data-mn]', box); if (!b) return; b.onclick = e => { e.stopPropagation();
       box.innerHTML = `<form class="vk-mnf" autocomplete="off"><input class="field" type="text" maxlength="120" placeholder="Например: weather похоже на «ветер»" enterkeyhint="done"><button class="btn small primary" type="submit">Сохранить</button></form>`;
-      const f = $('form', box), inp = $('input', f); inp.value = mnAll()[wid(w)] || '';
+      const f = $('form', box), inp = $('input', f); inp.value = mnAll()[wid(w)] || mnSug(w);
       ['keydown', 'pointerdown', 'pointerup', 'click'].forEach(t => f.addEventListener(t, ev => ev.stopPropagation()));
       f.onsubmit = ev => { ev.preventDefault(); mnSet(wid(w), inp.value.trim().slice(0, 120)); box.innerHTML = mnInner(w); mnBind(box.parentElement, w) };
       setTimeout(() => inp.focus({ preventScroll: true }), 30) } }) }
@@ -2538,6 +2541,7 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 .vk-ll{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:12px;background:var(--panel);text-decoration:none;color:var(--text);font-size:14px;font-weight:650;box-shadow:0 2px 0 var(--line)}
 .vk-ll .vk-lvb{min-width:30px;height:30px;font-size:12px;border-radius:9px}
 .vk-cont .t{font-weight:780}
+#app .vk-mns{background:#f6f2e8;color:#5a5346;font-weight:650}#app .vk-mns svg{color:#b58a1c}
 /* ---------- 03.12 unslop: без капса с разрядкой, без вечной анимации, без свечения и цветных градиентов на плашках ---------- */
 .vk-gi{width:1em;height:1em;flex:none;vertical-align:-.14em}.btn .vk-gi,.vk-t .vk-gi,.vk-gic .vk-gi{margin-right:4px}.vk-gic{display:inline-flex;align-items:center;gap:2px}.vk-gic .vk-gi{margin-right:0}
 .vk-tdot .vk-gi{width:15px;height:15px;vertical-align:0}.vk-stars .vk-gi{width:15px;height:15px;margin-right:1px}.vk-wsx .vk-gi{width:18px;height:18px}
