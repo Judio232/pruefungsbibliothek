@@ -1733,7 +1733,7 @@ const VK = (() => {
     <div class="fc-stage"></div><p class="fc-hint">${hover ? 'Пробел или клик переворачивает карточку. Стрелка вправо: знаю, влево: не знаю' : 'Нажми на карточку, чтобы перевернуть. Смахни вправо, если знаешь, или влево, если нет'}</p><div class="fc-ctl"><button class="btn fc-no" type="button">Не знаю</button><button class="iconbtn fc-undo" type="button" aria-label="Вернуть прошлую карточку" disabled>${IC.undo}</button><button class="btn go fc-ok" type="button">Знаю</button></div></div>`;
     const box = $('.fc', host), stage = $('.fc-stage', box), pos = $('.fc-pos', box), barI = $('.bar>i', box), cNo = $('.fc-cnt.no b', box), cOk = $('.fc-cnt.ok b', box), hint = $('.fc-hint', box), ctl = $('.fc-ctl', box), bUndo = $('.fc-undo', box);
     const pool = (o.pool && o.pool.length >= 4 ? o.pool : round);
-    const mk = (w, seen) => ({ w, need: 1, f: 0, mc: false, seen: !!seen });
+    const mk = (w, seen) => { const fr = !seen && !!(o.fresh && o.fresh(w)); return { w, need: 1, f: 0, mc: false, seen: !!seen, fr, intro: fr } };
     let q = round.map(w => mk(w)), N = q.length, doneL = [], hist = [], card = null, busy = false, drag = null, since = 0, lastDir = '', pairs = false;
     const typing = () => LS.get('dv_wctype') === '1', autoSay = () => LS.get('dv_wcau') !== '0', prStrict = () => LS.get('dv_wcprs') !== '0';
     /* направление карточки: вперемешку без трёх одинаковых подряд, новое слово в первый раз немецким */
@@ -1749,7 +1749,7 @@ const VK = (() => {
       const typ = typing() && dir === 'ru' ? `<form class="vk-typ" autocomplete="off"><input class="field" type="text" lang="${dir === 'ru' ? 'de' : 'ru'}" placeholder="Твой ответ" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="btn small primary" type="submit">Проверить</button></form>` : '';
       return dir === 'ru' ? { f: `${POSN[w.pos] ? `<div class="fc-q">${esc(POSN[w.pos])}</div>` : ''}${wImg(w)}<div class="fc-r">${esc(w.ru)}</div>${exF}${typ}<div class="vk-ask">Как по-немецки?</div>`, b: `${swh()}<div class="vk-verd"></div>${deSide(w)}<div class="fc-r" style="font-size:19px">${esc(w.ru)}</div>${ex}${mnH(w)}` }
         : { f: `${wImg(w)}${deSide(w)}${exF}${typ}<div class="vk-ask">Что это значит?</div>`, b: `${swh()}<div class="vk-verd"></div>${wImg(w)}<div class="fc-w" lang="de" style="font-size:24px">${wDe(w.de)}</div><div class="fc-r">${esc(w.ru)}</div>${ex}${mnH(w)}` } };
-    const upd = () => { const learn = q.filter(x => x.f).length; cNo.textContent = learn; cOk.textContent = doneL.length; pos.innerHTML = flameHtml(goalGet()); barI.style.width = (doneL.length / Math.max(1, N) * 100) + '%'; bUndo.disabled = !hist.length };
+    const upd = () => { const learn = q.filter(x => x.f || x.fr).length; cNo.textContent = learn; cOk.textContent = doneL.length; pos.innerHTML = flameHtml(goalGet()); barI.style.width = (doneL.length / Math.max(1, N) * 100) + '%'; bUndo.disabled = !hist.length };
     const hint0 = hint.textContent;
     const repTag = it => it.f ? `<div class="vk-rep">${it.need > 1 ? 'Трудное слово: ещё 2 раза' : 'Трудное слово: последний раз'}</div>` : '';
     function clearStage() { [...stage.children].forEach(c => { if (!c.classList.contains('out')) c.remove() }) }
@@ -1757,6 +1757,7 @@ const VK = (() => {
       if (!q.length) { finish(); return }
       if (pairs) { pairs = false; if (showPairs()) return }
       const it = q[0]; host._pre = wPre(q.slice(1, 4).map(x => x.w));
+      if (it.intro) { showIntro(it); return }
       const dir = pickDir(it); streak = dir === lastDir ? streak + 1 : 1; lastDir = dir; it.dir = dir;
       if (it.mc && showMC(it)) return;
       ctl.hidden = hint.hidden = false; const w = it.w, f = face(w, dir);
@@ -1793,6 +1794,19 @@ const VK = (() => {
       $$('.opt', cd).forEach(b => b.onclick = e => { e.stopPropagation(); cd.mcPick(+b.dataset.k) });
       $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
       if (de && autoSay()) setTimeout(() => { if (cd === card) sayWord(w.de) }, 220);
+      return true }
+    /* 03.12 знакомство с новым словом: только что выбранное слово сначала показываем открытым, спросим его позже */
+    function showIntro(it) { const w = it.w;
+      ctl.hidden = hint.hidden = true; box.classList.add('prs');
+      const ex = w.ex ? `<div class="vk-fex"><div lang="de"><span>${exDe(w)}</span> <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${exRu(w)}</div></div>` : '';
+      card = mkEl(`<div class="vk-int"><div class="vk-intk">Новое слово</div>${wImg(w)}${deSide(w)}<div class="fc-r">${esc(w.ru)}</div>${ex}${mnH(w)}<button class="btn go vk-intgo" type="button">Запомнил, дальше</button><div class="vk-ints">Спрошу это слово через пару карточек</div></div>`);
+      stage.prepend(card); const cd = card; cd.mcPick = () => { };
+      if (autoSay()) setTimeout(() => { if (cd === card) sayWord(w.de) }, 220);
+      $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
+      $$('[data-sx]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.ex) });
+      mnBind(cd, w);
+      cd.intGo = () => { if (cd !== card) return; it.intro = false; q.shift(); q.splice(Math.min(q.length, FC_GAP_NO), 0, it); card = null; show() };
+      $('.vk-intgo', cd).onclick = e => { e.stopPropagation(); cd.intGo() };
       return true }
     /* сопоставление пар: 4 уже встречавшихся слова круга, немецкие слева, переводы справа */
     function showPairs() {
@@ -1883,6 +1897,7 @@ const VK = (() => {
       document.addEventListener('pointerdown', out, true); addEventListener('keydown', esc1) }
     $('.fc-no', box).onclick = () => answer(false); $('.fc-ok', box).onclick = () => answer(true); bUndo.onclick = () => undo();
     document.onkeydown = e => { if (!box.isConnected || e.target.closest('input,textarea') || e.metaKey || e.ctrlKey || e.altKey || !card) return;
+      if (card.intGo) { if (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); card.intGo() } return }
       if (card.mcPick) { if (/^[1-4]$/.test(e.key) && $$('.vk-mco .opt', card)[+e.key - 1]) { e.preventDefault(); card.mcPick(+e.key - 1) } return }
       if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); if (e.key === ' ' && document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); card.flip() }
       else if (e.key === 'ArrowRight' || e.key === '2') { e.preventDefault(); answer(true) } else if (e.key === 'ArrowLeft' || e.key === '1') { e.preventDefault(); answer(false) }
@@ -2062,7 +2077,7 @@ const VK = (() => {
       else { iv = 1; t = td + 1 }
       save(id, { done: 1, s: ivBox(iv), t, iv, e: Math.round(e * 100) / 100, lp });
       return () => { if (prev) P[id] = Object.assign(prev, { ts: Date.now() }); else P[id] = { done: 0, s: 0, t: 0, ts: Date.now() }; store.set(P); cloudDirty(id) } };
-    fcDeck($('#vkfc'), round, { rate, pool: all, end: (okL, hardL, again) => {
+    fcDeck($('#vkfc'), round, { rate, pool: all, fresh: w => !wst(w), end: (okL, hardL, again) => {
       const nH = hardL.length, left = all.filter(isDue).length + (lv ? all.filter(w => !wst(w)).length : 0);
       const end = mkEl(`<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>${nH ? 'Все слова круга выучены' : 'Все слова круга знаешь'}</h2><p class="muted">${sdNext(sdGet()) ? 'Через 15 минут загляни в быстрый повтор новых слов, потом ещё раз через час. Завтра они вернутся в карточках.' : nH ? 'Трудные слова покажу завтра, потом через 3 дня, неделю и дальше. Так они уходят в долгую память.' : 'Знакомые слова вернутся через несколько дней, чтобы не забылись.'}</p><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знал сразу</span></div><div class="no"><b>${nH}</b><span>трудных выучил</span></div></div>${hardHtml(hardL)}<div class="btns"></div></div>`);
       const bs = $('.btns', end), add = (t, cls, fn) => { const b = mkEl(`<button class="btn ${cls}" type="button">${t}</button>`); b.onclick = fn; bs.append(b) };
@@ -2555,6 +2570,13 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 .vk-ll{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:12px;background:var(--panel);text-decoration:none;color:var(--text);font-size:14px;font-weight:650;box-shadow:0 2px 0 var(--line)}
 .vk-ll .vk-lvb{min-width:30px;height:30px;font-size:12px;border-radius:9px}
 .vk-cont .t{font-weight:780}
+#app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
+#app .vk-int .vk-intk{font-size:15px;font-weight:750;color:var(--muted)}
+#app .vk-int .vk-wim{width:min(150px,44%)}#app .vk-int .vk-wim img{max-height:150px}
+#app .vk-int .fc-r{font-size:22px;font-weight:800}
+#app .vk-int .vk-fex{width:100%}
+#app .vk-int .vk-intgo{margin-top:6px;width:100%}
+#app .vk-int .vk-ints{font-size:13px;color:var(--muted)}
 #app .vk-prg.vk-prre{animation:vkprre .35s ease-out}@keyframes vkprre{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#app .vk-prg.vk-prre{animation:none}}
 /* 03.12 баннер курса на телефоне: Пип с телевизором по центру и целиком, текст ниже картинки; «Что это значит?» над картинкой в потоке */
 .vk-bn picture{display:contents}
