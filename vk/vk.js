@@ -234,6 +234,7 @@ const VK = (() => {
 
   /* ---------- views ---------- */
   function route(h) {
+    if (/^vk-news/.test(h)) return window.VKNEWS ? VKNEWS.route(h) : null;
     auInstall();
     document.onkeydown = null; YT.key = null; $('#app').onclick = null;
     let m;
@@ -1436,13 +1437,14 @@ const VK = (() => {
     $$('#app .lvl[href^="#lv-"]:not(.wide) .tiny').forEach(t => { const b = $('b', t); if (b) t.innerHTML = `<b>${esc(b.textContent)}</b><span>упр.</span>` });
     $$('#app .lvl[href^="#lv-"]:not(.wide) .code').forEach(c => { const k = c.textContent.trim().toLowerCase(); if (/^[ab][12]$/.test(k)) c.innerHTML = `<img class="vk-lc" src="img/lc_${k}.webp" alt="${k.toUpperCase()}">` });
   }
+  { const s = document.createElement('script'); s.src = 'vk/news.js'; document.head.append(s) }
   function homeTile() {
     auInstall(); queueMicrotask(() => { try { homeHead() } catch (e) { } });
     const tile = (L, d, all) => { const pct = all ? Math.round(d / all * 100) : 0;
       return `<a class="vk-bn" href="#vk${L ? '-' + L.key : ''}"><div class="k">${nf(all || 399)} видеоуроков · A00–C1</div><div class="t">Немецкий за 50 уроков</div><div class="s">${L ? `Продолжить: урок ${kLabel(L.key)} · ${esc(L.title)}` : 'Видео, конспект, игры и тест к каждому уроку'}</div><div class="rw"><span class="cta">${IC.play}${L ? 'Смотреть' : 'Начать'}</span>${d ? `<div class="pr"><i><b style="width:${pct}%"></b></i><small>пройдено ${nf(d)} из ${nf(all)}</small></div>` : ''}</div><picture><source media="(max-width:640px)" srcset="img/vk_bn_fgm.webp"><img src="img/vk_bn_fg.webp" alt=""></picture></a>${L ? `<a class="tiny" href="#vk" style="grid-column:1/-1;display:inline-block;margin:0 2px">Все уровни курса →</a>` : ''}` };
     const draw = () => { const el = $('#vkhome'); if (!el || !IX) return; const lk = lastKey(); el.innerHTML = tile(lk && BYKEY[lk], IX.lessons.filter(x => passed(x[0])).length, IX.lessons.length) };
     load().then(draw).catch(() => { });
-    return `<div class="vk-sec"><h2>Учу язык с нуля</h2><p>Видеоуроки от A00 до C1 с вопросами и тестами</p></div><div id="vkhome" class="levels">${tile(null, 0, 0)}</div>`;
+    return `<div class="vk-sec"><h2>Учу язык с нуля</h2><p>Видеоуроки от A00 до C1 с вопросами и тестами</p></div><div id="vkhome" class="levels">${tile(null, 0, 0)}</div>${window.VKNEWS ? VKNEWS.tile() : ''}`;
   }
   /* подходящий урок по теме: главный тег, ближе к уровню задания, с данными */
   /* урок грамматики по теме: где этот пункт объясняют (tg в конспекте), сначала уроки, где тема главная; короче отрывок — точнее */
@@ -2795,6 +2797,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-cnt .grow{min-width:0}
 #app .vk-cnt .t{overflow-wrap:break-word;text-wrap:pretty}
 @media(max-width:520px){#app .vk-cnt{flex-wrap:wrap}#app .vk-cnt .grow{flex:1 1 0}#app .vk-cnt .btn{flex:1 1 100%;justify-content:center;min-height:44px}}
+#app .vk-sec h2{text-transform:uppercase;letter-spacing:.03em;font-size:20px;font-weight:900}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
