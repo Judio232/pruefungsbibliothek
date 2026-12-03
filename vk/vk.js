@@ -2829,6 +2829,9 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-ava:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.1)}
 .vk-ava:focus-visible{outline:2.5px solid #2f6fdf;outline-offset:2px}
 .vk-ava{position:relative}
+#app .vk-hd .vk-ava{width:62px;height:64px;border-radius:16px;box-shadow:0 3px 0 rgba(120,84,0,.28)}
+#app .vk-hd .vk-ava>img{width:40px;height:40px}
+#app .vk-hd .vk-ava:active{box-shadow:0 1px 0 rgba(120,84,0,.28)}
 #app .vk-hdt>.grow{text-align:right}
 .vk-avf{position:absolute;right:-10px;top:-16px;width:30px;height:37px;display:grid;place-items:center;pointer-events:none}
 .vk-avf img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 1.5px 0 rgba(0,0,0,.12))}
