@@ -1422,7 +1422,7 @@ const VK = (() => {
     const done = Object.entries(P).filter(([id, v]) => v && v.done && /^\d+$/.test(id)).length;
     const say = $('.say', hero), rest = say ? say.textContent.replace(/^Привет,.*?!\s*/, '') : '';
     const pers = svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
-    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="iconbtn vk-hdb" href="#dict" aria-label="Мои слова: слова, которые ты выделил в заданиях"><img src="img/ic_pipdict.webp" alt=""><span>Мои слова</span>${(() => { try { const n = myWords().length; return n ? `<b class="vk-hdc">${n > 99 ? '99+' : n}</b>` : '' } catch (e) { return '' } })()}</a><a class="iconbtn vk-hdb vk-hdme" href="#me" aria-label="Мой профиль"><img src="img/ui_profile.webp" alt=""><span>Мой профиль</span></a></div></div>`);
+    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><a class="vk-ava" href="#me" aria-label="Мой профиль"><img src="img/ui_profile.webp" alt=""></a><div class="grow"><h1>${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="iconbtn vk-hdb" href="#dict" aria-label="Мои слова: слова, которые ты выделил в заданиях"><img src="img/ic_pipdict.webp" alt=""><span>Мои слова</span>${(() => { try { const n = myWords().length; return n ? `<b class="vk-hdc">${n > 99 ? '99+' : n}</b>` : '' } catch (e) { return '' } })()}</a></div></div>`);
     if (last) {
       const im = $('img', last), t = $('.t', last), sb = $('.s', last);
       hd.append(mkEl(`<a class="vk-cnt" href="${esc(last.getAttribute('href'))}"><span class="ib"><img src="${esc(im ? im.getAttribute('src') : 'img/ui_star.webp')}" alt=""></span><div class="grow"><div class="k">Продолжить</div><div class="t">${esc(t ? t.textContent : '')}</div><div class="s">${esc(sb ? sb.textContent.replace(/^Продолжить\s*[·,]\s*/, '') : '')}</div></div><span class="btn primary small">${IC.play}Дальше</span></a>`));
@@ -1844,27 +1844,28 @@ const VK = (() => {
     after.insertAdjacentHTML('afterend', `<div class="vk-prg"><a class="vk-prgb${d ? ' on' : ''}" href="#vk-mist"><img src="img/ui_review.webp" alt=""><div><b>Работа над ошибками</b><span>${d ? `${d} ${ru(d, 'задание', 'задания', 'заданий')} на сегодня` : 'на сегодня всё'}</span></div></a><a class="vk-prgb" href="#vk-weak"><img src="img/ui_progress.webp" alt=""><div><b>Слабые места</b><span>${w ? `${esc(secLbl(w.sc))}, ${w.pct}%` : 'пока мало данных'}</span></div></a></div>`);
   }
   /* 03.12: нижнее меню на телефоне. Пип по центру продолжает учёбу с того места, где остановился; на Пипе число слов к повторению, у «Главной» серия дней */
-  const NAV_SHOW = /^(|me|dict|vk|vk-w|vk-mist|vk-weak|lv-[a-z0-9]+|s-\d+)$/, NAV_LEARN = /^#(e-\d+-\d+|vk-w-[A-Za-z0-9]+-go|vk-(?!w-)[A-Z0-9]+_\d+|g-[a-z]+)$/;
+  const NAV_SHOW = /^(|me|dict|vk|vk-w|vk-mist|vk-weak|vk-news(-\d{4}-\d\d-\d\d)?|lv-[a-z0-9]+|s-\d+)$/, NAV_LEARN = /^#(e-\d+-\d+|vk-w-[A-Za-z0-9]+-go|vk-(?!w-)[A-Z0-9]+_\d+|g-[a-z]+)$/;
   let NAV, NAV_DUE = 0, NAV_DT = 0;
   const navLL = () => { const h = NICK ? LS.get('dvll:' + nkey(NICK)) : ''; return h && NAV_LEARN.test(h) ? h : '' };
   const navGo = () => navLL() || wcHref();
+  const navGames = () => { const el = [...document.querySelectorAll('#app .vk-sec')].find(x => /^\s*игры\s*$/i.test((x.querySelector('h2') || x).textContent)); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) };
   const navExam = () => { const el = $('#app .vk-sec'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) };
   function navDraw() {
     if (!NAV) {
       NAV = document.createElement('nav'); NAV.className = 'vk-nav'; NAV.setAttribute('aria-label', 'Разделы');
       NAV.innerHTML = `<a class="vk-nt" data-t="home" href="#"><span class="vk-ni"><img src="img/ui_home.webp" alt=""><span class="vk-nfi" hidden><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1.5c1 3.6 3.6 5.4 5.6 8.2 1.9 2.6 3.4 5.3 3.4 8.6 0 5-4 8.7-9 8.7s-9-3.7-9-8.7c0-3.4 1.6-6 3.3-7.9.3 1.9 1.2 3.2 2.5 3.8C8.6 9.3 10 5.2 12 1.5z"/></svg><b></b></span></span>Главная</a>`
-        + `<a class="vk-nt" data-t="exam" href="#"><span class="vk-ni"><img src="img/lc_b1.webp" alt=""></span>Экзамен</a>`
+        + `<a class="vk-nt" data-t="games" href="#"><span class="vk-ni"><img src="img/ui_games.webp" alt=""></span>Игры</a>`
         + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить: продолжить с того места, где остановился"><span class="vk-nfb"><img src="img/pip_happy.webp" alt=""><b class="vk-nbd" hidden></b></span><span class="vk-nfl">Учить</span></a>`
         + `<a class="vk-nt" data-t="vk" href="#vk"><span class="vk-ni"><img src="img/ic_pipbook.webp" alt=""></span>Курс</a>`
-        + `<a class="vk-nt" data-t="me" href="#me"><span class="vk-ni"><img src="img/ui_profile.webp" alt=""></span>Профиль</a>`;
+        + `<a class="vk-nt" data-t="news" href="#vk-news"><span class="vk-ni"><img src="img/ui_news.webp" alt=""></span>Новости</a>`;
       document.body.appendChild(NAV);
       $('[data-t="home"]', NAV).onclick = e => { e.preventDefault(); if (location.hash.length > 1) location.hash = ''; else scrollTo({ top: 0, behavior: 'smooth' }) };
-      $('[data-t="exam"]', NAV).onclick = e => { e.preventDefault(); if (location.hash.length > 1) { location.hash = ''; setTimeout(navExam, 350) } else navExam() };
+      $('[data-t="games"]', NAV).onclick = e => { e.preventDefault(); if (location.hash.length > 1) { location.hash = ''; setTimeout(navGames, 350) } else navGames() };
       $('[data-t="go"]', NAV).onclick = e => { e.preventDefault(); location.hash = navGo() };
     }
     const h = location.hash.slice(1), show = !!NICK && NAV_SHOW.test(h);
     NAV.hidden = !show; document.body.classList.toggle('vk-hasnav', show); if (!show) return;
-    const t = h === '' ? 'home' : /^(lv-|s-)/.test(h) ? 'exam' : h === 'vk' ? 'vk' : h === 'me' ? 'me' : h === 'vk-w' || h === 'dict' ? 'go' : '';
+    const t = h === '' ? 'home' : /^gc?-[a-z]/.test(h) ? 'games' : h === 'vk' ? 'vk' : /^vk-news/.test(h) ? 'news' : h === 'vk-w' || h === 'dict' ? 'go' : '';
     $$('[data-t]', NAV).forEach(a => { const on = a.dataset.t === t; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
     const g = goalGet(), st = g.last >= today() - 1 ? g.st || 0 : 0, fi = $('.vk-nfi', NAV); fi.hidden = !st; $('b', fi).textContent = st;
     $('.vk-nfl', NAV).textContent = navLL() || wcLast() ? 'Продолжить' : 'Учить';
@@ -2752,7 +2753,7 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 @media(max-width:640px){
 .vk-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:flex-end;padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid rgba(28,27,25,.08)}
 .vk-nav[hidden]{display:none}
-#app .vk-hd .vk-hdb.vk-hdme{display:none!important}
+
 #app .vk-sec{scroll-margin-top:12px}
 body.vk-hasnav #app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
@@ -2823,6 +2824,10 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-back img{width:48px;height:48px;object-fit:contain;flex:none}
 .vk-back .t{font-weight:900;font-size:16px}.vk-back .s{font-size:14px;line-height:1.35;color:#55554f}
 .vk-back.sm{background:#f7f5f0;box-shadow:inset 0 0 0 1.5px #ece8dc}
+.vk-ava{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.1);-webkit-tap-highlight-color:transparent}
+.vk-ava img{width:32px;height:32px;object-fit:contain}
+.vk-ava:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.1)}
+.vk-ava:focus-visible{outline:2.5px solid #2f6fdf;outline-offset:2px}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
