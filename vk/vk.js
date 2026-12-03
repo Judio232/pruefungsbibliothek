@@ -485,7 +485,9 @@ const VK = (() => {
     });
   }
   function sepWatch() {
-    let q = false; const run = () => { q = false; try { sepFix(document.body) } catch (e) { console.warn('sepFix', e) } };
+    const TECH = /^(Выдели слово в тексте|Нажми на карточку, чтобы увидеть перевод|Зажми слово, чтобы перевести)/;
+    const techHide = () => $$('#app p.tiny.muted:not([data-th])').forEach(x => { x.dataset.th = '1'; if (TECH.test(x.textContent.trim())) x.hidden = true });
+    let q = false; const run = () => { q = false; try { sepFix(document.body); techHide() } catch (e) { console.warn('sepFix', e) } };
     run(); new MutationObserver(() => { if (!q) { q = true; requestAnimationFrame(run) } }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   /* значки «Озвучить» и «В словарь» на карточке слова: плотнее и в одном стиле с кнопками */
@@ -3050,7 +3052,8 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 @media(max-width:400px){#app .lvl:not(.wide) img:not(.vk-lc){width:min(112px,calc(50vw - 74px))!important}}
 /* 03.12: серия в шапке пока скрыта */#app .vk-hd .vk-hfl{display:none!important}#app .vk-hd .vk-hdt{justify-content:flex-end}
 #app .lvl:not(.wide) .meta>.sub{width:min-content!important;max-width:100%;white-space:normal!important;line-height:1.15}
-/* 03.12: все Пипы на плитках уровней одной высоты, плитка выше под надпись в две строки */#app .lvl:not(.wide){min-height:250px}#app .lvl:not(.wide) img:not(.vk-lc){width:auto!important;height:116px!important;max-height:none;right:14px!important;bottom:12px!important}
+/* 03.12: все Пипы на плитках уровней одной высоты, плитка выше под надпись в две строки */#app .lvl:not(.wide){min-height:282px}#app .lvl:not(.wide) img:not(.vk-lc){width:auto!important;height:148px!important;max-height:none;right:14px!important;bottom:12px!important}
+#app .kbd-hint,#app .fc-hint,#app .th-hint,#app p.tiny.muted[hidden]{display:none!important}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
