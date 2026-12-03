@@ -312,7 +312,7 @@ const VK = (() => {
     ${blocks.map((b, bi) => {
       const bh = b.filter(L => L.has).length, bp = pr('vb' + lv + '_' + (bi + 1)), bd = b.filter(L => passed(L.key)).length, [c1, c2] = LVC[lv] || LVC.A1;
       return isl7({ title: `Уроки ${b[0].no}–${b[b.length - 1].no}`, items: b.map(L => ({ L, n: L.no })), next, c: c1, d: c2, word: 'Урок', list: 'Все уроки блока',
-        test: bh >= 2 ? [`#vk-${lv}-b${bi + 1}`, `Контрольная по блоку ${bi + 1}`, bp && bp.done, bd < bh] : null })
+        test: bh >= 2 ? [`#vk-${lv}-b${bi + 1}`, `Контрольная по блоку ${bi + 1}`, bp && bp.done, false] : null })
     }).join('')}
     ${grSec(lv)}
     ${has.length >= 5 ? `<div class="sec-title">Итог</div><a class="item vk-blk vk-fin${fin && fin.done ? ' done' : ''}" href="#vk-${lv}-final"><img class="ic" src="img/ui_win.webp" alt=""><div class="grow"><div class="t">Итоговый тест уровня ${lv}</div><div class="s">30 вопросов по всему уровню, сначала из твоих ошибок · зачёт 75 %</div></div><div class="r">${fin && fin.t ? `<span class="chip ${fin.done ? 'ok' : 'bad'}">${pct(fin.s, fin.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}`;
@@ -2945,7 +2945,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-isl .cn{margin-top:12px;font-size:14px;line-height:1.35;color:#55544e}.vk-isl .cn b{color:#1e1e1e}
 .vk-isl .tg{margin-top:10px;font-size:13px;font-weight:800;color:#2f6fdf}.vk-isl .tg::after{content:" ▾"}.vk-isl[open] .tg::after{content:" ▴"}
 .vk-isl>.list{margin-top:12px}
-.vk-isl.dim{opacity:.62}
+.vk-isl.dim>:not(.sgs),.vk-isl.dim .sg{opacity:.62}
 .vk-p2{display:flex;align-items:center;gap:14px;padding:16px;border-radius:24px;background:#3b6fd8;color:#fff}
 .vk-p2 .av{flex:none;width:84px;height:84px;border-radius:22px;background:#f5d35c;display:grid;place-items:end center;overflow:hidden}
 .vk-p2 .av img{width:88px;height:88px;object-fit:contain;margin-bottom:-8px}
