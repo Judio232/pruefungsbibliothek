@@ -478,7 +478,7 @@ const VK = (() => {
   const BK = { db: null, t: 0 };
   const bkOpen = () => new Promise((res, rej) => { try { const r = indexedDB.open('dv_backup', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) } catch (e) { rej(e) } });
   const bkDo = async (mode, fn) => { const db = BK.db || (BK.db = await bkOpen()); return new Promise((res, rej) => { const tx = db.transaction('kv', mode), rq = fn(tx.objectStore('kv')); tx.oncomplete = () => res(rq && rq.result); tx.onerror = tx.onabort = () => rej(tx.error) }) };
-  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vkart:|dv_wcdir$|vksub$|dv_goal$|dv_wctype$|dv_swh$|dv_wcau$)/;
+  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vkart:|dv_wcdir$|vksub$|dv_goal$|dv_wctype$|dv_swh$|dv_wcau$|dv_wcprs$)/;
   const bkNow = async () => { try { const o = {}; for (const k of Object.keys(localStorage)) if (BK_RE.test(k)) { o[k] = localStorage.getItem(k); if (/^dvp:/.test(k)) { try { JSON.parse(o[k]) } catch (er) { return } } } await bkDo('readwrite', st => st.put({ at: Date.now(), o }, 'ls')) } catch (e) { } };
   const bkSave = () => { clearTimeout(BK.t); BK.t = setTimeout(bkNow, 3000) };
   async function bkRestore() {
@@ -1735,7 +1735,7 @@ const VK = (() => {
     const pool = (o.pool && o.pool.length >= 4 ? o.pool : round);
     const mk = (w, seen) => ({ w, need: 1, f: 0, mc: false, seen: !!seen });
     let q = round.map(w => mk(w)), N = q.length, doneL = [], hist = [], card = null, busy = false, drag = null, since = 0, lastDir = '', pairs = false;
-    const typing = () => LS.get('dv_wctype') === '1', autoSay = () => LS.get('dv_wcau') !== '0';
+    const typing = () => LS.get('dv_wctype') === '1', autoSay = () => LS.get('dv_wcau') !== '0', prStrict = () => LS.get('dv_wcprs') === '1';
     /* направление карточки: вперемешку без трёх одинаковых подряд, новое слово в первый раз немецким */
     let streak = 0;
     const pickDir = it => { const m = wcMode(); if (m !== 'mix') return m; if (!it.seen) return 'de';
@@ -1800,9 +1800,10 @@ const VK = (() => {
       doneL.slice().reverse().forEach(x => add(x.w)); q.filter(x => x.seen).forEach(x => add(x.w));
       const P4 = shuf(seenW.slice(0, 8)).filter((w, i, a) => a.findIndex(x => x.ru === w.ru || x.de === w.de) === i).slice(0, 4);
       if (P4.length < 4) return false;
-      const L = shuf(P4), R = shuf(P4);
+      const prG = () => L.map((w, i) => `<button class="opt" type="button" data-art="no" data-l="${i}" lang="de"><span>${wDe(w.de)}</span></button><button class="opt" type="button" data-art="no" data-r="${i}"><span>${esc(R[i].ru)}</span></button>`).join('');
+      let L = shuf(P4), R = shuf(P4);
       ctl.hidden = true; hint.hidden = false; hint.textContent = 'Найди пары: нажми слово слева, потом его перевод справа'; box.classList.add('prs');
-      card = mkEl(`<div class="vk-prs">${IC_INF}<div class="vk-prt">Найди пары</div><div class="vk-prg">${L.map((w, i) => `<button class="opt" type="button" data-art="no" data-l="${i}" lang="de"><span>${wDe(w.de)}</span></button><button class="opt" type="button" data-art="no" data-r="${i}"><span>${esc(R[i].ru)}</span></button>`).join('')}</div><button class="vk-prskip" type="button">Пропустить</button></div>`);
+      card = mkEl(`<div class="vk-prs">${IC_INF}<div class="vk-prt">Найди пары</div><div class="vk-prg">${prG()}</div><button class="vk-prskip" type="button">Пропустить</button></div>`);
       stage.prepend(card); const cd = card; cd.mcPick = () => { }; let sel = null, left = 4, miss = 0;
       const next = () => { if (cd !== card) return; card = null; logE('pairs', { miss }); show() };
       cd.onclick = e => { const b = e.target.closest('.opt'); if (e.target.closest('.vk-prskip')) { next(); return } if (!b || b.disabled || busy) return;
@@ -1810,7 +1811,10 @@ const VK = (() => {
         if (!sel) { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 450); return }
         const wl = L[+sel.dataset.l], wr = R[+b.dataset.r];
         if (wl === wr) { [sel, b].forEach(x => { x.classList.remove('sel'); x.classList.add('right', 'locked'); x.disabled = true }); sel = null; if (!--left) { goalAdd(); upd(); setTimeout(next, 550) } }
-        else { miss++; const s0 = sel; [s0, b].forEach(x => x.classList.add('wrong')); setTimeout(() => [s0, b].forEach(x => x.classList.remove('wrong')), 500) } };
+        else { miss++; const s0 = sel; [s0, b].forEach(x => x.classList.add('wrong'));
+          /* 03.12 вариант «без ошибок»: после ошибки все пары перемешиваются и собираются заново */
+          if (prStrict()) { busy = true; sel = null; setTimeout(() => { busy = false; if (cd !== card) return; L = shuf(P4); R = shuf(P4); left = 4; const g = $('.vk-prg', cd); g.innerHTML = prG(); g.classList.remove('vk-prre'); void g.offsetWidth; g.classList.add('vk-prre') }, 650) }
+          else setTimeout(() => [s0, b].forEach(x => x.classList.remove('wrong')), 500) } };
       return true }
     /* ответ по слову: обновить очередь круга и прогресс */
     function grade(ok, wasMc) {
@@ -1856,12 +1860,13 @@ const VK = (() => {
         b.classList.add('on'); b.setAttribute('aria-expanded', 'true'); const t = mkEl(`<div class="vk-tipb" role="tooltip"></div>`); t.textContent = hint.textContent; b.after(t) }, true);
       stage.addEventListener('pointerdown', e => { if (e.target.closest('.vk-inf')) { e.stopPropagation(); return } if (!e.target.closest('.vk-tipb')) tipOff() }, true) }
     { const top = $('#app .top'); $$('#app .vk-set').forEach(x => x.remove());
-      const set = mkEl(`<span class="vk-set"><button class="iconbtn vk-gear" type="button" aria-label="Настройки карточек" aria-expanded="false" aria-haspopup="true">${IC_GEAR}</button><div class="vk-dmenu" hidden><div class="vk-dmh">Какой стороной показывать</div>${DIRS.map(([k, t, d]) => `<button type="button" data-d="${k}" role="menuitemradio" aria-checked="${wcMode() === k}" class="${wcMode() === k ? 'on' : ''}"><span><b>${t}</b><small>${d}</small></span><i>${IC_CHK}</i></button>`).join('')}<div class="vk-dmh">Звук и проверка</div><button type="button" class="vk-dsw" data-a role="menuitemcheckbox" aria-checked="${autoSay()}"><span><b>Озвучивать слово сразу</b><small>немецкое слово звучит, как только его видно</small></span><i class="sw"></i></button><button type="button" class="vk-dsw" data-t role="menuitemcheckbox" aria-checked="${typing()}"><span><b>Писать немецкое слово</b><small>на карточках «рус → нем» вместо смахивания</small></span><i class="sw"></i></button></div></span>`);
+      const set = mkEl(`<span class="vk-set"><button class="iconbtn vk-gear" type="button" aria-label="Настройки карточек" aria-expanded="false" aria-haspopup="true">${IC_GEAR}</button><div class="vk-dmenu" hidden><div class="vk-dmh">Какой стороной показывать</div>${DIRS.map(([k, t, d]) => `<button type="button" data-d="${k}" role="menuitemradio" aria-checked="${wcMode() === k}" class="${wcMode() === k ? 'on' : ''}"><span><b>${t}</b><small>${d}</small></span><i>${IC_CHK}</i></button>`).join('')}<div class="vk-dmh">Звук и проверка</div><button type="button" class="vk-dsw" data-a role="menuitemcheckbox" aria-checked="${autoSay()}"><span><b>Озвучивать слово сразу</b><small>немецкое слово звучит, как только его видно</small></span><i class="sw"></i></button><button type="button" class="vk-dsw" data-t role="menuitemcheckbox" aria-checked="${typing()}"><span><b>Писать немецкое слово</b><small>на карточках «рус → нем» вместо смахивания</small></span><i class="sw"></i></button><button type="button" class="vk-dsw" data-p role="menuitemcheckbox" aria-checked="${prStrict()}"><span><b>Пары без ошибок</b><small>после ошибки все пары перемешиваются, собирать заново</small></span><i class="sw"></i></button></div></span>`);
       if (top) top.append(set); else $('.fc-top', box).append(set);
       const gear = $('.vk-gear', set), menu = $('.vk-dmenu', set);
       const close = () => { menu.hidden = true; gear.setAttribute('aria-expanded', 'false'); gear.classList.remove('on') };
       gear.onclick = e => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; gear.setAttribute('aria-expanded', String(open)); gear.classList.toggle('on', open) };
       menu.onclick = e => { e.stopPropagation(); const a = e.target.closest('[data-a]'); if (a) { const on = !autoSay(); LS.set('dv_wcau', on ? '1' : '0'); a.setAttribute('aria-checked', String(on)); return }
+        const pz = e.target.closest('[data-p]'); if (pz) { const on = !prStrict(); LS.set('dv_wcprs', on ? '1' : '0'); pz.setAttribute('aria-checked', String(on)); return }
         const t = e.target.closest('[data-t]'); if (t) { const on = !typing(); LS.set('dv_wctype', on ? '1' : '0'); t.setAttribute('aria-checked', String(on)); if (card && !busy && !card.mcPick && !card.classList.contains('flip')) show(); return }
         const b = e.target.closest('[data-d]'); if (!b) return; close(); if (b.dataset.d === wcMode()) return; LS.set('dv_wcdir', b.dataset.d); $$('[data-d]', menu).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)) }); if (card && !busy && !card.mcPick) show() };
       const out = e => { if (!box.isConnected) { set.remove(); document.removeEventListener('pointerdown', out, true); removeEventListener('keydown', esc1); return } if (!menu.hidden && !e.target.closest('.vk-set')) close() };
@@ -2541,6 +2546,7 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 .vk-ll{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:12px;background:var(--panel);text-decoration:none;color:var(--text);font-size:14px;font-weight:650;box-shadow:0 2px 0 var(--line)}
 .vk-ll .vk-lvb{min-width:30px;height:30px;font-size:12px;border-radius:9px}
 .vk-cont .t{font-weight:780}
+#app .vk-prg.vk-prre{animation:vkprre .35s ease-out}@keyframes vkprre{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#app .vk-prg.vk-prre{animation:none}}
 /* 03.12 баннер курса на телефоне: Пип с телевизором по центру и целиком, текст ниже картинки; «Что это значит?» над картинкой в потоке */
 .vk-bn picture{display:contents}
 @media(max-width:640px){#app .vk-bn:not(.vk-grb) img{height:auto;aspect-ratio:710/499;object-fit:cover;object-position:50% 50%;background:none;margin:0 -18px 16px;-webkit-mask-image:linear-gradient(180deg,#000 90%,transparent);mask-image:linear-gradient(180deg,#000 90%,transparent)}}
