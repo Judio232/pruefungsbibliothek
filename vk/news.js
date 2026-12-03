@@ -78,7 +78,7 @@ window.VKNEWS = (() => {
     const cards = J.items.map((it, i) => {
       const l = pickLv(it), L = it.lv[l], r = res(d, it.id, l);
       const badge = r ? `<span class="nw-done${r[0] === r[1] ? ' ok' : ''}">${I.chk}${r[0]}/${r[1]}</span>` : `<span class="nw-go">${I.chev}</span>`;
-      return `<a class="nw-card" href="#vk-news-${d}-${it.id}"><div class="nw-n">${i + 1}</div><div class="grow"><div class="nw-meta">${chip(it.topic)}${l !== lv ? `<span class="nw-tp" style="--b:#eee;--f:#555">${l}</span>` : ''}</div><div class="nw-ct" lang="de">${E(L.t)}</div><div class="nw-cr">${E(it.ru)}</div></div>${badge}</a>`
+      return `<a class="nw-card" href="#vk-news-${d}-${it.id}">${it.img ? `<img class="nw-th" src="${E(it.img)}" alt="" loading="lazy">` : `<div class="nw-n">${i + 1}</div>`}<div class="grow"><div class="nw-meta">${chip(it.topic)}${l !== lv ? `<span class="nw-tp" style="--b:#eee;--f:#555">${l}</span>` : ''}</div><div class="nw-ct" lang="de">${E(L.t)}</div><div class="nw-cr">${E(it.ru)}</div></div>${badge}</a>`
     }).join('');
     app().innerHTML = top('', 'Новости') + `
       <div class="nw-hero"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><div class="nw-k">${isToday ? 'Сегодня' : isNew ? 'Свежий выпуск' : 'Архив'} · ${dLong(d)}</div><h1>Новости на немецком</h1><p>${J.items.length} ${ru(J.items.length, 'короткая новость', 'короткие новости', 'коротких новостей')}. Текст под твой уровень, слова и вопросы как на экзамене.</p></div></div>
@@ -107,6 +107,7 @@ window.VKNEWS = (() => {
         ${lvBar(lv, 'mini')}
         <h1 class="nw-h" lang="de">${E(L.t)}</h1>
         <div class="nw-sub">${E(it.ru)}</div>
+        ${it.img ? `<figure class="nw-fig"><img src="${E(it.img)}" alt="${E(it.alt || '')}"><figcaption>Иллюстрация, создана ИИ</figcaption></figure>` : ''}
         <div class="nw-acts"><button type="button" class="btn small nw-say">${I.play}Слушать</button><button type="button" class="btn small nw-slow">${I.snd}Медленно</button></div>
         <div class="gcard nw-text" lang="de">${L.x.map(p => `<p>${E(p)}</p>`).join('')}</div>
         <div class="nw-tip"><img src="img/ic_pipdict.webp" alt="">Выдели незнакомое слово, и Пип переведёт его и сохранит в твой словарь.</div>
@@ -199,6 +200,10 @@ window.VKNEWS = (() => {
 .nw-art{padding-bottom:10px}
 .nw-art>.nw-meta{margin-top:10px}
 .nw-date{font-size:13px;font-weight:700;color:var(--muted)}
+.nw-th{flex:none;align-self:stretch;width:112px;min-height:84px;border-radius:14px;object-fit:cover;background:var(--panel-2)}
+.nw-fig{margin:16px 0 0}
+.nw-fig img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:22px;background:var(--panel-2)}
+.nw-fig figcaption{margin-top:6px;font-size:12px;color:var(--muted)}
 .nw-h{margin:12px 0 0;font:800 clamp(26px,5.2vw,38px)/1.06 Nunito,system-ui,sans-serif;letter-spacing:-.03em;text-wrap:balance}
 .nw-sub{margin-top:6px;font-size:15px;line-height:1.4;color:var(--muted)}
 .nw-acts{display:flex;gap:8px;margin-top:14px}
@@ -241,7 +246,7 @@ window.VKNEWS = (() => {
 .nw-tt{font:800 21px/1.1 Nunito,system-ui,sans-serif;letter-spacing:-.02em}
 .nw-tn{margin-top:3px;font-size:14px;color:#5b5446}
 .nw-tl{flex:none;padding:6px 11px;border-radius:12px;background:var(--c);font:900 16px/1 Nunito,system-ui,sans-serif}
-@media (max-width:520px){.nw-hero{padding:14px;gap:12px}.nw-hero img{width:64px;height:64px}.nw-lv small{font-size:10.5px}.nw-text{padding:16px 16px 4px;font-size:17px}.nw-w{grid-template-columns:auto 1fr;row-gap:0}.nw-w span{grid-column:2}}
+@media (max-width:520px){.nw-th{width:84px;min-height:84px}.nw-fig img{border-radius:18px}.nw-hero{padding:14px;gap:12px}.nw-hero img{width:64px;height:64px}.nw-lv small{font-size:10.5px}.nw-text{padding:16px 16px 4px;font-size:17px}.nw-w{grid-template-columns:auto 1fr;row-gap:0}.nw-w span{grid-column:2}}
 @media (prefers-reduced-motion:reduce){.nw-card,.nw-o,.nw-lv,.nw-tile{transition:none}}`;
     document.head.append(s);
   }
