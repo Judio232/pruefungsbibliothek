@@ -3033,6 +3033,8 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-gmb .ims span:nth-child(1){left:0;top:0;transform:rotate(-6deg)}.vk-gmb .ims span:nth-child(2){right:0;top:12px;transform:rotate(5deg)}.vk-gmb .ims span:nth-child(3){left:30px;bottom:0;transform:rotate(-2deg)}
 .vk-gmb .ims img{width:52px;height:52px;object-fit:contain}
 .vk-gmb:active{transform:translateY(3px);box-shadow:0 1px 0 #cfc3f0}
+#app .lvl:not(.wide) .tiny{width:auto!important;align-self:flex-start!important;white-space:nowrap!important}
+@media(min-width:401px){#app .lvl:not(.wide) img:not(.vk-lc){height:auto;width:min(46%,108px);max-height:108px}}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
