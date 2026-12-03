@@ -1,6 +1,6 @@
 /* Кэш картинок и озвучки (02.12): картинка берётся из кэша сразу, а в фоне проверяется свежая версия.
    Код сайта (html, js, json) не кэшируется здесь, чтобы правки приходили сразу. */
-const C = 'pb-media-v3';  /* 03.12: новый кэш, чтобы обновлённые картинки Пипа пришли сразу */
+const C = 'pb-media-v4';  /* 03.12: чёткие картинки карточек 512 px */
 const MEDIA = /\.(webp|png|jpe?g|gif|svg|mp3)(\?|$)/i;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
