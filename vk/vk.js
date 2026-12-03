@@ -1630,7 +1630,7 @@ const VK = (() => {
     const top = Object.values(ds).flat().filter(w => w.fr < 99999).sort((a, b) => a.fr - b.fr).slice(0, 2000), tk = top.filter(isLearned).length;
     const topH = top.length >= 2000 ? `<div class="vk-top"><div class="h"><b>2000 самых частых слов</b><span><b>${nf(tk)}</b> / 2000</span></div><div class="bar thin"><i style="width:${tk / 20}%"></i></div><div class="s">Это около 80% живой речи</div></div>` : '';
     $('#app').innerHTML = topbar('', 'Карточки слов') + `
-    <div class="vk-goal"><div class="vk-gf${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%"><img src="img/pip_fire.webp" alt=""></div><div class="grow"><div class="t">${g.n >= GOAL ? 'Цель на сегодня выполнена' : 'Цель на сегодня'}</div><div class="s"><b>${Math.min(g.n, GOAL)} / ${GOAL}</b> верных карточек${g.st ? ` · ${g.st} ${ru(g.st, 'день', 'дня', 'дней')} подряд` : ''}</div></div></div>
+    <div class="vk-goal"><div class="vk-gf${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%"><img src="img/pip_fire.webp" alt=""></div><div class="grow"><div class="t">${g.n >= GOAL ? 'Цель на сегодня выполнена' : 'Цель на сегодня'}</div><div class="s"><b>${Math.min(g.n, GOAL)} / ${GOAL}</b> верных карточек${g.st ? ` · ${g.st} ${ru(g.st, 'день', 'дня', 'дней')} подряд` : ''}</div><div class="vk-gsel" role="group" aria-label="Цель в день">${[5, 10, 20].map(n => `<button type="button" data-goaln="${n}" class="${n === GOAL ? 'on' : ''}" aria-pressed="${n === GOAL}">${n}</button>`).join('')}</div></div></div>
     <div class="vk-gst"><div class="a"><b>${nf(due)}</b><span>повторить</span></div><div class="b"><b>${nf(lern)}</b><span>учу</span></div><div class="c"><b>${nf(ln)}</b><span>выучено</span></div></div>
     ${qkH}${(() => { const sn = Object.values(st).reduce((a, x) => a + x.seen, 0); return sn ? `<a class="item" href="#vk-w-radio"><img class="ic" src="img/ui_listen.webp" alt=""><div class="grow"><div class="t">Слушать в дороге</div><div class="s">Пип читает твои слова, ты повторяешь вслух</div></div><div class="r">${IC.chev}</div></a>` : '' })()}${topH}
     <a class="btn primary block vk-gogo" href="${goHref}">${due ? 'Начать повтор' : 'Учить новые слова'}</a>
@@ -1700,10 +1700,13 @@ const VK = (() => {
     const T = dir === 'de' ? String(w.ru || '').split(/[,;\/]| или /) : [w.de].concat(String(w.de).split(/\s*[,\/]\s*/));
     return T.some(t => { const b = tFold(t); return b && (a === b || (b.length >= 5 && levD(a, b) <= 1) || (b.length >= 10 && levD(a, b) <= 2)) }) };
   /* дневная цель: 10 верных карточек в день, огонёк и дни подряд. dv_goal = {d: день, n: верных, st: дней подряд, last: последний день с целью} */
-  const GOAL = 10;
+  let GOAL = (() => { let n = 10; try { n = +localStorage.getItem('dv_goaln') } catch (e) { } return [5, 10, 20].includes(n) ? n : 10 })();
   const goalGet = () => { let g = {}; try { g = JSON.parse(LS.get('dv_goal') || '{}') || {} } catch (e) { } const td = today();
     if (g.d !== td) { g = { d: td, n: 0, st: g.last >= td - 1 ? g.st || 0 : 0, last: g.last || 0 } } return g };
-  const goalAdd = () => { const g = goalGet(); g.n++; if (g.n === GOAL) { g.st = (g.last === g.d - 1 ? g.st || 0 : 0) + 1; g.last = g.d } LS.set('dv_goal', JSON.stringify(g)); return g };
+  const goalAdd = () => { const g = goalGet(); g.n++; if (g.n === GOAL && g.last !== g.d) { g.st = (g.last === g.d - 1 ? g.st || 0 : 0) + 1; g.last = g.d } LS.set('dv_goal', JSON.stringify(g)); return g };
+  /* день засчитан за любое занятие: ответ в задании или уроке (save), игра — серия растёт один раз в день */
+  const dayMark = () => { const g = goalGet(); if (g.last === g.d) return; g.st = (g.last === g.d - 1 ? g.st || 0 : 0) + 1; g.last = g.d; LS.set('dv_goal', JSON.stringify(g)); try { navDraw() } catch (e) { } };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-goaln]'); if (!b) return; e.preventDefault(); GOAL = +b.dataset.goaln; LS.set('dv_goaln', GOAL); if (location.hash === '#vk-w') viewWC() });
   /* 03.12: аудио-режим «Слушать в дороге»: слово → пауза на повтор → перевод → слово ещё раз.
      Играет через один <audio> и Media Session, поэтому продолжает с заблокированным экраном. Перевод голосом (голос браузера) — только пока экран включён */
   const RD = { el: null, list: [], i: 0, on: false, tok: 0, res: null, sil: '', sil2: '', pz: 3, ru: true };
@@ -1783,7 +1786,7 @@ const VK = (() => {
     else return;
     mqSet(q);
   }
-  function mqWrap() { const o = window.save; if (typeof o !== 'function' || o.mq) return; window.save = Object.assign(function (id, v) { const r = o.apply(this, arguments); try { mqNote(id, v) } catch (er) { } return r }, { mq: 1 }) }
+  function mqWrap() { const o = window.save; if (typeof o !== 'function' || o.mq) return; window.save = Object.assign(function (id, v) { const r = o.apply(this, arguments); try { mqNote(id, v) } catch (er) { } try { dayMark() } catch (er) { } return r }, { mq: 1 }) }
   /* vk.js грузится раньше основного скрипта, поэтому save оборачиваем после загрузки страницы */
   addEventListener('DOMContentLoaded', mqWrap); addEventListener('hashchange', mqWrap); setTimeout(mqWrap, 0);
   const mqTitle = (si, id) => { const sc = SECS[si], x = sc && sc.list.find(r => r[0] === id); return x ? x[1] : 'Задание ' + id };
@@ -1837,7 +1840,7 @@ const VK = (() => {
   function navDraw() {
     if (!NAV) {
       NAV = document.createElement('nav'); NAV.className = 'vk-nav'; NAV.setAttribute('aria-label', 'Разделы');
-      NAV.innerHTML = `<a class="vk-nt" data-t="home" href="#"><span class="vk-ni"><img src="img/ui_home.webp" alt=""><span class="vk-nfi" hidden><img src="img/pip_fire.webp" alt=""><b></b></span></span>Главная</a>`
+      NAV.innerHTML = `<a class="vk-nt" data-t="home" href="#"><span class="vk-ni"><img src="img/ui_home.webp" alt=""><span class="vk-nfi" hidden><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1.5c1 3.6 3.6 5.4 5.6 8.2 1.9 2.6 3.4 5.3 3.4 8.6 0 5-4 8.7-9 8.7s-9-3.7-9-8.7c0-3.4 1.6-6 3.3-7.9.3 1.9 1.2 3.2 2.5 3.8C8.6 9.3 10 5.2 12 1.5z"/></svg><b></b></span></span>Главная</a>`
         + `<a class="vk-nt" data-t="exam" href="#"><span class="vk-ni"><img src="img/lc_b1.webp" alt=""></span>Экзамен</a>`
         + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить: продолжить с того места, где остановился"><span class="vk-nfb"><img src="img/pip_happy.webp" alt=""><b class="vk-nbd" hidden></b></span><span class="vk-nfl">Учить</span></a>`
         + `<a class="vk-nt" data-t="vk" href="#vk"><span class="vk-ni"><img src="img/ic_pipbook.webp" alt=""></span>Курс</a>`
@@ -2772,8 +2775,10 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app .vk-wkb{height:8px;margin:7px 0 5px;border-radius:4px;background:var(--line);overflow:hidden}
 #app .vk-wkb i{display:block;height:100%;border-radius:4px}
 .vk-nfl{white-space:nowrap}
-.vk-nav .vk-nfi{top:-6px;right:-12px;gap:2px;height:22px;padding:0 7px 0 4px;border-radius:11px;background:#1e1e1e;color:#fff;box-shadow:0 0 0 2px #fff;font-size:12px;line-height:22px}
-.vk-nav .vk-nfi img{width:14px;height:14px}
+.vk-nav .vk-nfi{top:-9px;right:-11px;display:grid;place-items:center;width:24px;height:28px;padding:0;background:none;box-shadow:none;border-radius:0}
+.vk-nav .vk-nfi svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vk-nav .vk-nfi path{fill:#ff7a1a;stroke:#fff;stroke-width:2;stroke-linejoin:round;paint-order:stroke}
+.vk-nav .vk-nfi b{position:relative;margin-top:7px;color:#fff;font-size:11.5px;font-weight:900;line-height:1}
 .vk-nav{justify-content:space-between;padding-left:14px;padding-right:14px}
 .vk-nav a{flex:0 0 auto;min-width:48px}
 .vk-nav a .vk-ni>img[src*="ic_pipbook"]{width:30px;height:30px}
@@ -2798,6 +2803,9 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app .vk-cnt .t{overflow-wrap:break-word;text-wrap:pretty}
 @media(max-width:520px){#app .vk-cnt{flex-wrap:wrap}#app .vk-cnt .grow{flex:1 1 0}#app .vk-cnt .btn{flex:1 1 100%;justify-content:center;min-height:44px}}
 #app .vk-sec h2{text-transform:uppercase;letter-spacing:.03em;font-size:20px;font-weight:900}
+.vk-gsel{display:flex;gap:6px;margin-top:8px}
+.vk-gsel button{min-width:44px;height:32px;padding:0 10px;border:0;border-radius:10px;background:rgba(28,27,25,.06);font:inherit;font-size:13px;font-weight:800;color:#55554f;cursor:pointer}
+.vk-gsel button.on{background:#1e1e1e;color:#fff}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
