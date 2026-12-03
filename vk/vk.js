@@ -3204,7 +3204,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app .vk-road .vk-mch.off{filter:grayscale(.5)}
 #app .vk-road .vk-mc{width:52px;height:48px;box-shadow:0 6px 0 var(--d)}
 #app .vk-road .vk-mc.op{box-shadow:inset 0 0 0 3px var(--c),0 6px 0 var(--d)}
-#app .vk-road .vk-mc.cur{width:60px;height:55px;outline-offset:4px}
+#app .vk-road .vk-mc.cur{width:60px;height:55px;outline:none}#app .vk-road .vk-mc.cur::after{content:"";position:absolute;inset:-7px -7px -14px;border:3px solid #ffd25a;border-radius:50%;pointer-events:none}#app .vk-road .vk-mc.cur:active::after{inset:-10px -7px -11px}
 #app .vk-road .vk-mc b{font-size:20px}#app .vk-road .vk-mc svg{width:25px;height:25px}
 #app .vk-road .dots>.vk-mch{position:absolute;right:-12px;z-index:2;width:56px;height:52px;border-radius:16px}
 #app .vk-road .rev .dots>.vk-mch{right:auto;left:-12px}
