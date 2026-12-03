@@ -1813,7 +1813,16 @@ const VK = (() => {
         if (wl === wr) { [sel, b].forEach(x => { x.classList.remove('sel'); x.classList.add('right', 'locked'); x.disabled = true }); sel = null; if (!--left) { goalAdd(); upd(); setTimeout(next, 550) } }
         else { miss++; const s0 = sel; [s0, b].forEach(x => x.classList.add('wrong'));
           /* 03.12 вариант «без ошибок»: после ошибки все пары перемешиваются и собираются заново */
-          if (prStrict()) { busy = true; sel = null; setTimeout(() => { busy = false; if (cd !== card) return; L = shuf(P4); R = shuf(P4); left = 4; const g = $('.vk-prg', cd); g.innerHTML = prG(); g.classList.remove('vk-prre'); void g.offsetWidth; g.classList.add('vk-prre') }, 650) }
+          if (prStrict()) { busy = true; sel = null; setTimeout(() => { if (cd !== card) { busy = false; return }
+            /* те же кнопки переезжают на новые места (FLIP), чтобы было видно: слова те же, просто перемешались */
+            const g = $('.vk-prg', cd), bs = $$('.opt', g), r0 = new Map(bs.map(x => [x, x.getBoundingClientRect()]));
+            const lb = new Map(L.map((w, i) => [w, $(`[data-l="${i}"]`, g)])), rb = new Map(R.map((w, i) => [w, $(`[data-r="${i}"]`, g)])), oL = L, oR = R;
+            for (let k = 0; k < 8; k++) { L = shuf(P4); R = shuf(P4); if (L.filter((w, i) => w !== oL[i]).length > 1 && R.filter((w, i) => w !== oR[i]).length > 1) break }
+            left = 4; L.forEach((w, i) => { const a = lb.get(w), b = rb.get(R[i]); a.dataset.l = i; b.dataset.r = i; [a, b].forEach(x => { x.className = 'opt'; x.disabled = false; x.style.transition = 'none' }); g.append(a, b) });
+            bs.forEach(x => { const a = r0.get(x), b = x.getBoundingClientRect(); x.style.transform = `translate(${a.left - b.left}px,${a.top - b.top}px)`; x.style.zIndex = 2 });
+            void g.offsetWidth; const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            bs.forEach(x => { x.style.transition = rm ? 'none' : 'transform .55s cubic-bezier(.2,.8,.2,1)'; x.style.transform = '' });
+            setTimeout(() => { bs.forEach(x => { x.style.transition = ''; x.style.zIndex = '' }); busy = false }, rm ? 0 : 580) }, 700) }
           else setTimeout(() => [s0, b].forEach(x => x.classList.remove('wrong')), 500) } };
       return true }
     /* ответ по слову: обновить очередь круга и прогресс */
