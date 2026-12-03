@@ -1,5 +1,5 @@
 /* НОВОСТИ НА НЕМЕЦКОМ: выпуск раз в неделю (пн), 5–6 коротких новостей, текст отдельно под уровень A1/A2/B1/B2.
-   Данные: data/news/index.json {latest, days:[{d, n}]}, data/news/<дата>.json {date, items:[{id, topic, ru, src:{name,url}, lv:{A1:{t,x,v,q,au?}}}]}.
+   Данные: data/news/index.json {latest, days:[{d, n}]}, data/news/<дата>.json {date, items:[{id, topic, ru, img, alt, src:{name,url}, lv:{A1:{t,x,v,q}}}]} (без озвучки)}.
    q: {k:'rf', s, a} — richtig/falsch; {k:'mc', q, o:[...], c} — a/b/c (варианты перемешиваются при показе).
    Маршруты: #vk-news · #vk-news-<дата> · #vk-news-<дата>-<id>. Подключение в vk.js: VKNEWS.route(hash), VKNEWS.tile().
    Хранилище: localStorage dvnews = {lv, r:{'<дата>/<id>/<lv>': [верно, всего]}}. Сборка данных: tools/news/ (ежедневная задача). */
@@ -19,9 +19,6 @@ window.VKNEWS = (() => {
   const ic = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
     back: ic('<path d="M15 5l-7 7 7 7"/>'), next: ic('<path d="M5 12h14M13 6l6 6-6 6"/>'), chev: ic('<path d="M9 5l7 7-7 7"/>'),
-    play: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>',
-    stop: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',
-    snd: ic('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
     chk: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), ext: ic('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')
   };
 
@@ -42,23 +39,6 @@ window.VKNEWS = (() => {
   const dShort = d => { const t = new Date(d + 'T12:00:00'); return `${t.getDate()} ${MON[t.getMonth()]}` };
   const ru = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c };
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
-
-  /* ---------- озвучка: свой mp3 (OmniVoice), если есть, иначе голос браузера ---------- */
-  const SP = { a: null, btn: null };
-  function spStop() { try { speechSynthesis.cancel() } catch (e) { } if (SP.a) { SP.a.pause(); SP.a = null } if (SP.btn) { SP.btn.classList.remove('on'); SP.btn.innerHTML = SP.btn.dataset.idle; SP.btn = null } }
-  function deVoice() { try { const v = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)); return v.find(v => /Anna|Petra|Markus|Google/i.test(v.name)) || v[0] } catch (e) { return null } }
-  function say(text, btn, au, rate) {
-    const was = SP.btn === btn && btn; spStop(); if (was) return;
-    if (btn) { SP.btn = btn; btn.dataset.idle = btn.dataset.idle || btn.innerHTML; btn.classList.add('on'); btn.innerHTML = I.stop + 'Стоп' }
-    const done = () => { if (SP.btn === btn) spStop() };
-    if (au) { const a = new Audio(au); SP.a = a; a.onended = done; a.play().catch(() => { SP.a = null; tts(text, done, rate) }); return }
-    tts(text, done, rate);
-  }
-  function tts(text, done, rate) {
-    if (!window.speechSynthesis) return done();
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = rate || .92; const v = deVoice(); if (v) u.voice = v;
-    u.onend = u.onerror = done; speechSynthesis.speak(u);
-  }
 
   /* ---------- общие куски ---------- */
   const app = () => Q('#app');
@@ -94,7 +74,6 @@ window.VKNEWS = (() => {
   async function viewItem(d, id) {
     const J = await day(d); const i = J.items.findIndex(x => x.id === id); if (i < 0) return viewDay(d);
     const it = J.items[i], lv = pickLv(it), L = it.lv[lv], nx = J.items[i + 1];
-    const plain = L.t + '. ' + L.x.join(' ');
     const qs = L.q.map((q, n) => {
       if (q.k === 'rf') return `<div class="nw-q" data-n="${n}"><div class="nw-qs" lang="de"><span class="nw-qn">${n + 1}</span>${E(q.s)}</div><div class="nw-opts two"><button type="button" class="nw-o" data-v="1">Richtig</button><button type="button" class="nw-o" data-v="0">Falsch</button></div></div>`;
       const o = shuf(q.o.map((t, k) => ({ t, k })));
@@ -108,11 +87,10 @@ window.VKNEWS = (() => {
         <h1 class="nw-h" lang="de">${E(L.t)}</h1>
         <div class="nw-sub">${E(it.ru)}</div>
         ${it.img ? `<figure class="nw-fig"><img src="${E(it.img)}" alt="${E(it.alt || '')}"></figure>` : ''}
-        <div class="nw-acts"><button type="button" class="btn small nw-say">${I.play}Слушать</button><button type="button" class="btn small nw-slow">${I.snd}Медленно</button></div>
         <div class="gcard nw-text" lang="de">${L.x.map(p => `<p>${E(p)}</p>`).join('')}</div>
         <div class="nw-tip"><img src="img/ic_pipdict.webp" alt="">Выдели незнакомое слово, и Пип переведёт его и сохранит в твой словарь.</div>
         <div class="sec-title">Слова из новости</div>
-        <div class="gcard nw-voc">${L.v.map(([de, r]) => `<div class="nw-w"><button type="button" class="nw-ws" data-t="${E(de)}" aria-label="Послушать">${I.snd}</button><b lang="de">${E(de)}</b><span>${E(r)}</span></div>`).join('')}</div>
+        <div class="gcard nw-voc">${L.v.map(([de, r]) => `<div class="nw-w"><b lang="de">${E(de)}</b><span>${E(r)}</span></div>`).join('')}</div>
         <div class="sec-title">Проверь себя</div>
         <div class="nw-qz">${qs}</div>
         <div class="nw-res" ${r0 ? '' : 'hidden'}>${r0 ? resHtml(r0) : ''}</div>
@@ -122,9 +100,6 @@ window.VKNEWS = (() => {
       </div>`;
     const root = app();
     onLv(root, () => viewItem(d, id));
-    Q('.nw-say', root).onclick = e => say(plain, e.currentTarget, L.au, .95);
-    Q('.nw-slow', root).onclick = e => say(plain, e.currentTarget, null, .72);
-    QQ('.nw-ws', root).forEach(b => b.onclick = () => say(b.dataset.t, null, null, .85));
     const ans = {};
     QQ('.nw-q', root).forEach(box => {
       const n = +box.dataset.n, q = L.q[n];
@@ -146,7 +121,7 @@ window.VKNEWS = (() => {
 
   /* ---------- маршрут и плитка ---------- */
   function route(h) {
-    spStop(); css(); try { if (typeof mkHide === 'function') mkHide() } catch (e) { }
+    css(); try { if (typeof mkHide === 'function') mkHide() } catch (e) { }
     h = String(h || '').replace(/^#/, '');
     const m = h.match(/^vk-news(?:-(\d{4}-\d{2}-\d{2}))?(?:-([a-z0-9-]+))?$/);
     if (!IDX) loading();
@@ -203,22 +178,19 @@ window.VKNEWS = (() => {
 .nw-date{font-size:13px;font-weight:700;color:var(--muted)}
 .nw-th{flex:none;align-self:stretch;width:112px;min-height:84px;border-radius:14px;object-fit:cover;background:var(--panel-2)}
 .nw-fig{margin:16px 0 0}
+.nw-fig+.gcard{margin-top:16px}
 .nw-fig img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:22px;background:var(--panel-2)}
 .nw-ai{margin:22px 0 0;font-size:11.5px;line-height:1.3;color:var(--muted);opacity:.8;text-align:center}
 .nw-h{margin:12px 0 0;font:800 clamp(26px,5.2vw,38px)/1.06 Nunito,system-ui,sans-serif;letter-spacing:-.03em;text-wrap:balance}
 .nw-sub{margin-top:6px;font-size:15px;line-height:1.4;color:var(--muted)}
-.nw-acts{display:flex;gap:8px;margin-top:14px}
-.nw-acts .btn{flex:0 0 auto}
-.nw-acts .btn.on{background:#fff8df}
 .nw-text{gap:0;padding:20px 20px 6px;font-size:18px;line-height:1.62}
 .nw-text p{margin:0 0 14px}
 .nw-tip{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--panel-2);font-size:14px;line-height:1.35;color:#5b5446}
 .nw-tip img{width:34px;height:34px;flex:none;object-fit:contain}
 .nw-voc{gap:0;padding:6px 16px}
-.nw-w{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px solid var(--line)}
+.nw-w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px solid var(--line)}
 .nw-w:last-child{border-bottom:0}
 .nw-w b{font-weight:800;font-size:16px}.nw-w span{font-size:15px;color:var(--muted)}
-.nw-ws{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:12px;background:#e7eefc;color:var(--blue-text);cursor:pointer}
 .nw-qz{display:flex;flex-direction:column;gap:10px}
 .nw-q{padding:14px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
 .nw-qs{display:flex;gap:10px;font-weight:750;font-size:16.5px;line-height:1.35}
@@ -247,7 +219,7 @@ window.VKNEWS = (() => {
 .nw-tt{font:800 21px/1.1 Nunito,system-ui,sans-serif;letter-spacing:-.02em}
 .nw-tn{margin-top:3px;font-size:14px;color:#5b5446}
 .nw-tl{flex:none;padding:6px 11px;border-radius:12px;background:var(--c);font:900 16px/1 Nunito,system-ui,sans-serif}
-@media (max-width:520px){.nw-th{width:84px;min-height:84px}.nw-fig img{border-radius:18px}.nw-hero{padding:14px;gap:12px}.nw-hero img{width:64px;height:64px}.nw-lv small{font-size:10.5px}.nw-text{padding:16px 16px 4px;font-size:17px}.nw-w{grid-template-columns:auto 1fr;row-gap:0}.nw-w span{grid-column:2}}
+@media (max-width:520px){.nw-th{width:84px;min-height:84px}.nw-fig img{border-radius:18px}.nw-hero{padding:14px;gap:12px}.nw-hero img{width:64px;height:64px}.nw-lv small{font-size:10.5px}.nw-text{padding:16px 16px 4px;font-size:17px}.nw-w{grid-template-columns:1fr;row-gap:2px}}
 @media (prefers-reduced-motion:reduce){.nw-card,.nw-o,.nw-lv,.nw-tile{transition:none}}`;
     document.head.append(s);
   }
