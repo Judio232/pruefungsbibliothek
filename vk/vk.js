@@ -11,8 +11,12 @@ const VK = (() => {
   const SITE_LV = { A00: 'a1', A0: 'a1', A1: 'a1', A2: 'a2', B1: 'b1', B2: 'b2', C1: 'b2', GR: 'b1' };
   const SITE_ORD = ['a1', 'a2', 'b1', 'b2'];
   const BLOCK = 5, PASS = .7, PASS_FINAL = .75;
+  /* 03.12 unslop: одна система иконок вместо символов шрифта (у ✓ ✕ ▶ ↻ разная толщина в разных шрифтах) */
+  const gi = (d, fill) => `<svg class="vk-gi" viewBox="0 0 24 24" aria-hidden="true" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"'}>${d}</svg>`;
+  const SV_CHK = gi('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), SV_X = gi('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'), SV_PLUS = gi('<path d="M12 5.5v13M5.5 12h13"/>'),
+    SV_PLAY = gi('<path d="M8 5.5v13l10.5-6.5z"/>', 1), SV_RE = gi('<path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4.5v4h-4"/>'), SV_UP = gi('<path d="M6.5 14.5L12 9l5.5 5.5"/>'), SV_DN = gi('<path d="M6.5 9.5L12 15l5.5-5.5"/>'), SV_STAR = gi('<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>', 1);
   const GAMES = [
-    { k: 'pairs', n: 'Пары', s: 'Слово ↔ перевод', i: 'ic_puzzle', need: j => j.vocab.length >= 4 },
+    { k: 'pairs', n: 'Пары', s: 'Слово и перевод', i: 'ic_puzzle', need: j => j.vocab.length >= 4 },
     { k: 'build', n: 'Собери предложение', s: 'Слова по порядку', i: 'ic_write', need: j => buildable(j).length >= 3 },
     { k: 'listen', n: 'На слух', s: 'Что сказал Пип?', i: 'ui_listen', need: j => j.sents.length >= 3 && !!window.speechSynthesis },
     { k: 'speed', n: 'Скорость', s: '60 секунд: верно или нет', i: 'ui_streak', need: j => j.vocab.length >= 4 },
@@ -36,7 +40,7 @@ const VK = (() => {
   const ru = (n, a, b, c) => { const x = n % 10, y = n % 100; return x === 1 && y !== 11 ? a : x >= 2 && x <= 4 && (y < 12 || y > 14) ? b : c };
   const pct = (s, t) => t ? Math.round(s / t * 100) : 0;
   const starN = p => p >= .95 ? 3 : p >= .8 ? 2 : p >= .6 ? 1 : 0;
-  const stars = (s, t) => { if (!t) return ''; const n = starN(s / t); return `<span class="vk-stars" aria-label="${n} из 3">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>` };
+  const stars = (s, t) => { if (!t) return ''; const n = starN(s / t); return `<span class="vk-stars" aria-label="${n} из 3">${SV_STAR.repeat(n)}<i>${SV_STAR.repeat(3 - n)}</i></span>` };
   const dnorm = s => String(s || '').toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[.,!?;:„“"«»()]/g, '').replace(/\s+/g, ' ').trim();
   const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t } } return d[b.length] };
   const sayBtn = (t, label = '') => `<button class="vk-say" type="button" data-say="${esc(t)}" aria-label="Озвучить"><img src="img/ui_say.webp" alt="">${label}</button>`;
@@ -224,7 +228,7 @@ const VK = (() => {
     if (L && VP.L === L) vpUpdate();
   });
   function ytListen() { const f = $('#vkyt'); if (!f) return; f.addEventListener('load', () => { YT.live = false; f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'vkyt' }), '*') }) }
-  function wBtn(b, key) { const w = watched(key); b.className = 'btn small' + (w ? ' vk-on' : ''); b.innerHTML = w ? '✓ Просмотрено' : 'Отметить просмотренным' }
+  function wBtn(b, key) { const w = watched(key); b.className = 'btn small' + (w ? ' vk-on' : ''); b.innerHTML = w ? SV_CHK + 'Просмотрено' : 'Отметить просмотренным' }
 
   /* ---------- views ---------- */
   function route(h) {
@@ -312,7 +316,7 @@ const VK = (() => {
     if (!n && L.lv === 'GR' && L.glv) n = grOf(L.glv).indexOf(L) + 1;
     const q = quizP(L.key), w = watched(L.key), g = L.has ? gamesDone(L.key) : 0;
     const lk = lockOf(L), rep = L.has && !(q && q.done) && finDone(L.lv), cls = q && q.done ? ' done' : q && q.t || rep ? ' fail' : lk ? ' vk-lk' : '';
-    const chips = [w ? '<span class="chip" title="Видео просмотрено">▶ ✓</span>' : '', g ? `<span class="chip gold" title="Игр пройдено">${g}/${L.lv === 'GR' ? 7 : 6}</span>` : '', q && q.t ? `<span class="chip ${q.done ? 'ok' : 'bad'}">${pct(q.s, q.t)}%</span>` : '', rep ? '<span class="chip bad">повторить</span>' : ''].join('');
+    const chips = [w ? `<span class="chip vk-gic" title="Видео просмотрено">${SV_PLAY}${SV_CHK}</span>` : '', g ? `<span class="chip gold" title="Игр пройдено">${g}/${L.lv === 'GR' ? 7 : 6}</span>` : '', q && q.t ? `<span class="chip ${q.done ? 'ok' : 'bad'}">${pct(q.s, q.t)}%</span>` : '', rep ? '<span class="chip bad">повторить</span>' : ''].join('');
     return `<a class="item${cls}" href="#vk-${L.key}"><span class="vk-num${(n || L.no) > 99 ? ' l' : ''}" style="background:${LVBG[homeLv(L)]}"><small>${L.lv === 'GR' ? 'тема' : 'урок'}</small>${n || L.no}</span><div class="grow"><div class="t">${esc(L.has ? L.title : 'Урок ' + L.no)}</div><div class="s">${L.has ? (L.tags.slice(0, 2).map(t => IX.tags[t] ? IX.tags[t][1] : t).join(' · ')) + ' · ' : 'конспект готовится · '}${Math.round(L.dur / 60)} мин</div></div><div class="r">${lk ? `<span class="vk-lock" title="Сначала сдай тест урока ${lk.no}">${lockIc()}</span>` : chips}</div></a>`;
   }
   /* урок открыт, когда сданы мини-тесты всех предыдущих уроков уровня, у которых есть тест */
@@ -463,7 +467,7 @@ const VK = (() => {
     $('#app').innerHTML = head + '<div id="vkfc"></div>'; scrollTo(0, 0);
     fcDeck($('#vkfc'), shuf(ws).slice(0, 20), { rate: () => null, pool: ws, end: (okL, hardL, again) => {
       const nNo = hardL.length;
-      const end = mkEl(`<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>${nNo ? 'Все слова круга выучены' : 'Все слова круга знаешь!'}</h2><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знал сразу</span></div><div class="no"><b>${nNo}</b><span>трудных выучил</span></div></div>${hardHtml(hardL)}<div class="btns"></div></div>`);
+      const end = mkEl(`<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>${nNo ? 'Все слова круга выучены' : 'Все слова круга знаешь'}</h2><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знал сразу</span></div><div class="no"><b>${nNo}</b><span>трудных выучил</span></div></div>${hardHtml(hardL)}<div class="btns"></div></div>`);
       const bs = $('.btns', end), add = (t, cls, fn) => { const b = mkEl(`<button class="btn ${cls}" type="button">${t}</button>`); b.onclick = fn; bs.append(b) };
       add('Ещё круг', 'primary', runMy); if (nNo) add('Закрепить трудные', '', again);
       bs.append(mkEl('<a class="btn" href="#dict">В словарь</a>')); return end } });
@@ -573,7 +577,7 @@ const VK = (() => {
         let days = 0;
         if (good) { const bx = Math.min(TIV.length - 1, Math.max(1, ((c && c.done && c.s) || 0) + 1)); days = TIV[bx]; save(id, { done: 1, s: bx, t: today() + days }) }
         else save(id, { done: 0, s: 0, t: 0 });
-        box.innerHTML = `<div class="vk-tres ${good ? 'ok' : 'no'}">${good ? `Понял! Этот отрывок видео теперь можно пропускать. Через ${days} ${ru(days, 'день', 'дня', 'дней')} Пип спросит снова, не забыл ли.` : 'Пока не получилось. Посмотри этот отрывок ещё раз и проверь себя снова.'}</div><div class="btns">${good ? '' : `<button class="btn small primary" type="button" data-seek="${seg.a}">▶ Смотреть с ${fmtT(seg.a)}</button>`}<button class="btn small" type="button" data-done>Готово</button></div>`;
+        box.innerHTML = `<div class="vk-tres ${good ? 'ok' : 'no'}">${good ? `Понял. Этот отрывок видео теперь можно пропускать. Через ${days} ${ru(days, 'день', 'дня', 'дней')} Пип спросит снова, не забыл ли.` : 'Пока не получилось. Посмотри этот отрывок ещё раз и проверь себя снова.'}</div><div class="btns">${good ? '' : `<button class="btn small primary" type="button" data-seek="${seg.a}">${SV_PLAY}Смотреть с ${fmtT(seg.a)}</button>`}<button class="btn small" type="button" data-done>Готово</button></div>`;
         $('[data-done]', box).onclick = e => { e.stopPropagation(); after() };
         return;
       }
@@ -597,9 +601,9 @@ const VK = (() => {
       if (!host.isConnected) return;
       const st = segs.map((x, k) => { const t = tSt(L.key, x.i); return t === 'new' && VP.L === L && repOk(k) ? 'ok' : t }), nOk = st.filter(x => x === 'ok').length, nDue = st.filter(x => x === 'due').length;
       const skip = segs.reduce((a, x, k) => a + (st[k] === 'ok' ? x.b - x.a : 0), 0);
-      host.innerHTML = `<div class="card vk-tl"><div class="vk-tlh"><div class="grow"><b>Темы урока</b><div class="small muted">Понял ${nOk} из ${segs.length}${skip > 45 ? ` · можно пропустить ${Math.round(skip / 60)} мин` : ''}${nDue ? ` · ${nDue} пора проверить` : ''}</div></div>${nOk && nOk < segs.length && !TL.ext ? `<button class="btn small${TL.auto ? ' vk-on' : ''}" type="button" data-auto>${TL.auto ? '✓ Только новое' : 'Смотреть только новое'}</button>` : ''}<button class="btn small vk-tgl" type="button" data-tgl aria-expanded="${TL.open}">${TL.open ? 'Скрыть' : 'Список тем'} <span aria-hidden="true">${TL.open ? '▴' : '▾'}</span></button></div>
+      host.innerHTML = `<div class="card vk-tl"><div class="vk-tlh"><div class="grow"><b>Темы урока</b><div class="small muted">Понял ${nOk} из ${segs.length}${skip > 45 ? ` · можно пропустить ${Math.round(skip / 60)} мин` : ''}${nDue ? ` · ${nDue} пора проверить` : ''}</div></div>${nOk && nOk < segs.length && !TL.ext ? `<button class="btn small${TL.auto ? ' vk-on' : ''}" type="button" data-auto>${TL.auto ? SV_CHK + 'Только новое' : 'Смотреть только новое'}</button>` : ''}<button class="btn small vk-tgl" type="button" data-tgl aria-expanded="${TL.open}">${TL.open ? 'Скрыть' : 'Список тем'} ${TL.open ? SV_UP : SV_DN}</button></div>
       <div class="bar thin" style="margin:10px 0 4px"><i style="width:${pct(nOk, segs.length)}%"></i></div>
-      <ol class="vk-tls"${TL.open ? '' : ' hidden'}>${segs.map((x, k) => `<li class="vk-ti ${st[k]}"><span class="vk-tdot" aria-hidden="true">${st[k] === 'ok' ? '✓' : st[k] === 'due' ? '↻' : k + 1}</span><div class="grow"><div class="vk-tt">${esc(x.h)}</div><div class="tiny muted">${fmtT(x.a)}–${fmtT(x.b)} · ${Math.max(1, Math.round((x.b - x.a) / 60))} мин${st[k] === 'ok' ? (tSt(L.key, x.i) === 'ok' ? ' · понял' : ` · повтор урока ${VP.rep[k].no}, уже понял`) : st[k] === 'due' ? ' · проверь, не забыл ли' : ''}</div></div>${TL.ext ? `<a class="vk-t" href="${ytUrl(L, x.a)}" target="_blank" rel="noopener" aria-label="Смотреть на YouTube с ${fmtT(x.a)}">▶ ${fmtT(x.a)}</a>${st[k] === 'ok' ? '' : `<button class="btn small${k === st.findIndex(y => y !== 'ok') ? ' primary' : ''}" type="button" data-chk="${k}">Проверить</button>`}<div class="vk-tq" hidden></div>` : `<button class="vk-t" type="button" data-seek="${x.a}" aria-label="Смотреть с ${fmtT(x.a)}">▶ ${fmtT(x.a)}</button>`}</li>`).join('')}</ol>${TL.ext && TL.open ? `<a class="btn primary" href="#vk-${L.key}-test" style="display:flex;margin-top:10px">Мини-тест урока</a>` : ''}
+      <ol class="vk-tls"${TL.open ? '' : ' hidden'}>${segs.map((x, k) => `<li class="vk-ti ${st[k]}"><span class="vk-tdot" aria-hidden="true">${st[k] === 'ok' ? SV_CHK : st[k] === 'due' ? SV_RE : k + 1}</span><div class="grow"><div class="vk-tt">${esc(x.h)}</div><div class="tiny muted">${fmtT(x.a)}–${fmtT(x.b)} · ${Math.max(1, Math.round((x.b - x.a) / 60))} мин${st[k] === 'ok' ? (tSt(L.key, x.i) === 'ok' ? ' · понял' : ` · повтор урока ${VP.rep[k].no}, уже понял`) : st[k] === 'due' ? ' · проверь, не забыл ли' : ''}</div></div>${TL.ext ? `<a class="vk-t" href="${ytUrl(L, x.a)}" target="_blank" rel="noopener" aria-label="Смотреть на YouTube с ${fmtT(x.a)}">${SV_PLAY}${fmtT(x.a)}</a>${st[k] === 'ok' ? '' : `<button class="btn small${k === st.findIndex(y => y !== 'ok') ? ' primary' : ''}" type="button" data-chk="${k}">Проверить</button>`}<div class="vk-tq" hidden></div>` : `<button class="vk-t" type="button" data-seek="${x.a}" aria-label="Смотреть с ${fmtT(x.a)}">${SV_PLAY}${fmtT(x.a)}</button>`}</li>`).join('')}</ol>${TL.ext && TL.open ? `<a class="btn primary" href="#vk-${L.key}-test" style="display:flex;margin-top:10px">Мини-тест урока</a>` : ''}
       <p class="tiny muted" style="margin:8px 0 0"${TL.open ? '' : ' hidden'}>${TL.ext ? 'Посмотрел тему на YouTube? Нажми «Проверить». Понятые темы и повторы из прошлых уроков можно не смотреть.' : 'Видео само встаёт на паузу после темы и задаёт вопрос, а в конце даёт тест. Перемотаешь темы, и он спросит по ним. Понятое и повторы из прошлых уроков можно пропускать.'}</p></div>`;
     };
     draw(); TL.draw = draw;
@@ -768,7 +772,7 @@ const VK = (() => {
   function vpRes(host, q, good, label, fn, sub) {
     const old = $('.vp-res', host); if (old) old.remove();
     const ans = q.gap ? q.gap.replace('___', q.a) : q.a;
-    const r = mkEl(`<div class="vp-res ${good ? 'ok' : 'no'}"><img src="img/${good ? 'pip_happy' : 'pip_sad'}.webp" alt=""><div class="vp-rt">${good ? 'Верно!' : 'Не совсем'}</div>${good ? '' : `<div class="vp-ra">Правильно: <b${q.de ? ' lang="de"' : ''}>${esc(ans)}</b></div>`}${q.why ? `<div class="vp-ry">${esc(q.why)}</div>` : ''}${sub ? `<div class="vp-rs">${sub}</div>` : ''}<button class="btn ${good && !sub ? 'go' : 'primary'} vp-rb" type="button">${label}</button></div>`);
+    const r = mkEl(`<div class="vp-res ${good ? 'ok' : 'no'}"><img src="img/${good ? 'pip_happy' : 'pip_sad'}.webp" alt=""><div class="vp-rt">${good ? 'Верно' : 'Не совсем'}</div>${good ? '' : `<div class="vp-ra">Правильно: <b${q.de ? ' lang="de"' : ''}>${esc(ans)}</b></div>`}${q.why ? `<div class="vp-ry">${esc(q.why)}</div>` : ''}${sub ? `<div class="vp-rs">${sub}</div>` : ''}<button class="btn ${good && !sub ? 'go' : 'primary'} vp-rb" type="button">${label}</button></div>`);
     host.scrollTop = 0; host.append(r); const b = $('.vp-rb', r); b.onclick = fn; b.focus({ preventScroll: true });
     if (!host.closest('#vp')) r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     return b;
@@ -834,7 +838,7 @@ const VK = (() => {
     const nx = nextOf(L), n = loadOf(L.lv).test;
     const q0 = quizP(L.key);
     if (q0 && q0.done && q0.t) {
-      const host = vpOv(`${nx ? vpNextHtml(nx, true) : '<div class="vp-qh"><b>Уровень досмотрен до конца!</b></div>'}<div class="btns vp-qn"><button class="btn small" type="button" data-t>Пройти тест ещё раз</button><button class="btn small" type="button" data-r>Смотреть сначала</button></div>`, 'next'); if (!host) return;
+      const host = vpOv(`${nx ? vpNextHtml(nx, true) : '<div class="vp-qh"><b>Уровень досмотрен до конца</b></div>'}<div class="btns vp-qn"><button class="btn small" type="button" data-t>Пройти тест ещё раз</button><button class="btn small" type="button" data-r>Смотреть сначала</button></div>`, 'next'); if (!host) return;
       $('[data-t]', host).onclick = () => vpTest(); $('[data-r]', host).onclick = () => vpResume(0);
       if (nx) vpCount(host, nx); return;
     }
@@ -860,8 +864,8 @@ const VK = (() => {
       saveBest('vq' + L.key, ok, qs.length, PASS);
       if (good) { save('vw' + L.key, { done: 1, s: 0, t: 0 }); const wb = $('#vkw'); if (wb) wBtn(wb, L.key) }
       const ks = [...new Set(wrong.map(segOfQ).filter(k => k >= 0))].sort((a, b) => a - b);
-      const rec = ks.length ? `<div class="vp-rec"><div class="small"><b>Пип советует пересмотреть:</b></div>${ks.map(k => `<button class="vk-t" type="button" data-rs="${VP.segs[k].a}">▶ ${fmtT(VP.segs[k].a)} · ${esc(VP.segs[k].h)}</button>`).join('')}</div>` : '';
-      const h = vpOv(`<div class="vp-qh"><span class="chip ${good ? 'ok' : 'bad'}">${ok} / ${qs.length} · ${pct(ok, qs.length)}%</span><b>${good ? (wrong.length ? 'Зачёт! Урок пройден.' : 'Без единой ошибки! Урок пройден.') : `До зачёта нужно ${Math.round(PASS * 100)} %`}</b></div>${rec}${good && nx ? vpNextHtml(nx, !wrong.length) : ''}<div class="btns vp-qn">${good ? '' : '<button class="btn small primary" type="button" data-t>Пройти тест ещё раз</button>'}<button class="btn small" type="button" data-c>Закрыть</button></div>`, good && !wrong.length ? 'next' : ''); if (!h) return;
+      const rec = ks.length ? `<div class="vp-rec"><div class="small"><b>Пип советует пересмотреть:</b></div>${ks.map(k => `<button class="vk-t" type="button" data-rs="${VP.segs[k].a}">${SV_PLAY}${fmtT(VP.segs[k].a)} · ${esc(VP.segs[k].h)}</button>`).join('')}</div>` : '';
+      const h = vpOv(`<div class="vp-qh"><span class="chip ${good ? 'ok' : 'bad'}">${ok} / ${qs.length} · ${pct(ok, qs.length)}%</span><b>${good ? (wrong.length ? 'Зачёт, урок пройден.' : 'Без единой ошибки, урок пройден.') : `До зачёта нужно ${Math.round(PASS * 100)} %`}</b></div>${rec}${good && nx ? vpNextHtml(nx, !wrong.length) : ''}<div class="btns vp-qn">${good ? '' : '<button class="btn small primary" type="button" data-t>Пройти тест ещё раз</button>'}<button class="btn small" type="button" data-c>Закрыть</button></div>`, good && !wrong.length ? 'next' : ''); if (!h) return;
       h.onclick = e => { const b = e.target.closest('[data-rs]'); if (b) { e.stopPropagation(); vpResume(+b.dataset.rs) } };
       const t = $('[data-t]', h); if (t) t.onclick = () => vpTest(); $('[data-c]', h).onclick = () => vpOvClose();
       if (good && nx && !wrong.length) vpCount(h, nx);
@@ -891,7 +895,7 @@ const VK = (() => {
     if (location.hash !== '#vk-rev') return;
     const rows = due.filter(([k, i]) => J[k] && J[k].notes && J[k].notes[i]).map(([k, i]) => { const L = BYKEY[k], seg = segsOf(L, J[k]).find(x => x.i === i) || { i, h: J[k].notes[i].h, a: J[k].notes[i].t | 0, b: L.dur }; return { L, j: J[k], seg } });
     $('#app').innerHTML = topbar('vk', 'Повтор тем', `<span class="cnt">${nf(rows.length)}</span>`) + `<p class="small muted" style="margin:0 2px 12px">Темы, которые ты понял раньше. Ответишь верно, и тема вернётся позже. Ошибёшься, и Пип предложит пересмотреть отрывок.</p>
-    <div class="list">${rows.map((r, ri) => `<div class="card vk-ti due" data-r="${ri}" style="border-top:0"><span class="vk-tdot">↻</span><div class="grow"><div class="vk-tt">${esc(r.seg.h)}</div><div class="tiny muted">Урок ${kLabel(r.L.key)} · ${esc(r.L.title)}</div></div><a class="vk-t" href="#vk-${r.L.key}@${r.seg.a}">▶ ${fmtT(r.seg.a)}</a><button class="btn small primary" type="button" data-chk>Проверить</button><div class="vk-tq" hidden></div></div>`).join('')}</div>`;
+    <div class="list">${rows.map((r, ri) => `<div class="card vk-ti due" data-r="${ri}" style="border-top:0"><span class="vk-tdot">${SV_RE}</span><div class="grow"><div class="vk-tt">${esc(r.seg.h)}</div><div class="tiny muted">Урок ${kLabel(r.L.key)} · ${esc(r.L.title)}</div></div><a class="vk-t" href="#vk-${r.L.key}@${r.seg.a}">${SV_PLAY}${fmtT(r.seg.a)}</a><button class="btn small primary" type="button" data-chk>Проверить</button><div class="vk-tq" hidden></div></div>`).join('')}</div>`;
     $('#app').onclick = e => { const b = e.target.closest('[data-chk]'); if (!b) return; const c = b.closest('[data-r]'), r = rows[+c.dataset.r], box = $('.vk-tq', c); box.hidden = false; b.remove(); tCheck(box, r.L, r.j, r.seg, () => viewRev()) };
     scrollTo(0, 0);
   }
@@ -909,7 +913,7 @@ const VK = (() => {
     const head = () => topbar('g-artikel', 'Ошибки · der, die, das');
     const finish = () => {
       const left = artBad(L).length; ARTN = left;
-      $('#app').innerHTML = head() + `<div class="start done"><img src="img/${left ? 'pip_happy' : 'pip_fire'}.webp" alt=""><h2>${left ? 'Осталось ошибок: ' + left : total ? 'Все ошибки исправлены!' : 'Ошибок пока нет'}</h2><p class="muted">${total ? `Исправлено за этот круг: ${fixed} из ${total}.` : 'Слова, где ты ошибся с артиклем, будут собираться здесь.'}</p><div class="btns">${left ? '<button class="btn primary" id="aerr-again">Пройти ошибки ещё раз</button>' : ''}<a class="btn${left ? '' : ' primary'}" href="#g-artikel">К игре</a></div></div>`;
+      $('#app').innerHTML = head() + `<div class="start done"><img src="img/${left ? 'pip_happy' : 'pip_fire'}.webp" alt=""><h2>${left ? 'Осталось ошибок: ' + left : total ? 'Все ошибки исправлены' : 'Ошибок пока нет'}</h2><p class="muted">${total ? `Исправлено за этот круг: ${fixed} из ${total}.` : 'Слова, где ты ошибся с артиклем, будут собираться здесь.'}</p><div class="btns">${left ? '<button class="btn primary" id="aerr-again">Пройти ошибки ещё раз</button>' : ''}<a class="btn${left ? '' : ' primary'}" href="#g-artikel">К игре</a></div></div>`;
       const b = $('#aerr-again'); if (b) b.onclick = () => viewArtErr(); scrollTo(0, 0) };
     if (!list.length) return finish();
     const show = () => {
@@ -926,7 +930,7 @@ const VK = (() => {
         $$('.gopts .opt').forEach((x, j) => { x.classList.add('locked'); if (r.c.includes(j)) x.classList.add('right'); else if (j === oi) x.classList.add('wrong') });
         if (ok) { save('g' + r.i, { done: 1, s: 1, t: 1 }); fixed++ } else if ((r._n = (r._n || 0) + 1) <= 2) list.push(r);
         $('#aerr-w').innerHTML = `<span style="color:${ART_C[art] || 'inherit'}">${art}</span> ${esc(r.t)}`;
-        $('#gfb').innerHTML = `<div class="gfb ${ok ? 'ok' : 'no'}"><img src="img/${ok ? 'pip_happy' : 'pip_sad'}.webp" alt=""><div><b>${ok ? 'Верно! Убрал из ошибок.' : 'Правильно:'}</b> <span lang="de">${art} ${esc(r.t)}</span> · ${esc(r.ru || '')}${ok ? '' : '<div class="e">Слово вернётся в конце круга.</div>'}</div></div>`;
+        $('#gfb').innerHTML = `<div class="gfb ${ok ? 'ok' : 'no'}"><img src="img/${ok ? 'pip_happy' : 'pip_sad'}.webp" alt=""><div><b>${ok ? 'Верно, убрал из ошибок.' : 'Правильно:'}</b> <span lang="de">${art} ${esc(r.t)}</span> · ${esc(r.ru || '')}${ok ? '' : '<div class="e">Слово вернётся в конце круга.</div>'}</div></div>`;
         try { sayWord(art + ' ' + r.t) } catch (e) { }
         const n = $('#gnext'); n.disabled = false; n.focus({ preventScroll: true }) });
       $('#gnext').onclick = () => { i++; show() };
@@ -942,7 +946,7 @@ const VK = (() => {
   let ART_ENTRY = false;
   function artPortionDone(app) {
     const a = artP(), err = ARTN || 0;
-    app.innerHTML = topbar('', 'Der, die, das') + `<div class="start done" id="art-pd"><img src="img/pip_fire.webp" alt=""><h2>Порция на сегодня готова!</h2><p class="muted">Сегодня ${a.n} ${a.n % 10 === 1 && a.n % 100 !== 11 ? 'слово' : a.n % 10 >= 2 && a.n % 10 <= 4 && (a.n % 100 < 12 || a.n % 100 > 14) ? 'слова' : 'слов'}, верно ${a.ok}. Завтра будет новая порция из 10.</p><div class="btns"><button class="btn primary" id="art-more">Ещё 10 слов</button>${err ? `<a class="btn" href="#vk-art">Повторить ошибки · ${err}</a>` : ''}<a class="btn" href="#">Все игры</a></div></div>`;
+    app.innerHTML = topbar('', 'Der, die, das') + `<div class="start done" id="art-pd"><img src="img/pip_fire.webp" alt=""><h2>Порция на сегодня готова</h2><p class="muted">Сегодня ${a.n} ${a.n % 10 === 1 && a.n % 100 !== 11 ? 'слово' : a.n % 10 >= 2 && a.n % 10 <= 4 && (a.n % 100 < 12 || a.n % 100 > 14) ? 'слова' : 'слов'}, верно ${a.ok}. Завтра будет новая порция из 10.</p><div class="btns"><button class="btn primary" id="art-more">Ещё 10 слов</button>${err ? `<a class="btn" href="#vk-art">Повторить ошибки · ${err}</a>` : ''}<a class="btn" href="#">Все игры</a></div></div>`;
     $('#art-more').onclick = () => { const b = artP(); b.goal = b.n + 10; artSave(b); ART_ENTRY = false; dispatchEvent(new HashChangeEvent('hashchange')) };
     scrollTo(0, 0);
   }
@@ -998,7 +1002,7 @@ const VK = (() => {
     $('#app').onclick = e => { const a = e.target.closest('[data-seek]'); if (a && a.closest('#app')) { e.preventDefault(); ytSeek(+a.dataset.seek, L) } };
     draw(); topicList($('#vktl'), L, j); askPip($('#vkask'), L, j); scrollTo(0, 0);
   }
-  const seekBtn = t => `<button class="vk-t" type="button" data-seek="${t | 0}" aria-label="Смотреть с ${fmtT(t)}">▶ ${fmtT(t)}</button>`;
+  const seekBtn = t => `<button class="vk-t" type="button" data-seek="${t | 0}" aria-label="Смотреть с ${fmtT(t)}">${SV_PLAY}${fmtT(t)}</button>`;
   function tabNotes(c, L, j) {
     c.innerHTML = `<div class="vk-sum">${esc(j.summary || '')}</div>
     <div class="sheet vk-notes">${(j.notes || []).map(n => `<section><div class="row between" style="align-items:flex-start;gap:8px"><h3>${esc(n.h)}</h3>${seekBtn(n.t)}</div><p>${esc(n.x)}</p>${(n.ex || []).map(e => `<div class="vk-ex"><div class="grow"><div lang="de"><b>${esc(e.de)}</b></div><div class="small muted">${esc(e.ru)}</div></div>${sayBtn(e.de)}</div>`).join('')}</section>`).join('')}
@@ -1015,7 +1019,7 @@ const VK = (() => {
     c.innerHTML = `<div class="vk-wbar"><div class="tabs" id="vkwv"><button data-v="cards" class="${WTV === 'cards' ? 'on' : ''}">Карточки</button><button data-v="list" class="${WTV === 'list' ? 'on' : ''}">Списком</button></div><span class="small muted">${n} ${ru(n, 'слово', 'слова', 'слов')} из урока</span></div><div id="vkwb"></div>`;
     const body = $('#vkwb', c);
     $('#vkwv', c).onclick = e => { const b = e.target.closest('[data-v]'); if (!b || b.dataset.v === WTV) return; WTV = b.dataset.v; tabWords(c, L, j) };
-    const add = i => { const v = j.vocab[i]; const k = wordAdd(v.de, (j.sents.find(s => s.de.toLowerCase().includes(wNorm(v.de).split(' ')[0])) || {}).de || ''); if (!k) return; W[k].tr = { base: v.de + (v.f ? ' · ' + v.f : ''), tr: v.ru, hint: 'Из видеоурока ' + kLabel(L.key) }; wSave(); const b = $(`[data-add="${i}"]`, body); if (b) { b.textContent = '✓'; b.classList.add('on') } };
+    const add = i => { const v = j.vocab[i]; const k = wordAdd(v.de, (j.sents.find(s => s.de.toLowerCase().includes(wNorm(v.de).split(' ')[0])) || {}).de || ''); if (!k) return; W[k].tr = { base: v.de + (v.f ? ' · ' + v.f : ''), tr: v.ru, hint: 'Из видеоурока ' + kLabel(L.key) }; wSave(); const b = $(`[data-add="${i}"]`, body); if (b) { b.innerHTML = SV_CHK; b.classList.add('on') } };
     if (WTV === 'cards') {
       const exOf = v => j.sents.find(s => s.de.toLowerCase().includes(nw(v.de).split(' ')[0])) || null;
       const items = j.vocab.map((v, i) => { const s = exOf(v); return { i, de: v.de, ru: v.ru, forms: v.f, ex: s ? s.de : '', exru: s ? s.ru : '' } });
@@ -1024,7 +1028,7 @@ const VK = (() => {
         return () => { if (prev) P[id] = Object.assign(prev, { ts: Date.now() }); else P[id] = { done: 0, s: 0, t: 0, ts: Date.now() }; store.set(P); cloudDirty(id) } };
       fcDeck(body, shuf(items), { rate, pool: items, end: (okL, noL, again) => {
         const nNo = noL.length;
-        const end = mkEl(`<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>${nNo ? 'Слова урока выучены' : 'Все слова урока знаешь!'}</h2><p class="muted">${nNo ? 'Трудные слова попадут в «Повтор ошибок», чтобы вернуться к ним позже.' : (wl ? `Дальше все слова уровня ${wl} с повтором по дням.` : 'Слова урока закреплены.')}</p><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знал сразу</span></div><div class="no"><b>${nNo}</b><span>трудных выучил</span></div></div>${hardHtml(noL)}<div class="btns"></div></div>`);
+        const end = mkEl(`<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>${nNo ? 'Слова урока выучены' : 'Все слова урока знаешь'}</h2><p class="muted">${nNo ? 'Трудные слова попадут в «Повтор ошибок», чтобы вернуться к ним позже.' : (wl ? `Дальше все слова уровня ${wl} с повтором по дням.` : 'Слова урока закреплены.')}</p><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знал сразу</span></div><div class="no"><b>${nNo}</b><span>трудных выучил</span></div></div>${hardHtml(noL)}<div class="btns"></div></div>`);
         const bs = $('.btns', end), btn = (t, cls, fn) => { const b = mkEl(`<button class="btn ${cls}" type="button">${t}</button>`); b.onclick = fn; bs.append(b); return b };
         if (nNo) { btn('Закрепить трудные', 'primary', again); const d = btn('Трудные в мой словарь', '', () => { noL.forEach(w => add(w.i)); d.textContent = 'Добавлено в словарь'; d.disabled = true }) }
         else btn('Пройти снова', '', () => tabWords(c, L, j));
@@ -1032,7 +1036,7 @@ const VK = (() => {
       return;
     }
     body.innerHTML = `<p class="small muted" style="margin:0 2px 10px">«+» кладёт слово в «Мой словарь» вместе с переводом.</p>
-    <div class="list" id="vkwl">${j.vocab.map((v, i) => `<div class="dw vk-w" data-i="${i}"><div class="grow"><div class="w" lang="de">${esc(v.de)}${v.f ? ` <span class="muted small">· ${esc(v.f)}</span>` : ''}</div><div class="tr">${esc(v.ru)}</div><div class="ex vk-also" data-w="${esc(nw(v.de))}"></div></div>${sayBtn(v.de)}<button class="iconbtn sm vk-add${inDict(v) ? ' on' : ''}" type="button" data-add="${i}" aria-label="В мой словарь">${inDict(v) ? '✓' : '+'}</button></div>`).join('')}</div>
+    <div class="list" id="vkwl">${j.vocab.map((v, i) => `<div class="dw vk-w" data-i="${i}"><div class="grow"><div class="w" lang="de">${esc(v.de)}${v.f ? ` <span class="muted small">· ${esc(v.f)}</span>` : ''}</div><div class="tr">${esc(v.ru)}</div><div class="ex vk-also" data-w="${esc(nw(v.de))}"></div></div>${sayBtn(v.de)}<button class="iconbtn sm vk-add${inDict(v) ? ' on' : ''}" type="button" data-add="${i}" aria-label="В мой словарь">${inDict(v) ? SV_CHK : SV_PLUS}</button></div>`).join('')}</div>
     <div class="btns" style="margin-top:14px"><button class="btn" id="vkall">Все слова в мой словарь</button><a class="btn" href="#vk-${L.key}-g-pairs">Учить в игре «Пары»</a>${WOF[L.lv] ? `<a class="btn" href="#vk-w-${WOF[L.lv]}">Все слова ${WOF[L.lv]}: карточки</a>` : ''}</div>`;
     body.onclick = e => { const b = e.target.closest('[data-add]'); if (b) add(+b.dataset.add) };
     $('#vkall', body).onclick = () => { j.vocab.forEach((_, i) => add(i)); $('#vkall', body).textContent = 'Добавлено в словарь' };
@@ -1064,7 +1068,7 @@ const VK = (() => {
   }
   function exRow(id, slug, lv, sub) {
     const h = exHref(slug, id); if (!h) return ''; const s = SECS[secIdx(slug)], p = pr(id);
-    const chip = p && p.done ? (p.t ? `<span class="chip ${p.s === p.t ? 'ok' : 'bad'}">${p.s}/${p.t}</span>` : '<span class="chip ok">✓</span>') : '';
+    const chip = p && p.done ? (p.t ? `<span class="chip ${p.s === p.t ? 'ok' : 'bad'}">${p.s}/${p.t}</span>` : `<span class="chip ok vk-gic">${SV_CHK}</span>`) : '';
     return `<a class="item" href="${h}"><img class="ic" src="img/${SICON[s.s] || 'ui_star'}.webp" alt=""><div class="grow"><div class="t">${esc(exTitle(id))}</div><div class="s">${LV[lv] ? LV[lv].code : lv} ${esc(s.exam)} · ${esc(s.name)} · ${esc(sub)}</div></div><div class="r">${chip}</div></a>`;
   }
 
@@ -1101,7 +1105,7 @@ const VK = (() => {
       let nextL = null; if (lkey && BYKEY[lkey]) { save('vw' + lkey, { done: 1, s: 0, t: 0 }); const ls_ = seqOf(BYKEY[lkey]); nextL = ls_[ls_.findIndex(x => x.key === lkey) + 1] || null }
       const img = p === 1 ? 'pip_fire' : good ? 'pip_happy' : 'pip_sad';
       $('#app').innerHTML = topbar(back, esc(title)) + `<div class="start done"><img src="img/${img}.webp" alt=""><h2>${ok} / ${qs.length} · ${pct(ok, qs.length)}%</h2>${stars(ok, qs.length)}
-      <p class="muted">${pass == null ? (wrong.length ? 'Ошибки остаются в повторе, пока не ответишь верно два раза подряд.' : 'Без ошибок!') : good ? (p === 1 ? 'Без единой ошибки! Зачёт.' : 'Зачёт! Ошибки ниже, их можно повторить.') : `До зачёта нужно ${Math.round(pass * 100)} %. Посмотри объяснения ниже и попробуй ещё раз.`}</p>
+      <p class="muted">${pass == null ? (wrong.length ? 'Ошибки остаются в повторе, пока не ответишь верно два раза подряд.' : 'Без ошибок') : good ? (p === 1 ? 'Без единой ошибки, зачёт.' : 'Зачёт. Ошибки ниже, их можно повторить.') : `До зачёта нужно ${Math.round(pass * 100)} %. Посмотри объяснения ниже и попробуй ещё раз.`}</p>
       ${lkey ? `<p class="small vk-okline">Урок засчитан: видео и урок отмечены как пройденные.${nextL && nextL.lv !== 'GR' ? ` Урок ${nextL.no} открыт.` : ''}</p>` : ''}
       <div class="btns">${nextL ? `<a class="btn go" href="#vk-${nextL.key}">Урок ${nextL.no}${IC.chev}</a>` : ''}${wrong.length ? `<button class="btn primary" id="vkr">Повторить ошибки · ${wrong.length}</button>` : ''}<button class="btn" id="vka">Ещё раз</button>${good && doneHref ? `<a class="btn go" href="#${doneHref}">${doneLabel}${IC.chev}</a>` : `<a class="btn" href="#${back}">Готово</a>`}</div></div>
       ${wrong.length ? `<div class="sec-title">${whereTitle || 'Где это объясняют'}</div><div class="list">${wrong.map(q => whereRow(q)).join('')}</div>` : ''}`;
@@ -1136,7 +1140,7 @@ const VK = (() => {
   }
   function feedback(box, ok, extra, why) {
     const pip = ok ? (STREAK >= 4 ? 'pip_fire' : 'pip_happy') : 'pip_sad';
-    $('.vkfb', box).innerHTML = `<div class="gfb ${ok ? 'ok' : 'no'}"><img src="img/${pip}.webp" alt=""><div><b>${ok ? (STREAK >= 4 ? `Серия ${STREAK + 1}!` : 'Верно!') : 'Не совсем.'}</b> ${extra || ''}${why ? `<div class="e">${esc(why)}</div>` : ''}</div></div>`;
+    $('.vkfb', box).innerHTML = `<div class="gfb ${ok ? 'ok' : 'no'}"><img src="img/${pip}.webp" alt=""><div><b>${ok ? (STREAK >= 4 ? `Серия ${STREAK + 1}!` : 'Верно.') : 'Не совсем.'}</b> ${extra || ''}${why ? `<div class="e">${esc(why)}</div>` : ''}</div></div>`;
   }
   /* собери предложение: плитки → строка */
   function tokens(s) { return s.replace(/\s+/g, ' ').trim().split(' ') }
@@ -1200,7 +1204,7 @@ const VK = (() => {
     const errs = openErr(key ? key + '.' : '');
     const qs = [];
     for (const [id] of errs.slice(0, 20)) { const d = id.indexOf('.'), k = id.slice(0, d), it = id.slice(d + 1); const L = BYKEY[k]; if (!L || !L.has) continue; try { const lvd = await lvLoad(L.lv); const j = lvd[k]; const q = j && itemQ(k, j, it, lvd); if (q) qs.push(q) } catch (e) { } }
-    if (!qs.length) { $('#app').innerHTML = topbar(key ? 'vk-' + key + '~games' : 'vk', 'Повтор ошибок') + `<div class="empty"><img src="img/pip_fire.webp" alt=""><p>Ошибок для повтора нет. Так держать!</p></div>`; scrollTo(0, 0); return }
+    if (!qs.length) { $('#app').innerHTML = topbar(key ? 'vk-' + key + '~games' : 'vk', 'Повтор ошибок') + `<div class="empty"><img src="img/pip_fire.webp" alt=""><p>Ошибок для повтора нет</p></div>`; scrollTo(0, 0); return }
     runQuiz({ title: key ? 'Ошибки · урок ' + kLabel(key) : 'Повтор ошибок', back: key ? 'vk-' + key + '~games' : 'vk', qs: shuf(qs), intro: `Ошибка уходит из списка после двух верных ответов подряд. Сейчас в повторе: ${errs.length}.`, onEnd: () => viewErrors(key) });
   }
 
@@ -1218,7 +1222,7 @@ const VK = (() => {
       const p = s / t, img = p === 1 ? 'pip_fire' : p >= .6 ? 'pip_happy' : 'pip_sad';
       const others = GAMES.filter(g => g.k !== gk && g.need(j) && !(gameP(key, g.k) && gameP(key, g.k).t));
       const nx = others[0];
-      box.innerHTML = `<div class="start done"><img src="img/${img}.webp" alt=""><h2>${s} / ${t}</h2>${stars(s, t)}<p class="muted">${note || (p === 1 ? 'Чисто!' : 'Ошибки попали в повтор.')}</p>
+      box.innerHTML = `<div class="start done"><img src="img/${img}.webp" alt=""><h2>${s} / ${t}</h2>${stars(s, t)}<p class="muted">${note || (p === 1 ? 'Ни одной ошибки.' : 'Ошибки попали в повтор.')}</p>
       <div class="btns">${nx ? `<a class="btn primary" href="#vk-${key}-g-${nx.k}">Дальше: ${nx.n}</a>` : `<a class="btn primary" href="#vk-${key}-test">Мини-тест урока</a>`}<button class="btn" id="vkag">Ещё раз</button><a class="btn" href="#${back}">Все игры</a></div></div>`;
       $('#vkag').onclick = () => runGame(key, gk); scrollTo(0, 0);
     };
@@ -1303,7 +1307,7 @@ const VK = (() => {
     const V = j.vocab.map((v, i) => [v, i]), others = [...j.vocab, ...Object.values(lvd).flatMap(x => x.vocab || [])];
     let left = 60, s = 0, n = 0, cur = null, timer = 0, best = gameP(key, 'speed');
     const next = () => { const [v, i] = V[Math.random() * V.length | 0]; const truth = Math.random() < .5; let ruw = v.ru; if (!truth) { const o = decoys(v, j.vocab, others, 3, 'ru'); ruw = o[Math.random() * o.length | 0] || v.ru; if (ruw === v.ru) cur = null } cur = { v, i, truth: ruw === v.ru ? true : truth, ruw }; $('#vkw1', box).textContent = v.de; $('#vkw2', box).textContent = ruw; $('#vkw1', box).parentElement.classList.remove('ok', 'no') };
-    box.innerHTML = `<div class="gcard vk-speed"><div class="row between"><span class="vk-timer" id="vkt1">60</span><span class="tiny muted">${best && best.t ? 'рекорд ' + best.s : 'отвечай быстро'}</span><span class="vk-score" id="vksc">0</span></div><div class="vk-pair"><div class="gword" id="vkw1" lang="de">…</div><div class="vk-eq">=</div><div class="gword sm" id="vkw2">…</div></div><div class="btns"><button class="btn vk-no" id="vkno">✗ Неверно <kbd>←</kbd></button><button class="btn go" id="vkyes">✓ Верно <kbd>→</kbd></button></div></div><p class="tiny muted" style="text-align:center;margin-top:10px">Ошибки попадают в повтор. Время пошло сразу.</p>`;
+    box.innerHTML = `<div class="gcard vk-speed"><div class="row between"><span class="vk-timer" id="vkt1">60</span><span class="tiny muted">${best && best.t ? 'рекорд ' + best.s : 'отвечай быстро'}</span><span class="vk-score" id="vksc">0</span></div><div class="vk-pair"><div class="gword" id="vkw1" lang="de">…</div><div class="vk-eq">=</div><div class="gword sm" id="vkw2">…</div></div><div class="btns"><button class="btn vk-no" id="vkno">${SV_X}Неверно <kbd>←</kbd></button><button class="btn go" id="vkyes">${SV_CHK}Верно <kbd>→</kbd></button></div></div><p class="tiny muted" style="text-align:center;margin-top:10px">Ошибки попадают в повтор. Время пошло сразу.</p>`;
     const answer = yes => { if (!cur || left <= 0) return; const ok = yes === cur.truth; n++; if (ok) s++; tick(ok); mark(key + '.v' + cur.i, ok); $('#vksc', box).textContent = s; const pe = $('#vkw1', box).parentElement; pe.classList.add(ok ? 'ok' : 'no'); setTimeout(next, ok ? 120 : 650) };
     $('#vkyes', box).onclick = () => answer(true); $('#vkno', box).onclick = () => answer(false);
     document.onkeydown = e => { if (e.key === 'ArrowRight') answer(true); else if (e.key === 'ArrowLeft') answer(false) };
@@ -1341,7 +1345,7 @@ const VK = (() => {
     rows.sort((a, b) => b[2].length - a[2].length);
     $('#app').innerHTML = topbar('vk', 'Темы грамматики') + `<p class="small muted" style="margin:0 2px 12px">Тема связывает уроки, где её объясняют, и задания экзамена, где она нужна.</p>
     <div class="search" style="margin-bottom:12px">${SRCH}<input id="vkq" type="search" placeholder="Например: Perfekt, Passiv, Dativ" autocomplete="off"></div><div class="list" id="vktl"></div>`;
-    const draw = () => { const v = ($('#vkq').value || '').trim().toLowerCase(); $('#vktl').innerHTML = rows.filter(([t, T]) => !v || (T[0] + ' ' + T[1]).toLowerCase().includes(v)).map(([t, T, ls, ne]) => { const d = ls.filter(([L]) => passed(L.key)).length; return `<a class="item" href="#vk-g-${t}"><div class="grow"><div class="t">${esc(T[1])}</div><div class="s">${esc(T[0])}</div></div><div class="r"><span class="chip">${ls.length} ${ru(ls.length, 'урок', 'урока', 'уроков')}</span>${ne ? `<span class="chip blue">${ne} в экзамене</span>` : ''}${d ? `<span class="chip ok">✓ ${d}</span>` : ''}</div></a>` }).join('') || '<p class="muted small">Ничего не нашлось.</p>' };
+    const draw = () => { const v = ($('#vkq').value || '').trim().toLowerCase(); $('#vktl').innerHTML = rows.filter(([t, T]) => !v || (T[0] + ' ' + T[1]).toLowerCase().includes(v)).map(([t, T, ls, ne]) => { const d = ls.filter(([L]) => passed(L.key)).length; return `<a class="item" href="#vk-g-${t}"><div class="grow"><div class="t">${esc(T[1])}</div><div class="s">${esc(T[0])}</div></div><div class="r"><span class="chip">${ls.length} ${ru(ls.length, 'урок', 'урока', 'уроков')}</span>${ne ? `<span class="chip blue">${ne} в экзамене</span>` : ''}${d ? `<span class="chip ok vk-gic">${SV_CHK}${d}</span>` : ''}</div></a>` }).join('') || '<p class="muted small">Ничего не нашлось.</p>' };
     $('#vkq').oninput = draw; draw(); scrollTo(0, 0);
   }
   function viewTag(t) {
@@ -1420,7 +1424,7 @@ const VK = (() => {
     hero.replaceWith(hd);
     { const wl = wcLast(), wb = mkEl(`<a class="vk-wcb" href="${wcHref()}"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Учи слова по карточкам</div><div class="s"><span data-n>Слова от A0 до C1</span></div></div><span class="btn small go">${wl ? 'Продолжить ' + wl : 'Начать'}</span></a>`);
       hd.after(wb); wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0), el = $('[data-n]', wb); if (n && el) el.textContent = `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')} от A0 до C1` }).catch(() => { }) }
-    const SEC = { 'Уровень': ['Готовлюсь к экзамену', 'Задания как на настоящем экзамене. Выбери свой уровень.'], 'Игры': ['Игры', 'Артикли, слова и слух за пару минут.'] };
+    const SEC = { 'Уровень': ['Готовлюсь к экзамену', 'Задания как на настоящем экзамене. Выбери свой уровень.'], 'Игры': ['Игры', 'Артикли, слова и слух за пару минут'] };
     $$('#app > .sec-title').forEach(el => { const x = SEC[el.textContent.trim()]; if (x) el.outerHTML = `<div class="vk-sec"><h2>${x[0]}</h2><p>${x[1]}</p></div>` });
     $$('#app .lvl[href^="#lv-"]:not(.wide) .tiny').forEach(t => { const b = $('b', t); if (b) t.innerHTML = `<b>${esc(b.textContent)}</b><span>упр.</span>` });
     $$('#app .lvl[href^="#lv-"]:not(.wide) .code').forEach(c => { const k = c.textContent.trim().toLowerCase(); if (/^[ab][12]$/.test(k)) c.innerHTML = `<img class="vk-lc" src="img/lc_${k}.webp" alt="${k.toUpperCase()}">` });
@@ -1428,10 +1432,10 @@ const VK = (() => {
   function homeTile() {
     auInstall(); queueMicrotask(() => { try { homeHead() } catch (e) { } });
     const tile = (L, d, all) => { const pct = all ? Math.round(d / all * 100) : 0;
-      return `<a class="vk-bn" href="#vk${L ? '-' + L.key : ''}"><div class="k">${nf(all || 399)} видеоуроков · A00–C1</div><div class="t">Немецкий за <em>50 уроков</em></div><div class="s">${L ? `Продолжить: урок ${kLabel(L.key)} · ${esc(L.title)}` : 'Видео, конспект, игры и тест к каждому уроку'}</div><div class="rw"><span class="cta">${IC.play}${L ? 'Смотреть' : 'Начать'}</span>${d ? `<div class="pr"><i><b style="width:${pct}%"></b></i><small>пройдено ${nf(d)} из ${nf(all)}</small></div>` : ''}</div><img src="img/vk_bn_fg.webp" alt=""></a>${L ? `<a class="tiny" href="#vk" style="grid-column:1/-1;display:inline-block;margin:0 2px">Все уровни курса →</a>` : ''}` };
+      return `<a class="vk-bn" href="#vk${L ? '-' + L.key : ''}"><div class="k">${nf(all || 399)} видеоуроков · A00–C1</div><div class="t">Немецкий за 50 уроков</div><div class="s">${L ? `Продолжить: урок ${kLabel(L.key)} · ${esc(L.title)}` : 'Видео, конспект, игры и тест к каждому уроку'}</div><div class="rw"><span class="cta">${IC.play}${L ? 'Смотреть' : 'Начать'}</span>${d ? `<div class="pr"><i><b style="width:${pct}%"></b></i><small>пройдено ${nf(d)} из ${nf(all)}</small></div>` : ''}</div><img src="img/vk_bn_fg.webp" alt=""></a>${L ? `<a class="tiny" href="#vk" style="grid-column:1/-1;display:inline-block;margin:0 2px">Все уровни курса →</a>` : ''}` };
     const draw = () => { const el = $('#vkhome'); if (!el || !IX) return; const lk = lastKey(); el.innerHTML = tile(lk && BYKEY[lk], IX.lessons.filter(x => passed(x[0])).length, IX.lessons.length) };
     load().then(draw).catch(() => { });
-    return `<div class="vk-sec"><h2>Учу язык с нуля</h2><p>Видеоуроки от A00 до C1 с вопросами и тестами.</p></div><div id="vkhome" class="levels">${tile(null, 0, 0)}</div>`;
+    return `<div class="vk-sec"><h2>Учу язык с нуля</h2><p>Видеоуроки от A00 до C1 с вопросами и тестами</p></div><div id="vkhome" class="levels">${tile(null, 0, 0)}</div>`;
   }
   /* подходящий урок по теме: главный тег, ближе к уровню задания, с данными */
   /* урок грамматики по теме: где этот пункт объясняют (tg в конспекте), сначала уроки, где тема главная; короче отрывок — точнее */
@@ -1480,7 +1484,7 @@ const VK = (() => {
           <div class="vp-subs empty"><div class="vp-line"></div></div>
           <div class="vp-bar"><div class="vp-seek" role="slider" aria-label="Перемотка отрывка" tabindex="0"><div class="track"><div class="fill"></div></div><div class="knob"></div></div>
             <div class="vp-row"><button type="button" data-a="play" aria-label="Пуск или пауза">${vIc(VIC.play)}</button><button type="button" data-a="back" aria-label="Назад на 10 секунд">${vIc(VIC.back)}</button><button type="button" data-a="fwd" aria-label="Вперёд на 10 секунд">${vIc(VIC.fwd)}</button><span class="vp-time">0:00</span><span class="vp-sp"></span><button type="button" data-a="subs" aria-label="Субтитры" aria-pressed="true">${vIc(VIC.sub)}</button><button type="button" data-a="fs" aria-label="На весь экран">${vIc(VIC.fs)}</button></div></div></div>
-        <div class="vk-gvo" hidden><img src="img/pip_happy.webp" alt=""><b>Тема разобрана!</b><span>В уроке ещё ${rest} мин: примеры и упражнения.</span><div class="btns"><a class="btn small primary" href="#vk-${L.key}@${fr.b | 0}" data-vko="${L.key}">Смотреть урок дальше</a><button class="btn small" type="button" data-again>Ещё раз</button></div></div></div>
+        <div class="vk-gvo" hidden><img src="img/pip_happy.webp" alt=""><b>Тема разобрана</b><span>В уроке ещё ${rest} мин: примеры и упражнения.</span><div class="btns"><a class="btn small primary" href="#vk-${L.key}@${fr.b | 0}" data-vko="${L.key}">Смотреть урок дальше</a><button class="btn small" type="button" data-again>Ещё раз</button></div></div></div>
         <div class="vk-gvr"><span class="tiny muted">Отрывок ${fmtT(fr.a)}–${fmtT(fr.b)} из урока ${kLabel(L.key)}</span><a class="vk-gvm" href="#vk-${L.key}@${fr.a | 0}" data-vko="${L.key}">Открыть урок целиком →</a></div>`;
       miniPlayer(v, L, fr); setTimeout(() => v.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
     });
@@ -1696,7 +1700,7 @@ const VK = (() => {
   /* «О слове»: всё, что сайт знает о слове, без ИИ (на GitHub-хостинге его нет) */
   function wordSheet(w) {
     const m = wMeta(w), yt = w.lv && w.t != null ? ytAt(w.lv, w.t) : '';
-    const ov = mkEl(`<div class="vk-ws" role="dialog" aria-modal="true"><div class="vk-wsb"><button class="iconbtn vk-wsx" type="button" aria-label="Закрыть">✕</button>
+    const ov = mkEl(`<div class="vk-ws" role="dialog" aria-modal="true"><div class="vk-wsb"><button class="iconbtn vk-wsx" type="button" aria-label="Закрыть">${SV_X}</button>
       ${wImg(w)}<div class="fc-w" lang="de">${wDe(w.de)} <button class="vk-say sm" type="button" data-sw aria-label="Озвучить"><img src="img/ui_say.webp" alt=""></button></div>
       <div class="vk-wst">${esc(w.ru)}</div>
       <div class="vk-wsm">${[POSN[w.pos], m].filter(Boolean).map(esc).join(' · ')}</div>
@@ -1765,7 +1769,7 @@ const VK = (() => {
       if (fm) { const inp = $('input', fm); inp.addEventListener('keydown', e => e.stopPropagation()); inp.addEventListener('pointerdown', e => e.stopPropagation());
         fm.onsubmit = e => { e.preventDefault(); e.stopPropagation(); if (busy || cd !== card) return; const v = inp.value.trim(); if (!v) { inp.focus(); return }
           const ok = typOk(v, w, dir), vd = $('.vk-verd', cd); inp.blur();
-          vd.className = 'vk-verd ' + (ok ? 'ok' : 'bad'); vd.innerHTML = ok ? 'Верно!' : `Ты написал: <s>${esc(v)}</s>`;
+          vd.className = 'vk-verd ' + (ok ? 'ok' : 'bad'); vd.innerHTML = ok ? 'Верно' : `Ты написал: <s>${esc(v)}</s>`;
           if (ok) { cd.flip(); busy = true; setTimeout(() => { busy = false; if (cd === card) answer(true) }, 1100) } else answer(false) };
         if (hover) setTimeout(() => { if (cd === card && !cd.classList.contains('flip')) inp.focus({ preventScroll: true }) }, 60) }
       bind(cd) }
@@ -1964,7 +1968,7 @@ const VK = (() => {
       scrollTo(0, 0) };
     const finish = () => { document.onkeydown = null;
       $('#app').innerHTML = head + `<div class="start done"><img src="img/${okN === qs.length ? 'pip_fire' : 'pip_happy'}.webp" alt=""><h2>${okN} из ${qs.length} верно</h2>
-        ${bad.length ? `<p class="muted">Эти слова вернутся в карточках сегодня:</p><div class="vk-gbad">${bad.map(w => `<div><b lang="de">${wDe(w.de)}</b><span>${esc(w.ru)}</span></div>`).join('')}</div>` : '<p class="muted">Ни одной ошибки!</p>'}
+        ${bad.length ? `<p class="muted">Эти слова вернутся в карточках сегодня:</p><div class="vk-gbad">${bad.map(w => `<div><b lang="de">${wDe(w.de)}</b><span>${esc(w.ru)}</span></div>`).join('')}</div>` : '<p class="muted">Ни одной ошибки</p>'}
         <div class="btns"><a class="btn primary" href="#vk-w-gap" data-again>Ещё 10</a><a class="btn" href="#vk-w">К карточкам</a></div></div>`;
       $('[data-again]').onclick = e => { e.preventDefault(); runGap() } };
     show();
@@ -1991,7 +1995,7 @@ const VK = (() => {
     const loop = async my => { while (on && my === run && location.hash === H) { const w = L[k]; paint(); auWarm(L.slice(k + 1, k + 3).flatMap(x => [x.de, x.ex]));
         card.classList.add('say1'); await sayP(w.de); if (my !== run || !on) return; await wait(700); if (my !== run || !on) return;
         card.classList.remove('say1'); card.classList.add('say2'); await sayP(w.ex); if (my !== run || !on) return; await wait(1300); if (my !== run || !on) return;
-        if (k >= L.length - 1) { on = false; paint(); $('.vk-lsh', box).textContent = 'Круг прослушан. Нажми ▶, чтобы послушать ещё раз.'; k = 0; return } k++ } };
+        if (k >= L.length - 1) { on = false; paint(); $('.vk-lsh', box).textContent = 'Круг прослушан, можно послушать ещё раз'; k = 0; return } k++ } };
     const play = v => { on = v; run++; paint(); if (on) loop(run); else { try { AU.el && AU.el.pause() } catch (e) { } try { AU.src && AU.src.stop() } catch (e) { } } };
     bp.onclick = () => play(!on);
     $('[data-n]', box).onclick = () => { k = (k + 1) % L.length; play(on) };
@@ -2043,13 +2047,22 @@ const VK = (() => {
       return () => { if (prev) P[id] = Object.assign(prev, { ts: Date.now() }); else P[id] = { done: 0, s: 0, t: 0, ts: Date.now() }; store.set(P); cloudDirty(id) } };
     fcDeck($('#vkfc'), round, { rate, pool: all, end: (okL, hardL, again) => {
       const nH = hardL.length, left = all.filter(isDue).length + (lv ? all.filter(w => !wst(w)).length : 0);
-      const end = mkEl(`<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>${nH ? 'Все слова круга выучены' : 'Все слова круга знаешь!'}</h2><p class="muted">${sdNext(sdGet()) ? 'Через 15 минут загляни в быстрый повтор новых слов, потом ещё раз через час. Завтра они вернутся в карточках.' : nH ? 'Трудные слова покажу завтра, потом через 3 дня, неделю и дальше. Так они уходят в долгую память.' : 'Знакомые слова вернутся через несколько дней, чтобы не забылись.'}</p><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знал сразу</span></div><div class="no"><b>${nH}</b><span>трудных выучил</span></div></div>${hardHtml(hardL)}<div class="btns"></div></div>`);
+      const end = mkEl(`<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>${nH ? 'Все слова круга выучены' : 'Все слова круга знаешь'}</h2><p class="muted">${sdNext(sdGet()) ? 'Через 15 минут загляни в быстрый повтор новых слов, потом ещё раз через час. Завтра они вернутся в карточках.' : nH ? 'Трудные слова покажу завтра, потом через 3 дня, неделю и дальше. Так они уходят в долгую память.' : 'Знакомые слова вернутся через несколько дней, чтобы не забылись.'}</p><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знал сразу</span></div><div class="no"><b>${nH}</b><span>трудных выучил</span></div></div>${hardHtml(hardL)}<div class="btns"></div></div>`);
       const bs = $('.btns', end), add = (t, cls, fn) => { const b = mkEl(`<button class="btn ${cls}" type="button">${t}</button>`); b.onclick = fn; bs.append(b) };
       if (left) add('Следующие карточки', 'primary', () => runWC(lv)); if (nH) add('Закрепить трудные', left ? '' : 'primary', again);
       bs.append(mkEl(`<a class="btn" href="#${back}">${lv ? 'Все слова ' + lv : 'К уровням'}</a>`)); return end } });
   }
 
   /* ---------- styles ---------- */
+  /* 03.12 unslop: тексты из index.html без восклицательных знаков и символ ✓ в чипах как иконка */
+  { const TX = { 'Раздел пройден!': 'Раздел пройден', 'Ошибок нет. Так держать!': 'Ошибок нет', 'Готово!': 'Готово', 'Без единой ошибки!': 'Без единой ошибки',
+      'Все карточки пройдены!': 'Все карточки пройдены', 'Верно!': 'Верно.', 'Все карточки знаешь!': 'Все карточки знаешь', 'Знаешь все карточки круга!': 'Знаешь все карточки круга', 'Привет! Я Пип': 'Привет, я Пип' };
+    const fix = root => { if (!root || root.nodeType !== 1) return; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const chk = []; let n;
+      while ((n = tw.nextNode())) { const t = n.nodeValue, k = t.trim(); if (TX[k]) n.nodeValue = t.replace(k, TX[k]); else if (k === '✓' && n.parentElement && n.parentElement.classList.contains('chip')) chk.push(n) }
+      chk.forEach(x => { const sp = x.parentElement; sp.classList.add('vk-gic'); sp.innerHTML = SV_CHK }) };
+    const mo = new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(fix) });
+    const go = () => { const a = document.getElementById('app'); if (!a) return; fix(a); mo.observe(a, { childList: true, subtree: true }) };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go() }
   const css = `
 #app .vk-qk{margin-top:12px}#app .vk-qk.on{background:#e3f4e8;box-shadow:inset 0 0 0 2px var(--ok),0 4px 0 var(--ok-edge)}#app div.vk-qk{opacity:.75}
 #app .vk-top{margin-top:12px;padding:14px 16px 12px;border-radius:20px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}
@@ -2524,7 +2537,31 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 .vk-lk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0}
 .vk-ll{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:12px;background:var(--panel);text-decoration:none;color:var(--text);font-size:14px;font-weight:650;box-shadow:0 2px 0 var(--line)}
 .vk-ll .vk-lvb{min-width:30px;height:30px;font-size:12px;border-radius:9px}
-.vk-cont .t{font-weight:780}`;
+.vk-cont .t{font-weight:780}
+/* ---------- 03.12 unslop: без капса с разрядкой, без вечной анимации, без свечения и цветных градиентов на плашках ---------- */
+.vk-gi{width:1em;height:1em;flex:none;vertical-align:-.14em}.btn .vk-gi,.vk-t .vk-gi,.vk-gic .vk-gi{margin-right:4px}.vk-gic{display:inline-flex;align-items:center;gap:2px}.vk-gic .vk-gi{margin-right:0}
+.vk-tdot .vk-gi{width:15px;height:15px;vertical-align:0}.vk-stars .vk-gi{width:15px;height:15px;margin-right:1px}.vk-wsx .vk-gi{width:18px;height:18px}
+.sec-title,#app .sec-title{text-transform:none;letter-spacing:0;font-size:16px;font-weight:800;color:var(--text)}
+#app .vk-gapc .vk-ask,#app .fc-card .vk-ask{text-transform:none;letter-spacing:0;font-size:15px;font-weight:750}
+#app .vk-dmh{text-transform:none;letter-spacing:0;font-size:14px;font-weight:800}
+.vk-gck{text-transform:none;letter-spacing:0;font-size:13px}
+.vk-cn span,.lvl:not(.wide) .tiny span{text-transform:none;letter-spacing:0;font-size:12px;font-weight:700}
+.vk-cnt .k{text-transform:none;letter-spacing:0;font-size:14px}
+.vk-bn .k,#app .vk-bn .k,#app .vk-bn:not(.vk-grb) .k{text-transform:none;letter-spacing:0;font-size:14px;font-weight:750}
+.vk-num small{text-transform:none;letter-spacing:0;font-family:inherit;font-size:12px;font-weight:750}
+.vp-nxl{text-transform:none;letter-spacing:0;font-size:13px}
+.hero img,.vk-hdt>img{animation:none}
+#app .item.vk-blk{background:#1c1b19;box-shadow:inset 0 0 0 1.5px #b98a2a,0 4px 0 #000}#app .item.vk-blk::before{content:none;animation:none}
+#app .item.vk-blk.done{background:#1a8a4a;box-shadow:0 4px 0 #0c4c29}
+.vk-ne{background:#1c1b19}
+#app .vk-hd{background:#ffd447}
+#app .vk-wcb{background:#bdeed5}
+#app .item.vk-wfeat{background:#b3caff}
+#app .vk-gx{background:#e6eefd}
+.bar>i{background:#ffc21a}
+.vk-dl{background:color-mix(in srgb,var(--c) 82%,#fff)}
+.xtile[style*="--c"],.lvl[href^="#lv-"]:not(.wide){background:color-mix(in srgb,var(--c) 82%,#fff)!important}
+`;
   const st = document.createElement('style'); st.id = 'vk-css'; st.textContent = css; (document.body || document.head).append(st);
   addEventListener('DOMContentLoaded', () => { if (document.body && st.parentNode !== document.body) document.body.append(st) });
 
@@ -2570,7 +2607,7 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
   }
   function accViewNick() {
     const L = nicks(), cl = ACC.claim;
-    $('#app').innerHTML = `<div class="hero"><img src="img/pip_normal.webp" alt="Пип"><div class="grow"><h1>Привет! Я Пип</h1><div class="say" style="margin-top:8px">${cl ? (/^[A-Za-z0-9_-]{2,20}$/.test(cl) ? `Теперь профиль защищается паролем. Придумай пароль для «${esc(cl)}» и нажми «Создать профиль». Прогресс с этого устройства сохранится.` : `Ники теперь только латиницей. Придумай новый ник и пароль, прогресс «${esc(cl)}» с этого устройства перейдёт к нему.`) : 'Войди по нику и паролю. Новый здесь? Придумай ник и пароль и нажми «Создать профиль». Прогресс сохраняется в облаке, его видно на любом устройстве.'}</div></div></div>
+    $('#app').innerHTML = `<div class="hero"><img src="img/pip_normal.webp" alt="Пип"><div class="grow"><h1>Привет, я Пип</h1><div class="say" style="margin-top:8px">${cl ? (/^[A-Za-z0-9_-]{2,20}$/.test(cl) ? `Теперь профиль защищается паролем. Придумай пароль для «${esc(cl)}» и нажми «Создать профиль». Прогресс с этого устройства сохранится.` : `Ники теперь только латиницей. Придумай новый ник и пароль, прогресс «${esc(cl)}» с этого устройства перейдёт к нему.`) : 'Войди по нику и паролю. Новый здесь? Придумай ник и пароль и нажми «Создать профиль». Прогресс сохраняется в облаке, его видно на любом устройстве.'}</div></div></div>
   <form class="nickform" id="nf" autocomplete="on">
     <div><label class="flabel" for="nk">Ник</label><input class="field" id="nk" name="username" autocomplete="username" maxlength="20" placeholder="Латиницей, например: anna_b1" autocapitalize="off" spellcheck="false" lang="en" value="${cl && /^[A-Za-z0-9_-]{2,20}$/.test(cl) ? esc(cl) : ''}"></div>
     <div><label class="flabel" for="pw">Пароль</label><input class="field" id="pw" name="password" type="password" autocomplete="current-password" maxlength="100" placeholder="Не меньше 4 символов" enterkeyhint="go"></div>
