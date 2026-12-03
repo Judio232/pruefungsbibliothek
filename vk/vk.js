@@ -1699,6 +1699,34 @@ const VK = (() => {
   const goalGet = () => { let g = {}; try { g = JSON.parse(LS.get('dv_goal') || '{}') || {} } catch (e) { } const td = today();
     if (g.d !== td) { g = { d: td, n: 0, st: g.last >= td - 1 ? g.st || 0 : 0, last: g.last || 0 } } return g };
   const goalAdd = () => { const g = goalGet(); g.n++; if (g.n === GOAL) { g.st = (g.last === g.d - 1 ? g.st || 0 : 0) + 1; g.last = g.d } LS.set('dv_goal', JSON.stringify(g)); return g };
+  /* 03.12: нижнее меню на телефоне. Пип по центру продолжает учёбу с того места, где остановился; на Пипе число слов к повторению, у «Главной» серия дней */
+  const NAV_SHOW = /^(|me|dict|vk|vk-w|lv-[a-z0-9]+|s-\d+)$/, NAV_LEARN = /^#(e-\d+-\d+|vk-w-[A-Za-z0-9]+-go|vk-(?!w-)[A-Z0-9]+_\d+|g-[a-z]+)$/;
+  let NAV, NAV_DUE = 0, NAV_DT = 0;
+  const navGo = () => { const h = LS.get('dv_lastlearn'); return h && NAV_LEARN.test(h) ? h : wcHref() };
+  const navExam = () => { const el = $('#app .vk-sec'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) };
+  function navDraw() {
+    if (!NAV) {
+      NAV = document.createElement('nav'); NAV.className = 'vk-nav'; NAV.setAttribute('aria-label', 'Разделы');
+      NAV.innerHTML = `<a class="vk-nt" data-t="home" href="#"><span class="vk-ni"><img src="img/ui_home.webp" alt=""><span class="vk-nfi" hidden><img src="img/pip_fire.webp" alt=""><b></b></span></span>Главная</a>`
+        + `<a class="vk-nt" data-t="exam" href="#"><span class="vk-ni"><img src="img/lc_b1.webp" alt=""></span>Экзамен</a>`
+        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить: продолжить с того места, где остановился"><span class="vk-nfb"><img src="img/pip_happy.webp" alt=""><b class="vk-nbd" hidden></b></span>Учить</a>`
+        + `<a class="vk-nt" data-t="vk" href="#vk"><span class="vk-ni"><img src="img/ic_pipbook.webp" alt=""></span>Курс</a>`
+        + `<a class="vk-nt" data-t="me" href="#me"><span class="vk-ni"><img src="img/ui_profile.webp" alt=""></span>Профиль</a>`;
+      document.body.appendChild(NAV);
+      $('[data-t="home"]', NAV).onclick = e => { e.preventDefault(); if (location.hash.length > 1) location.hash = ''; else scrollTo({ top: 0, behavior: 'smooth' }) };
+      $('[data-t="exam"]', NAV).onclick = e => { e.preventDefault(); if (location.hash.length > 1) { location.hash = ''; setTimeout(navExam, 350) } else navExam() };
+      $('[data-t="go"]', NAV).onclick = e => { e.preventDefault(); location.hash = navGo() };
+    }
+    const h = location.hash.slice(1), show = !!NICK && NAV_SHOW.test(h);
+    NAV.hidden = !show; document.body.classList.toggle('vk-hasnav', show); if (!show) return;
+    const t = h === '' ? 'home' : /^(lv-|s-)/.test(h) ? 'exam' : h === 'vk' ? 'vk' : h === 'me' ? 'me' : h === 'vk-w' || h === 'dict' ? 'go' : '';
+    $$('[data-t]', NAV).forEach(a => { const on = a.dataset.t === t; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
+    const g = goalGet(), st = g.last >= today() - 1 ? g.st || 0 : 0, fi = $('.vk-nfi', NAV); fi.hidden = !st; $('b', fi).textContent = st;
+    const bd = $('.vk-nbd', NAV); bd.hidden = !NAV_DUE; bd.textContent = NAV_DUE > 99 ? '99+' : NAV_DUE;
+    if (Date.now() - NAV_DT > 20000) { NAV_DT = Date.now(); wcDueTotal().then(n => { if (n !== NAV_DUE) { NAV_DUE = n; navDraw() } }) }
+  }
+  addEventListener('hashchange', () => { if (NAV_LEARN.test(location.hash)) LS.set('dv_lastlearn', location.hash); navDraw() });
+  setTimeout(navDraw, 600);
   const flameHtml = g => `<span class="vk-fl${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%" title="Дневная цель: ${GOAL} верных карточек"><img src="img/pip_fire.webp" alt=""><b>${Math.min(g.n, GOAL)}/${GOAL}</b></span>`;
   const ARR_L = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg>';
   const ARR_R = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg>';
@@ -2573,6 +2601,30 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 .vk-lk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0}
 .vk-ll{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:12px;background:var(--panel);text-decoration:none;color:var(--text);font-size:14px;font-weight:650;box-shadow:0 2px 0 var(--line)}
 .vk-ll .vk-lvb{min-width:30px;height:30px;font-size:12px;border-radius:9px}
+.vk-nav{display:none}
+@media(max-width:640px){
+.vk-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:flex-end;padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid rgba(28,27,25,.08)}
+.vk-nav[hidden]{display:none}
+#app .vk-sec{scroll-margin-top:12px}
+body.vk-hasnav #app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.vk-nav a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0;font-family:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;font-weight:800;line-height:1.1;color:#8a8a84;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.vk-ni{position:relative;display:grid;place-items:center;width:44px;height:36px}
+.vk-ni>img{width:32px;height:32px;object-fit:contain;filter:grayscale(1);opacity:.5;transition:filter .2s,opacity .2s,transform .2s}
+.vk-nav a.on{color:#1e1e1e}
+.vk-nav a.on .vk-ni>img{filter:none;opacity:1;transform:translateY(-1px)}
+.vk-nav a:focus-visible{outline:2.5px solid #2f6fdf;outline-offset:2px;border-radius:12px}
+.vk-nfi{position:absolute;top:-5px;right:-8px;display:flex;align-items:center;gap:1px;padding:1px 5px 1px 2px;border-radius:10px;background:#fff;box-shadow:0 0 0 1.5px #ffe0c7;color:#d9601a;font-size:11.5px;font-weight:900}
+.vk-nfi[hidden]{display:none}
+.vk-nfi img{width:15px;height:15px;object-fit:contain}
+.vk-nf{color:#d6392a!important}
+.vk-nfb{position:relative;display:grid;place-items:center;width:62px;height:62px;margin-top:-30px;border-radius:50%;background:#e8432f;box-shadow:0 4px 0 #b02a1a,0 0 0 4px #fff}
+.vk-nfb>img{width:48px;height:48px;object-fit:contain}
+.vk-nf:active .vk-nfb{transform:translateY(3px);box-shadow:0 1px 0 #b02a1a,0 0 0 4px #fff}
+.vk-nbd{position:absolute;top:-4px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#1e1e1e;color:#fff;font-size:12px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff}
+.vk-nbd[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.vk-ni>img{transition:none}}
+}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
