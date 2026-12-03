@@ -1704,8 +1704,8 @@ const VK = (() => {
     const pickDir = it => { const m = wcMode(); if (m !== 'mix') return m; if (!it.seen) return 'de';
       let d = Math.random() < .5 ? 'de' : 'ru'; if (d === lastDir && streak >= 2) d = d === 'de' ? 'ru' : 'de'; return d };
     const deSide = w => { const m = wMeta(w); return `<div class="fc-w" lang="de">${wDe(w.de)}</div>${m ? `<div class="fc-q" lang="de">${esc(m)}</div>` : ''}<button class="spk vk-spk" type="button" data-sw><img src="img/ui_say.webp" alt="">Озвучить</button>` };
-    const swh = () => { const n = +LS.get('dv_swh') || 0; return n >= SWH_N ? '' : `<div class="vk-swh" aria-hidden="true"><div class="l">${ARR_L}<span>Если не знал</span><b>${hover ? 'нажми ←' : 'смахни влево'}</b></div><div class="r">${ARR_R}<span>Если знал</span><b>${hover ? 'нажми →' : 'смахни вправо'}</b></div></div>` };
-    const tools = `<div class="vk-ftools"><button class="vk-ftb" type="button" data-book aria-label="О слове">${IC_BOOK}<span>О слове</span></button></div>`;
+    const swh = () => '';
+    const tools = '';  /* «О слове» скрыта 03.12: на карточке и так всё видно */
     const face = (w, dir) => { const ex = w.ex ? `<div class="vk-fex"><div lang="de"><span>${exDe(w)}</span> <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${exRu(w)}</div></div>` : '';
       /* пример на лицевой стороне: немецкий при «немецкий → русский», русский при обратном направлении */
       const exF = dir === 'ru' ? (w.exru ? `<div class="vk-fex vk-fexf"><div class="muted">${exRu(w)}</div></div>` : '') : (w.ex ? `<div class="vk-fex vk-fexf"><div lang="de">${exDe(w)}</div></div>` : '');
@@ -1856,6 +1856,7 @@ const VK = (() => {
       const w = cand[i]; wPre(cand.slice(i + 1, i + 3));
       S.innerHTML = `<div class="vk-pkc" tabindex="0">${wImg(w)}<div class="fc-w" lang="de">${wDe(w.de)} <button class="vk-say sm" type="button" data-sw aria-label="Озвучить"><img src="img/ui_say.webp" alt=""></button></div><div class="fc-r">${esc(w.ru)}</div>${w.ex ? `<div class="vk-fex"><div lang="de">${exDe(w)}</div></div>` : ''}<div class="fc-tag" aria-hidden="true"></div></div>`;
       const c = $('.vk-pkc', S); $('[data-sw]', c).onclick = e => { e.stopPropagation(); sayWord(w.de) };
+      if (LS.get('dv_wcau') !== '0') setTimeout(() => { if (c.isConnected && !c.classList.contains('out')) sayWord(w.de) }, 220);
       c.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { id: e.pointerId, y: e.clientY, dy: 0 }; try { c.setPointerCapture(e.pointerId) } catch (er) { } c.classList.add('drag') });
       c.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; drag.dy = e.clientY - drag.y; c.style.transform = `translateY(${drag.dy}px)`; const t = $('.fc-tag', c);
         c.classList.toggle('lean-ok', drag.dy < -24); c.classList.toggle('lean-no', drag.dy > 24); t.textContent = drag.dy < 0 ? 'Учить' : 'Уже знаю'; t.style.opacity = Math.min(1, Math.max(0, (Math.abs(drag.dy) - 24) / 60)) });
