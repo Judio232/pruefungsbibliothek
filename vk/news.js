@@ -46,7 +46,7 @@ window.VKNEWS = (() => {
   const app = () => Q('#app');
   const top = (back, title) => typeof topbar === 'function' ? topbar(back, title) : `<div class="top"><a class="iconbtn" href="#${back}" aria-label="Назад">${I.back}</a><div class="ttl">${title}</div></div>`;
   const chip = t => { const c = TOP[t] || ['Новости', '#eee', '#555']; return `<span class="nw-tp" style="--b:${c[1]};--f:${c[2]}">${E(c[0])}</span>` };
-  const lvBar = (lv, cls = '') => `<div class="nw-lvs ${cls}" role="radiogroup" aria-label="Уровень">${LVS.map(l => `<button type="button" role="radio" aria-checked="${l === lv}" class="nw-lv${l === lv ? ' on' : ''}" data-lv="${l}" style="--c:${LVBG[l]}"><b>${l}</b><small>${LVN[l]}</small></button>`).join('')}</div>`;
+  const lvBar = (lv, cls = '') => `<div class="nw-lvs ${cls}" role="radiogroup" aria-label="Уровень">${LVS.map(l => `<button type="button" role="radio" aria-checked="${l === lv}" class="nw-lv${l === lv ? ' on' : ''}" data-lv="${l}"><b>${l}</b><small>${LVN[l]}</small></button>`).join('')}</div>`;
   const onLv = (root, fn) => QQ('.nw-lv', root).forEach(b => b.onclick = () => { if (b.dataset.lv === curLv()) return; setLv(b.dataset.lv); fn() });
   const loading = () => { const a = app(); if (a) a.innerHTML = top('', 'Новости') + `<div class="nw-empty"><img src="img/pip_normal.webp" alt=""><p>Пип несёт свежую газету…</p></div>` };
   const fail = () => { const a = app(); if (a) a.innerHTML = top('', 'Новости') + `<div class="nw-empty"><img src="img/pip_sad.webp" alt=""><p>Новости не загрузились. Проверь интернет и обнови страницу.</p></div>` };
@@ -56,14 +56,13 @@ window.VKNEWS = (() => {
   async function viewDay(d) {
     const ix = await idx(); d = d || ix.latest; const J = await day(d); const lv = curLv();
     const days = (ix.days || []).map(x => x.d || x).filter(x => x !== d).slice(0, 7);
-    const isNew = d === ix.latest, isToday = d === todayIso();
-    const cards = J.items.map((it, i) => {
+        const cards = J.items.map((it, i) => {
       const l = pickLv(it), L = it.lv[l], r = res(d, it.id, l);
       const badge = r ? `<span class="nw-done${r[0] === r[1] ? ' ok' : ''}">${I.chk}${r[0]}/${r[1]}</span>` : `<span class="nw-go">${I.chev}</span>`;
       return `<a class="nw-card" href="#vk-news-${d}-${it.id}">${it.img ? `<img class="nw-th" src="${E(it.img)}" alt="" loading="lazy">` : `<div class="nw-n">${i + 1}</div>`}<div class="grow"><div class="nw-meta">${chip(it.topic)}${l !== lv ? `<span class="nw-tp" style="--b:#eee;--f:#555">${l}</span>` : ''}</div><div class="nw-ct" lang="de">${E(L.t)}</div><div class="nw-cr">${E(it.ru)}</div></div>${badge}</a>`
     }).join('');
     app().innerHTML = top('', 'Новости') + `
-      <div class="nw-hero"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><div class="nw-k">${isToday ? 'Сегодня' : isNew ? 'Свежий выпуск' : 'Архив'} · ${dLong(d)}</div><h1>Новости на немецком</h1><p>${J.items.length} ${ru(J.items.length, 'короткая новость', 'короткие новости', 'коротких новостей')}. Текст под твой уровень, слова и вопросы как на экзамене.</p></div></div>
+      <header class="nw-mast" lang="de"><div class="nw-mt"><span>Nachrichten für Deutschlernende</span><span>Wochenausgabe</span></div><h1>Pips Wochenblatt</h1><div class="nw-ml"><span>Ausgabe ${Math.max(1, (ix.days || []).length - (ix.days || []).findIndex(x => (x.d || x) === d))}</span><span>${dDe(d)}</span></div></header>
       ${lvBar(lv)}
       <div class="nw-list">${cards}</div>
       ${days.length ? `<div class="sec-title">Прошлые выпуски</div><div class="nw-days">${days.map(x => `<a class="nw-day" href="#vk-news-${x}">${dShort(x)}</a>`).join('')}${d !== ix.latest ? `<a class="nw-day on" href="#vk-news">Свежий выпуск</a>` : ''}</div>` : ''}
@@ -177,24 +176,25 @@ window.VKNEWS = (() => {
     const f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap'; document.head.append(f);
     const s = document.createElement('style'); s.id = 'nw-css';
     s.textContent = `
-.nw-hero{display:flex;align-items:center;gap:16px;margin-top:6px;padding:18px;border-radius:24px;background:#fff8df;box-shadow:inset 0 0 0 2px #f1e3ae}
-.nw-hero img{width:88px;height:88px;flex:none;object-fit:contain}
-.nw-hero h1{margin:2px 0 0;font:800 clamp(24px,5vw,32px)/1.05 Nunito,system-ui,sans-serif;letter-spacing:-.03em;text-wrap:balance}
-.nw-hero p{margin:6px 0 0;font-size:15px;line-height:1.4;color:#5b5446}
-.nw-k{font-size:13px;font-weight:800;color:#8a6a00}
-.nw-k::first-letter{text-transform:uppercase}
-.nw-lvs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
-.nw-lv{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 4px 8px;border:0;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--line);cursor:pointer;font-family:Nunito,system-ui,sans-serif;color:var(--text);-webkit-tap-highlight-color:transparent;transition:transform .08s}
-.nw-lv b{font-size:19px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
-.nw-lv small{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.nw-lv.on{background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.12),0 3px 0 rgba(0,0,0,.14)}
-.nw-lv.on small{color:rgba(0,0,0,.62)}
-.nw-lv:active{transform:translateY(2px)}
-.nw-lvs.mini{grid-template-columns:repeat(4,auto);justify-content:start;gap:6px;margin:12px 0 0}
-.nw-lvs.mini .nw-lv{flex-direction:row;padding:5px 12px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--line)}
-.nw-lvs.mini .nw-lv b{font-size:14px}.nw-lvs.mini .nw-lv small{display:none}
-.nw-lvs.mini .nw-lv.on{box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
-.nw-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.nw-mast,.nw-h,.nt-mast,.nt-h,.nw-ct{font-variant-numeric:lining-nums}
+.nw-mast{margin-top:8px;text-align:center;color:#1c1b19}
+.nw-mt,.nw-ml{display:flex;justify-content:space-between;gap:10px;font:600 12.5px/1.2 "Source Serif 4",Georgia,serif;font-variant-caps:all-small-caps;letter-spacing:.1em}
+.nw-mt{color:#6f695e}
+.nw-mast h1{margin:6px 0 0;padding-bottom:8px;font:800 clamp(36px,8.4vw,58px)/1 "Playfair Display",Georgia,serif;letter-spacing:-.01em;border-bottom:3px double #1c1b19}
+.nw-ml{padding:7px 0;border-bottom:1px solid #1c1b19}
+.nw-lvs{display:flex;padding:8px 0 6px;border-bottom:1px solid #1c1b19}
+.nw-lv{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 4px;border:0;background:none;cursor:pointer;color:#8a8478;font:400 23px/1.1 "Playfair Display",Georgia,serif;-webkit-tap-highlight-color:transparent}
+#app .nw-lv{background:none;box-shadow:none;border-radius:0;min-height:0;margin:0;font-variant-numeric:lining-nums}
+.nw-lv+.nw-lv{border-left:1px solid var(--line)}
+.nw-lv b{font-weight:inherit;padding:0 2px 3px;border-bottom:3px solid transparent}
+.nw-lv.on{color:#1c1b19;font-weight:800}.nw-lv.on b{border-color:#c4161c}
+.nw-lv small{visibility:hidden;font:600 12px/1 "Source Serif 4",Georgia,serif;font-variant-caps:all-small-caps;letter-spacing:.1em;color:#6f695e;white-space:nowrap}
+.nw-lv.on small{visibility:visible}
+.nw-lv:hover:not(.on){color:#1c1b19}
+.nw-lvs.mini{justify-content:flex-start;margin-top:10px;padding:0;border-bottom:0}
+.nw-lvs.mini .nw-lv{flex:0 0 auto;padding:0 12px;font-size:18px}.nw-lvs.mini .nw-lv:first-child{padding-left:0}
+.nw-lvs.mini small{display:none}
+.nw-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .nw-card{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 12px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);text-decoration:none;color:inherit;transition:transform .08s}
 .nw-card:active{transform:translateY(2px)}
 .nw-n{flex:none;align-self:flex-start;width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:var(--panel-2);font:900 16px/1 Nunito,system-ui,sans-serif;color:var(--muted)}
@@ -270,7 +270,7 @@ window.VKNEWS = (() => {
 .nt-h{margin-top:6px;font:700 clamp(19px,4.2vw,24px)/1.15 "Playfair Display",Georgia,serif;text-wrap:balance}
 .nt-ru{margin-top:6px;font:italic 400 14.5px/1.4 "Source Serif 4",Georgia,serif;color:#4a463f}
 .nt-more{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:4px;font-size:13.5px;color:#6f695e}.nt-more b{color:#1c1b19}.nt-more svg{width:16px;height:16px}
-@media (max-width:520px){.nt{padding:10px 14px 14px}.nt-body{flex-direction:column;gap:10px}.nt-img{width:100%;max-width:none}.nw-w{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.nw-w span{grid-column:1}.nw-w .nw-add{grid-column:2;grid-row:1/3}.nw-th{width:84px;min-height:84px}.nw-hero{padding:14px;gap:12px}.nw-hero img{width:64px;height:64px}.nw-lv small{font-size:10.5px}#app .nw-text.gcard{font-size:17.5px;text-align:left}}
+@media (max-width:520px){.nt{padding:10px 14px 14px}.nt-body{flex-direction:column;gap:10px}.nt-img{width:100%;max-width:none}.nw-w{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.nw-w span{grid-column:1}.nw-w .nw-add{grid-column:2;grid-row:1/3}.nw-th{width:84px;min-height:84px}.nw-lv{font-size:20px}.nw-lv small{font-size:10.5px;letter-spacing:.06em}#app .nw-text.gcard{font-size:17.5px;text-align:left}}
 @media (prefers-reduced-motion:reduce){.nw-card,.nw-o,.nw-lv,.nw-tile{transition:none}}`;
     document.head.append(s);
   }
