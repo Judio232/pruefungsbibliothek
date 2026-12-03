@@ -1965,7 +1965,7 @@ const VK = (() => {
       NAV = document.createElement('nav'); NAV.className = 'vk-nav'; NAV.setAttribute('aria-label', 'Разделы');
       NAV.innerHTML = `<a class="vk-nt" data-t="home" href="#"><span class="vk-ni"><img src="img/ui_home.webp" alt=""><span class="vk-nfi" hidden><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1.5c1 3.6 3.6 5.4 5.6 8.2 1.9 2.6 3.4 5.3 3.4 8.6 0 5-4 8.7-9 8.7s-9-3.7-9-8.7c0-3.4 1.6-6 3.3-7.9.3 1.9 1.2 3.2 2.5 3.8C8.6 9.3 10 5.2 12 1.5z"/></svg><b></b></span></span>Главная</a>`
         + `<a class="vk-nt" data-t="games" href="#"><span class="vk-ni"><img src="img/ui_games.webp" alt=""></span>Игры</a>`
-        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить: продолжить с того места, где остановился"><span class="vk-nfb"><img src="img/pip_nav.webp" alt=""><b class="vk-nbd" hidden></b></span><span class="vk-nfl">Учить</span></a>`
+        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить: продолжить с того места, где остановился"><span class="vk-nfb"><img src="img/pip_nav.webp?v=1203e" alt=""><b class="vk-nbd" hidden></b></span><span class="vk-nfl">Учить</span></a>`
         + `<a class="vk-nt" data-t="vk" href="#vk"><span class="vk-ni"><img src="img/ic_pipbook.webp" alt=""></span>Курс</a>`
         + `<a class="vk-nt" data-t="news" href="#vk-news"><span class="vk-ni"><img src="img/ui_news.webp" alt=""></span>Новости</a>`;
       document.body.appendChild(NAV);
@@ -3062,6 +3062,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app .kbd-hint,#app .fc-hint,#app .th-hint,#app p.tiny.muted[hidden]{display:none!important}
 /* 03.12: логотип JudioDeutsch слева в шапке */#app .vk-hd .vk-hdt{justify-content:flex-start}#app .vk-logo{margin-right:auto;display:flex;align-items:center;min-width:0}#app .vk-logo img{height:46px;width:auto;max-width:100%;display:block}
 #app .vk-exsay{display:inline-grid;place-items:center;width:28px;height:28px;margin:-4px 0 -6px 2px;padding:0;border:0;border-radius:8px;background:none;color:#1e1e1e;vertical-align:middle;cursor:pointer}#app .vk-exnw{white-space:nowrap}#app .vk-exsay:hover{background:#f1ece2}#app .vk-exsay svg{width:16px;height:16px}#app p.small.muted[hidden]{display:none!important}
+/* 03.12: видеоплашка на широком экране: фон-сцена уходит в тёмный плавно, без вертикального шва */@media(min-width:641px){#app .vk-bn:not(.vk-grb){background:#1c1b19}#app .vk-bn:not(.vk-grb)::before{content:"";position:absolute;top:0;right:0;bottom:0;aspect-ratio:728/520;background:url(img/vk_bn_bg.webp) center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 22%,#000 50%);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 22%,#000 50%);pointer-events:none}#app .vk-bn:not(.vk-grb)>:not(img){position:relative;z-index:2}}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
