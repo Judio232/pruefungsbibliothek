@@ -3118,6 +3118,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #vk-ob .ob-tim.wide{width:min(260px,70vw)}
 @media(prefers-reduced-motion:reduce){#vk-ob .ob-body.in-r,#vk-ob .ob-body.in-l,#vk-ob .ob-pip{animation:none}}
 /* 03.12: плашка «2000 самых частых слов» пока скрыта; у кнопки «Начать» первого экрана нет рамки фокуса при открытии */#app .vk-top{display:none!important}#vk-ob .ob-next:focus:not(:focus-visible){outline:none}
+/* 03.12: «Слушать в дороге» пока скрыто */#app a.item[href="#vk-w-radio"]{display:none!important}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
