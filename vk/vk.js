@@ -87,17 +87,32 @@ const VK = (() => {
   function vkToast(t) { let el = document.getElementById('vktoast'); if (!el) { el = document.createElement('div'); el.id = 'vktoast'; el.className = 'vk-toast'; document.body.append(el) } el.textContent = t; el.classList.add('on'); clearTimeout(vkToast.t); vkToast.t = setTimeout(() => el.classList.remove('on'), 2200) }
   const noVoice = () => vkToast('Для этого текста озвучки пока нет');
   const AU_RATE = .9;   /* скорость озвучки: голос Piper записан в быстром темпе, для ученика замедляем без изменения высоты */
+  /* 03.12: громкость озвучки выравнивается: отдельные слова в паках записаны на ~6 дБ тише предложений.
+     Каждая запись доводится до одной средней громкости речи (−22 дБFS по активной части), сверху ограничитель от перегруза */
+  const AU_T = -22;
+  function auLevel(ab) {
+    const x = ab.getChannelData(0), n = 480; let s = 0, c = 0, pk = 0;
+    for (let i = 0; i + n <= x.length; i += n) { let e = 0; for (let j = i; j < i + n; j++) { const v = x[j]; e += v * v; const a = v < 0 ? -v : v; if (a > pk) pk = a } e /= n; if (e > 3.16e-5) { s += e; c++ } }
+    if (!c) return 1; let g = Math.pow(10, (AU_T - 10 * Math.log10(s / c)) / 20); g = Math.min(4, Math.max(.6, g)); if (pk && pk * g > 1.2) g = Math.max(.6, 1.2 / pk); return g;
+  }
+  function auOut() { if (!AU.lim) { const l = AU.ctx.createDynamicsCompressor(); l.threshold.value = -3; l.knee.value = 0; l.ratio.value = 20; l.attack.value = .002; l.release.value = .12; l.connect(AU.ctx.destination); AU.lim = l } return AU.lim }
+  function auRoute() {
+    if (AU.g) return true; if (!AU.ctx || !AU.el || AU.ctx.state !== 'running') return false;
+    try { const sn = AU.ctx.createMediaElementSource(AU.el), g = AU.ctx.createGain(); sn.connect(g); g.connect(auOut()); AU.g = g } catch (e) { AU.g = null } return !!AU.g;
+  }
   function pipSay(t, orig, rate) {
     orig = Date.now() - (AU.sayClick || 0) < 900 ? noVoice : () => { };   /* голос браузера не используем; «озвучки нет» — только на нажатие кнопки озвучки, не на автоозвучку в играх */
     const k = auKey(t), my = ++AU.n;
     try { if (!AU.ctx) AU.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (AU.ctx.state === 'suspended') AU.ctx.resume() } catch (e) { return orig(t) }
     if (window.speechSynthesis) speechSynthesis.cancel(); try { AU.src && AU.src.stop() } catch (e) { } try { AU.el && AU.el.pause() } catch (e) { }
     if (!AU.el) { try { AU.el = new Audio(); AU.el.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; const pr0 = AU.el.play(); if (pr0 && pr0.catch) pr0.catch(() => { }) } catch (e) { AU.el = null } }
-    const viaBuffer = (buf, r) => new Promise((ok, no) => AU.ctx.decodeAudioData(buf.slice(r[1], r[1] + r[2]), ok, no)).then(ab => { if (my !== AU.n) return; const sn = AU.ctx.createBufferSource(); sn.buffer = ab; sn.playbackRate.value = rate || AU_RATE; sn.connect(AU.ctx.destination); sn.start(); AU.src = sn });
+    const viaBuffer = (buf, r) => new Promise((ok, no) => AU.ctx.decodeAudioData(buf.slice(r[1], r[1] + r[2]), ok, no)).then(ab => { if (my !== AU.n) return; const sn = AU.ctx.createBufferSource(); sn.buffer = ab; sn.playbackRate.value = rate || AU_RATE; const gn = AU.ctx.createGain(); gn.gain.value = auLevel(ab); sn.connect(gn); gn.connect(auOut()); sn.start(); AU.src = sn });
     const viaAudio = (buf, r) => { const a = AU.el; if (!a) return Promise.reject(0);
       if (AU.url) URL.revokeObjectURL(AU.url); AU.url = URL.createObjectURL(new Blob([buf.slice(r[1], r[1] + r[2])], { type: 'audio/mpeg' }));
       a.src = AU.url; a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true; a.defaultPlaybackRate = rate || AU_RATE; a.playbackRate = rate || AU_RATE;
-      return a.play() };
+      const seg = buf.slice(r[1], r[1] + r[2]);
+      const lv = auRoute() ? new Promise(ok => { try { AU.ctx.decodeAudioData(seg, ab => ok(auLevel(ab)), () => ok(1)) } catch (e) { ok(1) } }) : Promise.resolve(1);
+      return lv.then(g => { if (my !== AU.n) return; if (AU.g) AU.g.gain.value = g; return a.play() }) };
     const go = () => { const r = AU.idx && AU.idx[k]; if (!r) return orig(t);
       auPack(r[0]).then(buf => { if (my !== AU.n) return; return viaAudio(buf, r).catch(() => viaBuffer(buf, r)) }).catch(() => { if (my === AU.n) orig(t) }) };
     AU.idx ? go() : auIdx().then(go);
