@@ -1448,7 +1448,7 @@ const VK = (() => {
       return `<a class="vk-bn" href="#vk${L ? '-' + L.key : ''}"><div class="k">${nf(all || 399)} видеоуроков · A00–C1</div><div class="t">Немецкий за 50 уроков</div><div class="s">${L ? `Продолжить: урок ${kLabel(L.key)} · ${esc(L.title)}` : 'Видео, конспект, игры и тест к каждому уроку'}</div><div class="rw"><span class="cta">${IC.play}${L ? 'Смотреть' : 'Начать'}</span>${d ? `<div class="pr"><i><b style="width:${pct}%"></b></i><small>пройдено ${nf(d)} из ${nf(all)}</small></div>` : ''}</div><picture><source media="(max-width:640px)" srcset="img/vk_bn_fgm.webp"><img src="img/vk_bn_fg.webp" alt=""></picture></a>${L ? `<a class="tiny" href="#vk" style="grid-column:1/-1;display:inline-block;margin:0 2px">Все уровни курса →</a>` : ''}` };
     const draw = () => { const el = $('#vkhome'); if (!el || !IX) return; const lk = lastKey(); el.innerHTML = tile(lk && BYKEY[lk], IX.lessons.filter(x => passed(x[0])).length, IX.lessons.length) };
     load().then(draw).catch(() => { });
-    return `<div class="vk-sec"><h2>Учу язык с нуля</h2><p>Видеоуроки от A00 до C1 с вопросами и тестами</p></div><div id="vkhome" class="levels">${tile(null, 0, 0)}</div>${window.VKNEWS ? VKNEWS.tile() : ''}`;
+    return `<div class="vk-sec"><h2>Учу язык с нуля</h2><p>Видеоуроки от A00 до C1 с вопросами и тестами</p></div><div id="vkhome" class="levels">${tile(null, 0, 0)}</div>${window.VKNEWS ? `<div class="vk-sec vk-newsec"><h2>Новости</h2><p>Свежие новости на немецком под твой уровень</p></div>` + VKNEWS.tile() : ''}`;
   }
   /* подходящий урок по теме: главный тег, ближе к уровню задания, с данными */
   /* урок грамматики по теме: где этот пункт объясняют (tg в конспекте), сначала уроки, где тема главная; короче отрывок — точнее */
@@ -2833,6 +2833,8 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app .vk-hd .vk-ava>img{width:40px;height:40px}
 #app .vk-hd .vk-ava:active{box-shadow:0 1px 0 rgba(120,84,0,.28)}
 #app .vk-hdt>.grow{text-align:right}
+#app .vk-newsec{margin-top:28px}
+#app .vk-hdt>.grow{order:1}#app .vk-hdt>.vk-hdb{order:2}#app .vk-hdt>.vk-ava{order:3}
 .vk-avf{position:absolute;right:-10px;top:-16px;width:30px;height:37px;display:grid;place-items:center;pointer-events:none}
 .vk-avf img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 1.5px 0 rgba(0,0,0,.12))}
 .vk-avf b{position:relative;margin-top:11px;color:#7a3000;font-size:13px;font-weight:900;line-height:1}
