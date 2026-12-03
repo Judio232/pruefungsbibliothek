@@ -2770,6 +2770,11 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app .vk-wkb{height:8px;margin:7px 0 5px;border-radius:4px;background:var(--line);overflow:hidden}
 #app .vk-wkb i{display:block;height:100%;border-radius:4px}
 .vk-nfl{white-space:nowrap}
+.vk-nav .vk-nfi{top:-6px;right:-12px;gap:2px;height:22px;padding:0 7px 0 4px;border-radius:11px;background:#1e1e1e;color:#fff;box-shadow:0 0 0 2px #fff;font-size:12px;line-height:22px}
+.vk-nav .vk-nfi img{width:14px;height:14px}
+.vk-nav{justify-content:space-between;padding-left:14px;padding-right:14px}
+.vk-nav a{flex:0 0 auto;min-width:48px}
+.vk-nav a .vk-ni>img[src*="ic_pipbook"]{width:30px;height:30px}
 #app .vk-hd .vk-hdb{position:relative}
 #app .vk-hdc{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#1e1e1e;color:#fff;font-size:12px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff}
 #app .vk-rd{display:flex;flex-direction:column;gap:14px}
