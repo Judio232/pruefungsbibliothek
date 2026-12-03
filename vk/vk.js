@@ -318,6 +318,31 @@ const VK = (() => {
     ${has.length >= 5 ? `<div class="sec-title">Итог</div><a class="item vk-blk vk-fin${fin && fin.done ? ' done' : ''}" href="#vk-${lv}-final"><img class="ic" src="img/ui_win.webp" alt=""><div class="grow"><div class="t">Итоговый тест уровня ${lv}</div><div class="s">30 вопросов по всему уровню, сначала из твоих ошибок · зачёт 75 %</div></div><div class="r">${fin && fin.t ? `<span class="chip ${fin.done ? 'ok' : 'bad'}">${pct(fin.s, fin.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}`;
     scrollTo(0, 0);
   }
+  const SND = (() => {
+    let ac = null, last = 0, mute = 0;
+    const on = () => { try { return localStorage.getItem('dv_snd') !== '0' } catch (e) { return true } };
+    const ctx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A() } if (ac.state === 'suspended') ac.resume(); return ac };
+    const tone = (f, t0, dur, type, vol, f2) => { const c = ctx(); if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+      o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05) };
+    const S = {
+      tap: () => tone(700, 0, .05, 'sine', .035),
+      right: () => { tone(880, 0, .14, 'triangle', .13); tone(1318.5, .08, .3, 'triangle', .13); tone(2637, .08, .22, 'sine', .025) },
+      wrong: () => { tone(330, 0, .13, 'triangle', .12, 300); tone(247, .11, .24, 'triangle', .12, 220) },
+      win: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { tone(f, i * .09, i === 3 ? .6 : .18, 'triangle', .12); if (i === 3) tone(2093, .3, .45, 'sine', .03) }),
+      lose: () => [440, 392, 349.2].forEach((f, i) => tone(f, i * .14, .26, 'triangle', .08))
+    };
+    return { on, set(v) { try { localStorage.setItem('dv_snd', v ? '1' : '0') } catch (e) { } },
+      play(n) { if (!on() || !S[n] || mute > performance.now()) return; if (n === 'win' || n === 'lose') mute = performance.now() + 400; const t = performance.now(); if (n === 'tap' && t - last < 80) return; last = t; try { S[n]() } catch (e) { } } };
+  })();
+  /* верно/ошибка: ловим появление классов right/wrong на вариантах ответа. Массовая проверка (больше 3 сразу) звучит итогом в afterEx */
+  { let q = null; const flush = () => { const { w, n } = q; q = null; if (n > 3) return; SND.play(w ? 'wrong' : 'right') };
+    new MutationObserver(ms => { for (const m of ms) { const el = m.target, old = m.oldValue || ''; if (!el.classList) continue;
+      const gr = el.classList.contains('right') && !/(^|\s)right(\s|$)/.test(old), gw = el.classList.contains('wrong') && !/(^|\s)wrong(\s|$)/.test(old);
+      if (!gr && !gw) continue; if (!q) { q = { r: 0, w: 0, n: 0 }; setTimeout(flush, 40) } q.n++; if (gr) q.r++; if (gw) q.w++ } })
+      .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+    document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.po,.opt,button,.vk-nav a,.vk-mc,.sg,.vk-ibtn,[role="button"]'); if (b && !b.closest('[data-say],.vk-say,.vk-spk,[aria-label^="Озвучить"]') && !b.disabled) SND.play('tap') }, true) }
   const LVC = { A00: ['#22a88f', '#17806c'], A0: ['#3fae39', '#2e8729'], A1: ['#6fa312', '#55800a'], A2: ['#e0a414', '#b5820c'], B1: ['#2a93c8', '#1f73a0'], B2: ['#4a6fe6', '#3654bb'], C1: ['#7c57e0', '#5f40b5'], GR: ['#ee8420', '#c36a12'] };
   const SV_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', SV_LK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>', SV_GO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z" fill="#fff" stroke="none"/></svg>';
   function islCoin(L, next, n, w) {
@@ -886,6 +911,7 @@ const VK = (() => {
     };
     const fin = () => {
       const good = ok / qs.length >= PASS, nx = nextOf(L);
+      SND.play(good ? 'win' : 'lose');
       saveBest('vq' + L.key, ok, qs.length, PASS);
       if (good) { save('vw' + L.key, { done: 1, s: 0, t: 0 }); const wb = $('#vkw'); if (wb) wBtn(wb, L.key) }
       const ks = [...new Set(wrong.map(segOfQ).filter(k => k >= 0))].sort((a, b) => a - b);
@@ -1131,6 +1157,7 @@ const VK = (() => {
       const lkey = pid && pid.startsWith('vq') && pass != null && good ? pid.slice(2) : null;
       let nextL = null; if (lkey && BYKEY[lkey]) { save('vw' + lkey, { done: 1, s: 0, t: 0 }); const ls_ = seqOf(BYKEY[lkey]); nextL = ls_[ls_.findIndex(x => x.key === lkey) + 1] || null }
       const img = p === 1 ? 'pip_fire' : good ? 'pip_happy' : 'pip_sad';
+      SND.play(pass == null ? (p >= .7 ? 'win' : 'lose') : good ? 'win' : 'lose');
       $('#app').innerHTML = topbar(back, esc(title)) + `<div class="start done"><img src="img/${img}.webp" alt=""><h2>${ok} / ${qs.length} · ${pct(ok, qs.length)}%</h2>${stars(ok, qs.length)}
       <p class="muted">${pass == null ? (wrong.length ? 'Ошибки остаются в повторе, пока не ответишь верно два раза подряд.' : 'Без ошибок') : good ? (p === 1 ? 'Без единой ошибки, зачёт.' : 'Зачёт. Ошибки ниже, их можно повторить.') : `До зачёта нужно ${Math.round(pass * 100)} %. Посмотри объяснения ниже и попробуй ещё раз.`}</p>
       ${lkey ? `<p class="small vk-okline">Урок засчитан: видео и урок отмечены как пройденные.${nextL && nextL.lv !== 'GR' ? ` Урок ${nextL.no} открыт.` : ''}</p>` : ''}
@@ -1483,6 +1510,7 @@ const VK = (() => {
   function grFor(t) { const r = (BYTAG[t] || []).filter(([L]) => L.has && L.lv === 'GR').sort((a, b) => a[1] - b[1] || a[0].no - b[0].no)[0]; return r ? r[0] : null }
   /* после проверки задания: неверные пропуски → тема → урок; для текстов — грамматика текста */
   async function afterEx(s, r, box) {
+    { const nr = $$('#app .right').length, nw = $$('#app .wrong').length; SND.play(!nr && !nw ? 'win' : nw / Math.max(nr, 1) <= .4 ? 'win' : 'lose') }
     logE('ex', { i: r && r.i, r: $$('#app .right').length, w: $$('#app .wrong').length });
     if (!box) return;
     let grd; try { await load(); await examLoad(); grd = await lvLoad('GR') } catch (e) { return }
@@ -1605,8 +1633,10 @@ const VK = (() => {
     const box = mkEl(`<div class="vk-p2wrap"><div class="vk-p2"><div class="av"><img src="img/pip_happy.webp" alt=""></div><div class="grow"><b>${esc(NICK)}</b><span>${sync ? esc(sync.textContent) : ''}</span><div class="ch">${lvl ? `<i>${lvl}</i>` : ''}${wl ? `<i>${nf(wl)} ${ru(wl, 'слово', 'слова', 'слов')}</i>` : ''}${st ? `<i>${st} ${ru(st, 'день', 'дня', 'дней')} подряд</i>` : ''}</div></div></div>
       <div id="p2exw">${exH()}</div>
       <div class="vk-p2c"><div class="h"><b>Эта неделя</b><span><img src="img/ui_flame.webp" alt="">${st} ${ru(st, 'день', 'дня', 'дней')}</span></div><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>${days}</div></div>
-      <div class="sec-title">Награды</div><div class="vk-p2a">${aw.map(([on, ic, t, s2]) => `<div class="${on ? '' : 'off'}"><img src="img/${ic}.webp" alt=""><b>${t}</b><span>${s2}</span></div>`).join('')}</div></div>`);
+      <div class="sec-title">Награды</div><div class="vk-p2a">${aw.map(([on, ic, t, s2]) => `<div class="${on ? '' : 'off'}"><img src="img/${ic}.webp" alt=""><b>${t}</b><span>${s2}</span></div>`).join('')}</div>
+      <button class="vk-p2s" type="button" id="p2snd" role="switch" aria-checked="${SND.on()}"><b>Звуки на сайте</b><span>Верный ответ, ошибка, итог теста</span><i></i></button></div>`);
     hero.replaceWith(box);
+    { const sw = $('#p2snd'); if (sw) sw.onclick = () => { const v = !SND.on(); SND.set(v); sw.setAttribute('aria-checked', v); if (v) SND.play('right') } }
     const bind = () => { const b = $('#p2ex'); if (b) b.onclick = () => { const e = exGet() || {}, w = $('#p2exw');
       w.innerHTML = `<div class="vk-p2f"><label>Экзамен<select id="p2n">${EXAMS.map(n => `<option${n === e.n ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label>Дата<input type="date" id="p2d" value="${e.d || ''}"></label><div class="btns"><button class="btn primary" type="button" id="p2s">Сохранить</button>${e.n ? '<button class="btn" type="button" id="p2r">Убрать</button>' : ''}<button class="btn" type="button" id="p2c">Отмена</button></div></div>`;
       $('#p2s').onclick = () => { LS.set(EXK(), JSON.stringify({ n: $('#p2n').value, d: $('#p2d').value })); w.innerHTML = exH(); bind() };
@@ -2975,6 +3005,11 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-idone{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14.5px;font-weight:800;color:var(--d)}.vk-idone svg{width:20px;height:20px;stroke:var(--c);stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .vk-i7 .all{margin-top:10px}.vk-i7 .all>summary{list-style:none;cursor:pointer;text-align:center;font-size:13.5px;font-weight:800;color:#2f6fdf;padding:6px 0}.vk-i7 .all>summary::-webkit-details-marker{display:none}
 .vk-i7 .all>summary::after{content:" ▾"}.vk-i7 .all[open]>summary::after{content:" ▴"}.vk-i7 .all>.list{margin-top:8px}
+.vk-p2s{position:relative;width:100%;margin-top:14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:14px 16px;border:0;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px #ece8dc;font:inherit;text-align:left;color:inherit;cursor:pointer}
+.vk-p2s b{font-size:16px;font-weight:900}.vk-p2s span{grid-column:1;font-size:13px;color:#77746b}
+.vk-p2s i{grid-column:2;grid-row:1/3;width:50px;height:30px;border-radius:15px;background:#d6d1c4;position:relative;transition:background .2s}
+.vk-p2s i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+.vk-p2s[aria-checked="true"] i{background:#58a700}.vk-p2s[aria-checked="true"] i::after{transform:translateX(20px)}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
