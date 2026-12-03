@@ -72,6 +72,12 @@ window.VKNEWS = (() => {
   }
 
   /* ---------- одна новость ---------- */
+  // Подпись к свободному фото с Wikimedia Commons: автор, ссылка на файл, лицензия
+  function cred(c) {
+    if (!c) return '';
+    const lic = c.licenseUrl ? `<a href="${E(c.licenseUrl)}" target="_blank" rel="noopener">${E(c.license)}</a>` : E(c.license);
+    return `<figcaption class="nw-cap">Фото: ${E(c.author)} / <a href="${E(c.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>, ${lic}</figcaption>`;
+  }
   async function viewItem(d, id) {
     const J = await day(d); const i = J.items.findIndex(x => x.id === id); if (i < 0) return viewDay(d);
     const it = J.items[i], lv = pickLv(it), L = it.lv[lv], nx = J.items[i + 1];
@@ -89,7 +95,7 @@ window.VKNEWS = (() => {
           <h1 class="nw-h" lang="de">${E(L.t)}</h1>
           <p class="nw-sub">${E(it.ru)}</p>
           <div class="nw-by" lang="de"><span>Niveau ${lv}</span><span>Lesezeit ${Math.max(1, Math.round(L.x.join(' ').split(/\s+/).length / 130))} Min.</span></div>
-          ${it.img ? `<figure class="nw-fig"><img src="${E(it.img)}" alt="${E(it.alt || '')}"></figure>` : ''}
+          ${it.img ? `<figure class="nw-fig${it.credit ? ' cm' : ''}"><img src="${E(it.img)}" alt="${E(it.alt || '')}">${cred(it.credit)}</figure>` : ''}
           <div class="gcard nw-text" lang="de">${L.x.map(p => `<p>${E(p)}</p>`).join('')}</div>
         </div>
         <div class="nw-tip"><img src="img/ic_pipdict.webp" alt="">Выдели незнакомое слово, и Пип переведёт его и сохранит в твой словарь.</div>
@@ -100,7 +106,7 @@ window.VKNEWS = (() => {
         <div class="nw-res" ${r0 ? '' : 'hidden'}>${r0 ? resHtml(r0) : ''}</div>
         <div class="nw-src">Факты: <a href="${E(it.src.url)}" target="_blank" rel="noopener">${E(it.src.name)} ${I.ext}</a><span>Текст написан для учеников, оригинал на другом языке или сложнее.</span></div>
         <div class="nw-nav">${nx ? `<a class="btn primary" href="#vk-news-${d}-${nx.id}">Следующая новость ${I.next}</a>` : `<a class="btn primary" href="#vk-news${d ? '-' + d : ''}">Все новости выпуска</a>`}</div>
-        ${it.img ? `<p class="nw-ai">Иллюстрация создана ИИ</p>` : ''}
+        ${it.img && !it.credit ? `<p class="nw-ai">Иллюстрация создана ИИ</p>` : ''}
       </div>`;
     const root = app();
     onLv(root, () => viewItem(d, id));
@@ -219,6 +225,9 @@ window.VKNEWS = (() => {
 .nw-fig{margin:16px 0 0}
 .nw-fig+.gcard{margin-top:16px}
 .nw-fig img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:2px;background:var(--panel-2)}
+.nw-fig.cm img{aspect-ratio:auto;height:auto;max-height:72vh;object-fit:contain}
+.nw-cap{margin:6px 0 0;font-size:11.5px;line-height:1.35;color:var(--muted)}
+.nw-cap a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .nw-ai{margin:22px 0 0;font-size:11.5px;line-height:1.3;color:var(--muted);opacity:.8;text-align:center}
 .nw-h{margin:18px 0 0;font:700 clamp(30px,5.8vw,46px)/1.08 "Playfair Display",Georgia,serif;letter-spacing:-.005em;text-wrap:balance}
 .nw-sub{margin:10px 0 0;font:italic 400 17px/1.45 "Source Serif 4",Georgia,serif;color:#4a463f}
