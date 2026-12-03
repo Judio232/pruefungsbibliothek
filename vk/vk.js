@@ -1422,7 +1422,7 @@ const VK = (() => {
     const done = Object.entries(P).filter(([id, v]) => v && v.done && /^\d+$/.test(id)).length;
     const say = $('.say', hero), rest = say ? say.textContent.replace(/^Привет,.*?!\s*/, '') : '';
     const pers = svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
-    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><a class="iconbtn vk-hdb" href="#dict" aria-label="Мои слова: слова, которые ты выделил в заданиях"><img src="img/ic_pipdict.webp" alt=""><span>Мои слова</span>${(() => { try { const n = myWords().length; return n ? `<b class="vk-hdc">${n > 99 ? '99+' : n}</b>` : '' } catch (e) { return '' } })()}</a><div class="grow"><h1>${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="vk-ava" href="#me" aria-label="Мой профиль"><img src="img/ui_profile.webp" alt=""></a></div></div>`);
+    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><a class="iconbtn vk-hdb" href="#dict" aria-label="Мои слова: слова, которые ты выделил в заданиях"><img src="img/ic_pipdict.webp" alt=""><span>Мои слова</span>${(() => { try { const n = myWords().length; return n ? `<b class="vk-hdc">${n > 99 ? '99+' : n}</b>` : '' } catch (e) { return '' } })()}</a><div class="grow"><h1>${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="vk-ava" href="#me" aria-label="Мой профиль"><img src="img/ui_profile.webp" alt="">${(() => { try { const g = goalGet(), st = g.last >= today() - 1 ? g.st || 0 : 0; return st ? `<span class="vk-avf" title="${st} ${ru(st, 'день', 'дня', 'дней')} подряд"><img src="img/ui_flame.webp" alt=""><b>${st}</b></span>` : '' } catch (e) { return '' } })()}</a></div></div>`);
     if (last) {
       const im = $('img', last), t = $('.t', last), sb = $('.s', last);
       hd.append(mkEl(`<a class="vk-cnt" href="${esc(last.getAttribute('href'))}"><span class="ib"><img src="${esc(im ? im.getAttribute('src') : 'img/ui_star.webp')}" alt=""></span><div class="grow"><div class="k">Продолжить</div><div class="t">${esc(t ? t.textContent : '')}</div><div class="s">${esc(sb ? sb.textContent.replace(/^Продолжить\s*[·,]\s*/, '') : '')}</div></div><span class="btn primary small">${IC.play}Дальше</span></a>`));
@@ -2828,6 +2828,12 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-ava img{width:32px;height:32px;object-fit:contain}
 .vk-ava:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.1)}
 .vk-ava:focus-visible{outline:2.5px solid #2f6fdf;outline-offset:2px}
+.vk-ava{position:relative}
+#app .vk-hdt>.grow{text-align:right}
+.vk-avf{position:absolute;right:-10px;top:-16px;width:30px;height:37px;display:grid;place-items:center;pointer-events:none}
+.vk-avf img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 1.5px 0 rgba(0,0,0,.12))}
+.vk-avf b{position:relative;margin-top:11px;color:#7a3000;font-size:13px;font-weight:900;line-height:1}
+.vk-nav .vk-nfi{display:none!important}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
