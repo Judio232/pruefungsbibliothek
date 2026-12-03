@@ -2044,18 +2044,18 @@ const VK = (() => {
       ctl.hidden = hint.hidden = false; const w = it.w, f = face(w, dir);
       card = mkEl(`<div class="fc-card${bk ? ' back-in' : ''}" tabindex="0" role="button" aria-label="Карточка. Нажми, чтобы перевернуть">${IC_INF}${repTag(it)}<div class="fc-in"><div class="fc-face fc-f">${f.f}</div><div class="fc-face fc-b">${f.b}</div></div><div class="fc-tag" aria-hidden="true"></div></div>`);
       stage.prepend(card); const cd = card; cd._dir = dir;
-      cd.flip = () => { const toBack = !cd.classList.contains('flip'); if (toBack) LS.set('dv_swh', String((+LS.get('dv_swh') || 0) + 1)); cd.classList.toggle('flip'); if (toBack && dir === 'ru' && autoSay()) sayWord(w.de) };
+      cd.flip = () => { const toBack = !cd.classList.contains('flip'); if (toBack && cd._typ && !cd._ans) { const i = $('.vk-typ input', cd); if (i) i.focus({ preventScroll: true }); return } if (toBack) LS.set('dv_swh', String((+LS.get('dv_swh') || 0) + 1)); cd.classList.toggle('flip'); if (toBack && dir === 'ru' && autoSay()) sayWord(w.de) };
       if (dir === 'de' && autoSay()) setTimeout(() => { if (cd === card && !cd.classList.contains('flip')) sayWord(w.de) }, 220);
       $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
       $$('[data-sx]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.ex) });
       mnBind(cd, w);
       $$('a', cd).forEach(a => a.onclick = e => e.stopPropagation());
       const fm = $('.vk-typ', cd);
-      if (fm) { const inp = $('input', fm); inp.addEventListener('keydown', e => e.stopPropagation()); inp.addEventListener('pointerdown', e => e.stopPropagation());
+      if (fm) { const inp = $('input', fm); cd._typ = true; hint.textContent = 'Напиши слово по-немецки и нажми «Проверить». Не помнишь: «Не знаю»'; cd.setAttribute('aria-label', 'Карточка. Напиши ответ'); inp.addEventListener('keydown', e => e.stopPropagation()); inp.addEventListener('pointerdown', e => e.stopPropagation());
         fm.onsubmit = e => { e.preventDefault(); e.stopPropagation(); if (busy || cd !== card) return; const v = inp.value.trim(); if (!v) { inp.focus(); return }
           const ok = typOk(v, w, dir), vd = $('.vk-verd', cd); inp.blur();
           vd.className = 'vk-verd ' + (ok ? 'ok' : 'bad'); vd.innerHTML = ok ? 'Верно' : `Ты написал: <s>${esc(v)}</s>`;
-          if (ok) { cd.flip(); busy = true; setTimeout(() => { busy = false; if (cd === card) answer(true) }, 1100) } else answer(false) };
+          if (ok) { cd._ans = true; cd.flip(); busy = true; setTimeout(() => { busy = false; if (cd === card) answer(true) }, 1100) } else answer(false) };
         if (hover) setTimeout(() => { if (cd === card && !cd.classList.contains('flip')) inp.focus({ preventScroll: true }) }, 60) }
       bind(cd) }
     /* выбор из вариантов: узнать слово легче, чем вспомнить, поэтому трудное слово сначала возвращается так */
