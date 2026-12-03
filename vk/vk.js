@@ -379,7 +379,7 @@ const VK = (() => {
     $('button', el).onclick = () => { RET = null; el.remove() };
     el.classList.toggle('up', !!document.querySelector('.actions'));
   }
-  const noStar = r => { $$('img[src$="img/ui_star.webp"]', r || document).forEach(im => { im.src = 'img/vk_test.webp' }); ['a1', 'a2', 'b1', 'b2'].forEach(k => $$(`img[src$="img/lvl_${k}.webp"]`, r || document).forEach(im => { im.src = `img/lvl_${k}s.webp` })) };
+  const noStar = r => { $$('img[src$="img/ui_star.webp"]', r || document).forEach(im => { im.src = 'img/vk_test.webp' }); ['a1', 'a2', 'b1', 'b2'].forEach(k => $$(`img[src$="img/lvl_${k}.webp"]`, r || document).forEach(im => { im.src = `img/lvl_${k}s.webp?v=1203b` }))  /* ?v: новый адрес, чтобы кэш не держал старого Пипа */ };
   const isDash = t => /^\s*[-–—]{1,3}\s*$/.test(t);
   const isHead = t => { t = t.trim(); return t.length > 0 && t.length <= 48 && !/\n/.test(t) && !/^[-–—•]\s/.test(t) && (!/[.,;!]$/.test(t) || /^(Text|Teil|Anzeige|Situation|Aufgabe)\s*\d+\.$/i.test(t)) };
   function dashFix(app) {
