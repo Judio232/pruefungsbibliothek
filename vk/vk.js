@@ -240,6 +240,8 @@ const VK = (() => {
     load().then(() => {
       if (h === 'vk') return viewCourse();
       if (h === 'vk-err') return viewErrors();
+      if (h === 'vk-mist') return viewMist();
+      if (h === 'vk-weak') return viewWeak();
       if (h === 'vk-rev') return viewRev();
       if (h === 'vk-art') return viewArtErr();
       if (h === 'vk-g') return viewTags();
@@ -1418,7 +1420,7 @@ const VK = (() => {
     const done = Object.entries(P).filter(([id, v]) => v && v.done && /^\d+$/.test(id)).length;
     const say = $('.say', hero), rest = say ? say.textContent.replace(/^Привет,.*?!\s*/, '') : '';
     const pers = svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
-    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="iconbtn vk-hdb" href="#dict" aria-label="Мой словарь"><img src="img/ic_pipdict.webp" alt=""><span>Мой словарь</span></a><a class="iconbtn vk-hdb vk-hdme" href="#me" aria-label="Мой профиль"><img src="img/ui_profile.webp" alt=""><span>Мой профиль</span></a></div></div>`);
+    const hd = mkEl(`<div class="vk-hd"><div class="vk-hdt"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>${esc(NICK)}</h1><div class="small muted">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}` : 'С чего начнём?'}</div></div><a class="iconbtn vk-hdb" href="#dict" aria-label="Мои слова: слова, которые ты выделил в заданиях"><img src="img/ic_pipdict.webp" alt=""><span>Мои слова</span>${(() => { try { const n = myWords().length; return n ? `<b class="vk-hdc">${n > 99 ? '99+' : n}</b>` : '' } catch (e) { return '' } })()}</a><a class="iconbtn vk-hdb vk-hdme" href="#me" aria-label="Мой профиль"><img src="img/ui_profile.webp" alt=""><span>Мой профиль</span></a></div></div>`);
     if (last) {
       const im = $('img', last), t = $('.t', last), sb = $('.s', last);
       hd.append(mkEl(`<a class="vk-cnt" href="${esc(last.getAttribute('href'))}"><span class="ib"><img src="${esc(im ? im.getAttribute('src') : 'img/ui_star.webp')}" alt=""></span><div class="grow"><div class="k">Продолжить</div><div class="t">${esc(t ? t.textContent : '')}</div><div class="s">${esc(sb ? sb.textContent.replace(/^Продолжить\s*[·,]\s*/, '') : '')}</div></div><span class="btn primary small">${IC.play}Дальше</span></a>`));
@@ -1426,8 +1428,8 @@ const VK = (() => {
     }
     if (!lsWorks()) hd.append(mkEl('<div class="note">Браузер не даёт сохранять прогресс на этом устройстве (приватный режим или запрет хранения). Войди в Claude, тогда прогресс сохранится в облаке.</div>'));
     hero.replaceWith(hd);
-    { const wl = wcLast(), wb = mkEl(`<a class="vk-wcb" href="${wcHref()}"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Учи слова по карточкам</div><div class="s"><span data-n>Слова от A0 до C1</span></div></div><span class="btn small go">${wl ? 'Продолжить ' + wl : 'Начать'}</span></a>`);
-      hd.after(wb); wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0), el = $('[data-n]', wb); if (n && el) el.textContent = `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')} от A0 до C1` }).catch(() => { }) }
+    { const wl = wcLast(), wb = mkEl(`<a class="vk-wcb" href="${wcHref()}"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Слова курса</div><div class="s"><span data-n>Слова от A0 до C1 по карточкам</span></div></div><span class="btn small go">${wl ? 'Продолжить ' + wl : 'Начать'}</span></a>`);
+      hd.after(wb); prgTile(wb); wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0), el = $('[data-n]', wb); if (n && el) el.textContent = `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')} от A0 до C1 по карточкам` }).catch(() => { }) }
     const SEC = { 'Уровень': ['Готовлюсь к экзамену', 'Задания как на настоящем экзамене. Выбери свой уровень.'], 'Игры': ['Игры', 'Артикли, слова и слух за пару минут'] };
     $$('#app > .sec-title').forEach(el => { const x = SEC[el.textContent.trim()]; if (x) el.outerHTML = `<div class="vk-sec"><h2>${x[0]}</h2><p>${x[1]}</p></div>` });
     $$('#app .lvl[href^="#lv-"]:not(.wide) .tiny').forEach(t => { const b = $('b', t); if (b) t.innerHTML = `<b>${esc(b.textContent)}</b><span>упр.</span>` });
@@ -1699,17 +1701,76 @@ const VK = (() => {
   const goalGet = () => { let g = {}; try { g = JSON.parse(LS.get('dv_goal') || '{}') || {} } catch (e) { } const td = today();
     if (g.d !== td) { g = { d: td, n: 0, st: g.last >= td - 1 ? g.st || 0 : 0, last: g.last || 0 } } return g };
   const goalAdd = () => { const g = goalGet(); g.n++; if (g.n === GOAL) { g.st = (g.last === g.d - 1 ? g.st || 0 : 0) + 1; g.last = g.d } LS.set('dv_goal', JSON.stringify(g)); return g };
+  /* 03.12: работа над ошибками в заданиях экзамена. Неверно решённое возвращается через 1 день, потом через 3; два верных подряд в срок — уходит. dverr:<ник> = {id: {si, n, due, ok}} */
+  const MQ_K = () => 'dverr:' + nkey(NICK), MQ_D = [1, 3, 7];
+  const mqGet = () => { try { return JSON.parse(LS.get(MQ_K()) || '{}') || {} } catch (e) { return {} } }, mqSet = o => LS.set(MQ_K(), JSON.stringify(o));
+  const mqDue = () => { const td = today(); return Object.entries(mqGet()).filter(([, e]) => e && e.due <= td && SECS[e.si]).sort((a, b) => a[1].due - b[1].due).map(([id, e]) => Object.assign({ id: +id }, e)) };
+  function mqNote(id, v) {
+    if (!NICK || !v || !v.done || !v.t || !/^\d+$/.test(String(id))) return;
+    const m = location.hash.match(/^#e-(\d+)-(\d+)$/); if (!m || +m[2] !== +id) return;
+    const q = mqGet(), e = q[id], td = today();
+    if (v.s < v.t) q[id] = { si: +m[1], n: 0, due: td + 1, ok: 0 };
+    else if (e && e.due <= td) { e.ok = (e.ok || 0) + 1; if (e.ok >= 2) delete q[id]; else { e.n = Math.min((e.n || 0) + 1, MQ_D.length - 1); e.due = td + MQ_D[e.n] } }
+    else return;
+    mqSet(q);
+  }
+  function mqWrap() { const o = window.save; if (typeof o !== 'function' || o.mq) return; window.save = Object.assign(function (id, v) { const r = o.apply(this, arguments); try { mqNote(id, v) } catch (er) { } return r }, { mq: 1 }) }
+  /* vk.js грузится раньше основного скрипта, поэтому save оборачиваем после загрузки страницы */
+  addEventListener('DOMContentLoaded', mqWrap); addEventListener('hashchange', mqWrap); setTimeout(mqWrap, 0);
+  const mqTitle = (si, id) => { const sc = SECS[si], x = sc && sc.list.find(r => r[0] === id); return x ? x[1] : 'Задание ' + id };
+  const secLbl = sc => sc.lv === 'de' ? 'Einbürgerungstest' : `${LV[sc.lv] ? LV[sc.lv].code : String(sc.lv).toUpperCase()} ${sc.exam}, ${sc.name}`;
+  function viewMist() {
+    const all = Object.entries(mqGet()).filter(([, e]) => e && SECS[e.si]), due = mqDue(), td = today();
+    const later = all.filter(([, e]) => e.due > td).sort((a, b) => a[1].due - b[1].due), nd = later.length ? later[0][1].due - td : 0;
+    const row = (id, e) => `<a class="item" href="#e-${e.si}-${id}" data-mq><div class="grow"><div class="t">${esc(mqTitle(e.si, +id))}</div><div class="s">${esc(secLbl(SECS[e.si]))}</div></div>${IC.chev}</a>`;
+    $('#app').innerHTML = topbar('', 'Работа над ошибками', due.length ? `<span class="cnt">${due.length}</span>` : '')
+      + `<p class="small muted" style="margin:0 2px 12px">Задание с ошибкой вернётся через день, потом через 3 дня. Реши его дважды подряд без ошибок, и оно уйдёт из списка.</p>`
+      + (due.length ? `<div class="btns" style="margin-bottom:12px"><a class="btn primary" href="#e-${due[0].si}-${due[0].id}" data-mq>${IC.play}Начать, ${due.length} ${ru(due.length, 'задание', 'задания', 'заданий')}</a></div><div class="list">${due.map(x => row(x.id, x)).join('')}</div>`
+        : `<div class="empty"><img src="img/${all.length ? 'pip_happy' : 'pip_normal'}.webp" alt=""><p>${all.length ? `На сегодня ошибок нет. Следующие ${nd === 1 ? 'завтра' : `через ${nd} ${ru(nd, 'день', 'дня', 'дней')}`}.` : 'Ошибок пока нет. Если ошибёшься в задании экзамена, оно появится здесь.'}</p></div>`)
+      + (later.length ? `<h3 class="vk-mqh">Вернутся позже</h3><div class="list">${later.slice(0, 40).map(([id, e]) => row(id, e)).join('')}</div>` : '');
+    $$('[data-mq]').forEach(a => a.addEventListener('click', () => sessionStorage.setItem('dv_mrun', '1')));
+    scrollTo(0, 0);
+  }
+  function mqHook() {
+    if (sessionStorage.getItem('dv_mrun') !== '1') return;
+    const m = location.hash.match(/^#e-(\d+)-(\d+)$/), res = m && $('#result'); if (!res || !res.children.length || $('.vk-mqn', res)) return;
+    const rest = mqDue().filter(x => x.id !== +m[2]);
+    res.insertAdjacentHTML('beforeend', rest.length ? `<a class="btn primary vk-mqn" href="#e-${rest[0].si}-${rest[0].id}">Следующая ошибка, осталось ${rest.length}${IC.chev}</a>` : `<a class="btn vk-mqn" href="#vk-mist">Ошибки на сегодня разобраны${IC.chev}</a>`);
+  }
+  new MutationObserver(() => { try { mqHook() } catch (e) { } }).observe(document.body, { childList: true, subtree: true });
+  /* 03.12: слабые места — доля верных ответов по разделам за 2 недели */
+  function weakStats() {
+    const since = Date.now() - 14 * 864e5, out = [];
+    SECS.forEach((sc, si) => { let n = 0, a = 0, b = 0; for (const [id] of sc.list) { const q = P[id]; if (q && q.done && q.t && (q.ts || 0) >= since) { n++; a += q.s; b += q.t } } if (n >= 3 && b) out.push({ si, sc, n, pct: Math.round(a / b * 100) }) });
+    return out.sort((x, y) => x.pct - y.pct || y.n - x.n);
+  }
+  const wkCol = v => v < 60 ? '#d6392a' : v < 80 ? '#c98a00' : '#1f8a4c';
+  function viewWeak() {
+    const L = weakStats();
+    $('#app').innerHTML = topbar('', 'Слабые места')
+      + `<p class="small muted" style="margin:0 2px 12px">Сколько ответов верно в каждом разделе за последние 2 недели. Сверху то, что получается хуже всего.</p>`
+      + (L.length ? `<div class="btns" style="margin-bottom:14px"><a class="btn primary" href="#s-${L[0].si}">${IC.play}Тренировать самое слабое</a></div><div class="list">${L.map(x => `<a class="item vk-wk" href="#s-${x.si}"><div class="grow"><div class="vk-wkt"><span class="t">${esc(secLbl(x.sc))}</span><b style="color:${wkCol(x.pct)}">${x.pct}%</b></div><div class="vk-wkb"><i style="width:${Math.max(3, x.pct)}%;background:${wkCol(x.pct)}"></i></div><div class="s">${x.n} ${ru(x.n, 'задание', 'задания', 'заданий')} за 2 недели</div></div></a>`).join('')}</div>`
+        : `<div class="empty"><img src="img/pip_normal.webp" alt=""><p>Пока мало данных. Реши хотя бы 3 задания в разделе, и Пип покажет, что получается хуже всего.</p></div>`);
+    scrollTo(0, 0);
+  }
+  function prgTile(after) {
+    if (!after || $('#app .vk-prg')) return;
+    const has = Object.keys(P).some(k => /^\d+$/.test(k) && P[k] && P[k].done && P[k].t); if (!has) return;
+    const d = mqDue().length, w = weakStats()[0];
+    after.insertAdjacentHTML('afterend', `<div class="vk-prg"><a class="vk-prgb${d ? ' on' : ''}" href="#vk-mist"><img src="img/ui_review.webp" alt=""><div><b>Работа над ошибками</b><span>${d ? `${d} ${ru(d, 'задание', 'задания', 'заданий')} на сегодня` : 'на сегодня всё'}</span></div></a><a class="vk-prgb" href="#vk-weak"><img src="img/ui_progress.webp" alt=""><div><b>Слабые места</b><span>${w ? `${esc(secLbl(w.sc))}, ${w.pct}%` : 'пока мало данных'}</span></div></a></div>`);
+  }
   /* 03.12: нижнее меню на телефоне. Пип по центру продолжает учёбу с того места, где остановился; на Пипе число слов к повторению, у «Главной» серия дней */
-  const NAV_SHOW = /^(|me|dict|vk|vk-w|lv-[a-z0-9]+|s-\d+)$/, NAV_LEARN = /^#(e-\d+-\d+|vk-w-[A-Za-z0-9]+-go|vk-(?!w-)[A-Z0-9]+_\d+|g-[a-z]+)$/;
+  const NAV_SHOW = /^(|me|dict|vk|vk-w|vk-mist|vk-weak|lv-[a-z0-9]+|s-\d+)$/, NAV_LEARN = /^#(e-\d+-\d+|vk-w-[A-Za-z0-9]+-go|vk-(?!w-)[A-Z0-9]+_\d+|g-[a-z]+)$/;
   let NAV, NAV_DUE = 0, NAV_DT = 0;
-  const navGo = () => { const h = LS.get('dv_lastlearn'); return h && NAV_LEARN.test(h) ? h : wcHref() };
+  const navLL = () => { const h = NICK ? LS.get('dvll:' + nkey(NICK)) : ''; return h && NAV_LEARN.test(h) ? h : '' };
+  const navGo = () => navLL() || wcHref();
   const navExam = () => { const el = $('#app .vk-sec'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) };
   function navDraw() {
     if (!NAV) {
       NAV = document.createElement('nav'); NAV.className = 'vk-nav'; NAV.setAttribute('aria-label', 'Разделы');
       NAV.innerHTML = `<a class="vk-nt" data-t="home" href="#"><span class="vk-ni"><img src="img/ui_home.webp" alt=""><span class="vk-nfi" hidden><img src="img/pip_fire.webp" alt=""><b></b></span></span>Главная</a>`
         + `<a class="vk-nt" data-t="exam" href="#"><span class="vk-ni"><img src="img/lc_b1.webp" alt=""></span>Экзамен</a>`
-        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить: продолжить с того места, где остановился"><span class="vk-nfb"><img src="img/pip_happy.webp" alt=""><b class="vk-nbd" hidden></b></span>Учить</a>`
+        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить: продолжить с того места, где остановился"><span class="vk-nfb"><img src="img/pip_happy.webp" alt=""><b class="vk-nbd" hidden></b></span><span class="vk-nfl">Учить</span></a>`
         + `<a class="vk-nt" data-t="vk" href="#vk"><span class="vk-ni"><img src="img/ic_pipbook.webp" alt=""></span>Курс</a>`
         + `<a class="vk-nt" data-t="me" href="#me"><span class="vk-ni"><img src="img/ui_profile.webp" alt=""></span>Профиль</a>`;
       document.body.appendChild(NAV);
@@ -1722,10 +1783,11 @@ const VK = (() => {
     const t = h === '' ? 'home' : /^(lv-|s-)/.test(h) ? 'exam' : h === 'vk' ? 'vk' : h === 'me' ? 'me' : h === 'vk-w' || h === 'dict' ? 'go' : '';
     $$('[data-t]', NAV).forEach(a => { const on = a.dataset.t === t; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
     const g = goalGet(), st = g.last >= today() - 1 ? g.st || 0 : 0, fi = $('.vk-nfi', NAV); fi.hidden = !st; $('b', fi).textContent = st;
+    $('.vk-nfl', NAV).textContent = navLL() || wcLast() ? 'Продолжить' : 'Учить';
     const bd = $('.vk-nbd', NAV); bd.hidden = !NAV_DUE; bd.textContent = NAV_DUE > 99 ? '99+' : NAV_DUE;
     if (Date.now() - NAV_DT > 20000) { NAV_DT = Date.now(); wcDueTotal().then(n => { if (n !== NAV_DUE) { NAV_DUE = n; navDraw() } }) }
   }
-  addEventListener('hashchange', () => { if (NAV_LEARN.test(location.hash)) LS.set('dv_lastlearn', location.hash); navDraw() });
+  addEventListener('hashchange', () => { if (NICK && NAV_LEARN.test(location.hash)) LS.set('dvll:' + nkey(NICK), location.hash); if (!/^#(e-\d|vk-mist)/.test(location.hash)) sessionStorage.removeItem('dv_mrun'); navDraw() });
   setTimeout(navDraw, 600);
   const flameHtml = g => `<span class="vk-fl${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%" title="Дневная цель: ${GOAL} верных карточек"><img src="img/pip_fire.webp" alt=""><b>${Math.min(g.n, GOAL)}/${GOAL}</b></span>`;
   const ARR_L = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg>';
@@ -2626,6 +2688,23 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-nbd[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.vk-ni>img{transition:none}}
 }
+#app .vk-prg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#app .vk-prgb{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);text-decoration:none;color:var(--text)}
+#app .vk-prgb img{width:40px;height:40px;object-fit:contain;flex:none}
+#app .vk-prgb div{min-width:0}
+#app .vk-prgb b{display:block;font-size:15px;font-weight:800;line-height:1.15}
+#app .vk-prgb span{display:block;margin-top:2px;font-size:12.5px;line-height:1.25;color:var(--muted)}
+#app .vk-prgb.on span{color:#c2410c;font-weight:800}
+@media(max-width:400px){#app .vk-prg{grid-template-columns:1fr}}
+#app .vk-mqn{display:flex;width:100%;margin-top:12px;justify-content:center}
+#app .vk-mqh{margin:20px 2px 8px;font-size:17px;font-weight:800}
+#app .vk-wkt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#app .vk-wkt b{font-size:16px;font-variant-numeric:tabular-nums}
+#app .vk-wkb{height:8px;margin:7px 0 5px;border-radius:4px;background:var(--line);overflow:hidden}
+#app .vk-wkb i{display:block;height:100%;border-radius:4px}
+.vk-nfl{white-space:nowrap}
+#app .vk-hd .vk-hdb{position:relative}
+#app .vk-hdc{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#1e1e1e;color:#fff;font-size:12px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
