@@ -1709,20 +1709,20 @@ const VK = (() => {
       NAV = document.createElement('nav'); NAV.className = 'vk-nav'; NAV.setAttribute('aria-label', 'Разделы');
       NAV.innerHTML = `<a class="vk-nt" data-t="home" href="#"><span class="vk-ni"><img src="img/ui_home.webp" alt=""><span class="vk-nfi" hidden><img src="img/pip_fire.webp" alt=""><b></b></span></span>Главная</a>`
         + `<a class="vk-nt" data-t="exam" href="#"><span class="vk-ni"><img src="img/lc_b1.webp" alt=""></span>Экзамен</a>`
-        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить: продолжить с того места, где остановился"><span class="vk-nfb"><img src="img/pip_happy.webp" alt=""><b class="vk-nbd" hidden></b></span>Учить</a>`
+        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить: продолжить с того места, где остановился"><span class="vk-nfb"><img src="img/pip_happy.webp" alt=""></span><span class="vk-nfl">Учить</span></a>`
         + `<a class="vk-nt" data-t="vk" href="#vk"><span class="vk-ni"><img src="img/ic_pipbook.webp" alt=""></span>Курс</a>`
         + `<a class="vk-nt" data-t="me" href="#me"><span class="vk-ni"><img src="img/ui_profile.webp" alt=""></span>Профиль</a>`;
       document.body.appendChild(NAV);
       $('[data-t="home"]', NAV).onclick = e => { e.preventDefault(); if (location.hash.length > 1) location.hash = ''; else scrollTo({ top: 0, behavior: 'smooth' }) };
       $('[data-t="exam"]', NAV).onclick = e => { e.preventDefault(); if (location.hash.length > 1) { location.hash = ''; setTimeout(navExam, 350) } else navExam() };
-      $('[data-t="go"]', NAV).onclick = e => { e.preventDefault(); location.hash = navGo() };
+      $('[data-t="go"]', NAV).onclick = e => { e.preventDefault(); location.hash = NAV_DUE ? '#vk-w-all-go' : navGo() };
     }
     const h = location.hash.slice(1), show = !!NICK && NAV_SHOW.test(h);
     NAV.hidden = !show; document.body.classList.toggle('vk-hasnav', show); if (!show) return;
     const t = h === '' ? 'home' : /^(lv-|s-)/.test(h) ? 'exam' : h === 'vk' ? 'vk' : h === 'me' ? 'me' : h === 'vk-w' || h === 'dict' ? 'go' : '';
     $$('[data-t]', NAV).forEach(a => { const on = a.dataset.t === t; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
     const g = goalGet(), st = g.last >= today() - 1 ? g.st || 0 : 0, fi = $('.vk-nfi', NAV); fi.hidden = !st; $('b', fi).textContent = st;
-    const bd = $('.vk-nbd', NAV); bd.hidden = !NAV_DUE; bd.textContent = NAV_DUE > 99 ? '99+' : NAV_DUE;
+    const gl = $('.vk-nfl', NAV), ga = $('[data-t="go"]', NAV), dn = NAV_DUE > 99 ? '99+' : NAV_DUE; gl.textContent = NAV_DUE ? 'Повторить ' + dn : 'Учить'; ga.classList.toggle('due', !!NAV_DUE); ga.setAttribute('aria-label', NAV_DUE ? `Повторить слова: ${NAV_DUE}` : 'Учить: продолжить с того места, где остановился');
     if (Date.now() - NAV_DT > 20000) { NAV_DT = Date.now(); wcDueTotal().then(n => { if (n !== NAV_DUE) { NAV_DUE = n; navDraw() } }) }
   }
   addEventListener('hashchange', () => { if (NAV_LEARN.test(location.hash)) LS.set('dv_lastlearn', location.hash); navDraw() });
@@ -2622,8 +2622,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-nfb{position:relative;display:grid;place-items:center;width:62px;height:62px;margin-top:-30px;border-radius:50%;background:#e8432f;box-shadow:0 4px 0 #b02a1a,0 0 0 4px #fff}
 .vk-nfb>img{width:48px;height:48px;object-fit:contain}
 .vk-nf:active .vk-nfb{transform:translateY(3px);box-shadow:0 1px 0 #b02a1a,0 0 0 4px #fff}
-.vk-nbd{position:absolute;top:-4px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#1e1e1e;color:#fff;font-size:12px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff}
-.vk-nbd[hidden]{display:none}
+.vk-nfl{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.vk-ni>img{transition:none}}
 }
 .vk-cont .t{font-weight:780}
