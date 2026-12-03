@@ -954,6 +954,8 @@ const VK = (() => {
   }
   function artHook(app) {
     if (!/^#g-artikel(-|$)/.test(location.hash) || $('#art-pd', app)) return;
+    /* 03.12: озвучка значком рядом со словом; до ответа без артикля, чтобы не подсказать */
+    const gw = $('.gface.gf .gword', app); if (gw && !$('.vk-say', gw)) { const t = gw.textContent.trim(); gw.insertAdjacentHTML('beforeend', ' <button class="vk-say sm" type="button" aria-label="Озвучить"><img src="img/ui_say.webp" alt=""></button>'); const b = $('.vk-say', gw); b.onclick = b.onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.stopPropagation(); e.preventDefault(); sayWord(t) } }
     const ap = artP();
     if (ART_ENTRY && $('.gopts', app)) { ART_ENTRY = false; if (ap.n >= ap.goal) return artPortionDone(app) }
     const row = $('.row.between.tiny.muted', app);
