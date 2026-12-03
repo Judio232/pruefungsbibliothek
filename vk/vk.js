@@ -330,7 +330,7 @@ const VK = (() => {
       const [c1, c2] = LVC[lv] || LVC.A1, last = b[b.length - 1], topic = islTopic(b);
       const dim = !bd && !cur && b.every(L => !L.has || lockOf(L));
       const chest = bh >= 2 ? islTest(`#vk-${lv}-b${bi + 1}`, `Контрольная по блоку ${bi + 1}`, bp && bp.done, false) : '';
-      return `<details class="vk-isl${dim ? ' dim' : ''}" style="--c:${c1};--d:${c2}"><summary><div class="h"><b>Уроки ${b[0].no}–${last.no}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}
+      return `<details class="vk-isl${dim ? ' dim' : ''}${bi % 2 ? ' rev' : ''}${bi < blocks.length - 1 ? ' snk' : ''}" style="--c:${c1};--d:${c2}"><summary><div class="h"><b>Уроки ${b[0].no}–${last.no}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}
       <div class="dots">${b.map(L => islCoin(L, next)).join('')}${chest}</div>${cur ? `<div class="cn"><b>Урок ${cur.no}.</b> ${esc(cur.title)}</div>` : ''}<div class="tg">Список уроков</div></summary>
       <div class="list">${b.map(L => lessonRow(L)).join('')}</div></details>`
     }).join('')}
@@ -368,7 +368,7 @@ const VK = (() => {
   function islCoin(L, next, n, w) {
     const no = n || L.no, ok = passed(L.key), cur = L === next, lk = !ok && !cur && L.has && lockOf(L), na = !L.has;
     const st = ok ? 'ok' : cur ? 'cur' : lk ? 'lk' : na ? 'na' : 'op', t = `${w || 'Урок'} ${no}${L.has ? ': ' + L.title : ''}`;
-    return `<a class="vk-mc ${st}" href="#vk-${L.key}" title="${esc(t)}" aria-label="${esc(t)}">${ok ? SV_OK : cur ? SV_GO : lk ? SV_LK : `<b>${no}</b>`}</a>` }
+    return `<a class="vk-mc ${st}" href="#vk-${L.key}" title="${esc(t)}" aria-label="${esc(t)}">${ok ? SV_OK : cur ? SV_GO : `<b>${no}</b>`}</a>` }
   const islTopic = b => { const tc = {}; b.forEach(L => (L.tags || []).slice(0, 2).forEach(t => tc[t] = (tc[t] || 0) + 1)); return Object.keys(tc).sort((x, y) => tc[y] - tc[x]).slice(0, 2).map(t => IX.tags[t] ? IX.tags[t][1] : t).join(', ') };
   function isl7(o) {
     const b = o.items, bd = b.filter(x => passed(x.L.key)).length, cur = b.find(x => x.L === o.next), nx = cur || b.find(x => x.L.has && !passed(x.L.key)), w = o.word;
@@ -1500,7 +1500,7 @@ const VK = (() => {
     const say = $('.say', hero), rest = say ? say.textContent.replace(/^Привет,.*?!\s*/, '') : '';
     const pers = svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
     const st0 = (() => { try { const g = goalGet(); return g.last >= today() - 1 ? g.st || 0 : 0 } catch (e) { return 0 } })(), nw = (() => { try { return myWords().length } catch (e) { return 0 } })();
-    const hd = mkEl(`<div class="vk-hd vk-hdD"><div class="vk-hdt"><a class="vk-logo" href="#" aria-label="JudioDeutsch, на главную"><img src="img/logo_jd.webp" alt="JudioDeutsch"></a>${st0 ? `<span class="vk-hfl" title="${st0} ${ru(st0, 'день', 'дня', 'дней')} подряд"><i class="vk-hfn" data-d="${String(st0).length}"><img src="img/ui_streak_n.webp" alt=""><b>${st0}</b></i><span>${ru(st0, 'день', 'дня', 'дней')} подряд</span></span>` : '<span class="vk-hfl off"><i class="vk-hfn" data-d="1"><img src="img/ui_streak_n.webp" alt=""><b>0</b></i><i>Начни серию сегодня</i></span>'}<a class="iconbtn vk-hdb" href="#dict" aria-label="Мои слова: слова, которые ты выделил в заданиях" title="Мои слова"><img src="img/ic_pipdict.webp" alt="">${nw ? `<b class="vk-hdc">${nw > 99 ? '99+' : nw}</b>` : ''}</a><a class="vk-ava" href="#me" aria-label="Мой профиль" title="Мой профиль"><img src="img/ui_profile.webp" alt=""></a></div>
+    const hd = mkEl(`<div class="vk-hd vk-hdD"><div class="vk-hdt"><a class="vk-logo" href="#" aria-label="JudioDeutsch, на главную"><img src="img/logo_jd.webp?v=1203b" alt="JudioDeutsch"></a>${st0 ? `<span class="vk-hfl" title="${st0} ${ru(st0, 'день', 'дня', 'дней')} подряд"><i class="vk-hfn" data-d="${String(st0).length}"><img src="img/ui_streak_n.webp" alt=""><b>${st0}</b></i><span>${ru(st0, 'день', 'дня', 'дней')} подряд</span></span>` : '<span class="vk-hfl off"><i class="vk-hfn" data-d="1"><img src="img/ui_streak_n.webp" alt=""><b>0</b></i><i>Начни серию сегодня</i></span>'}<a class="iconbtn vk-hdb" href="#dict" aria-label="Мои слова: слова, которые ты выделил в заданиях" title="Мои слова"><img src="img/ic_pipdict.webp" alt="">${nw ? `<b class="vk-hdc">${nw > 99 ? '99+' : nw}</b>` : ''}</a><a class="vk-ava" href="#me" aria-label="Мой профиль" title="Мой профиль"><img src="img/ui_profile.webp" alt=""></a></div>
       <div class="vk-psay"><img src="img/pip_happy.webp" alt=""><div class="vk-bub"><b>Hallo, ${esc(NICK)}!</b><span class="vk-hint">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}. Продолжим?` : 'С чего начнём?'}</span></div></div></div>`);
     if (typeof wcDueTotal === 'function') wcDueTotal().then(n => { const h = $('.vk-hint', hd); if (h && n > 0) h.textContent = `Повторим ${n} ${ru(n, 'слово', 'слова', 'слов')}, потом урок?` }).catch(() => { });
     if (last) {
@@ -3134,6 +3134,16 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 @media(prefers-reduced-motion:reduce){#vk-ob .ob-body.in-r,#vk-ob .ob-body.in-l,#vk-ob .ob-pip{animation:none}}
 /* 03.12: плашка «2000 самых частых слов» пока скрыта; у кнопки «Начать» первого экрана нет рамки фокуса при открытии */#app .vk-top{display:none!important}#vk-ob .ob-next:focus:not(:focus-visible){outline:none}
 /* 03.12: «Слушать в дороге» пока скрыто */#app a.item[href="#vk-w-radio"]{display:none!important}
+/* 03.12: уроки уровня змейкой: блоки по очереди слева направо и справа налево, дорожка за кружками и переход между блоками; на закрытых уроках номер вместо замка */
+#app details.vk-isl{position:relative}#app details.vk-isl.snk{margin-bottom:28px!important}
+#app .vk-isl.rev .dots{flex-direction:row-reverse}
+#app .vk-isl .dots{position:relative}#app .vk-isl .dots>*{position:relative;z-index:1}
+#app .vk-isl .dots::before{content:"";position:absolute;left:24px;right:24px;top:20px;height:5px;border-radius:3px;background:repeating-linear-gradient(90deg,#ddd4c2 0 9px,transparent 9px 16px);z-index:0}
+#app .vk-isl.snk::after{content:"";position:absolute;bottom:-30px;right:36px;width:6px;height:32px;border-radius:3px;background:repeating-linear-gradient(180deg,#ddd4c2 0 9px,transparent 9px 16px)}
+#app .vk-isl.snk.rev::after{right:auto;left:36px}
+#app .vk-mc.lk b{color:#a9a294}
+/* 03.12: кнопка времени в конспекте не липнет к тексту и краю */
+#app .vk-notes section>.row{gap:14px!important;margin-bottom:10px}#app .vk-notes section>.row .vk-t{margin:0 4px 0 0}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
