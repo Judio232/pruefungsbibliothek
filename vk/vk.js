@@ -307,7 +307,7 @@ const VK = (() => {
     $('#app').innerHTML = topbar('vk', `${lv} · ${LVN[lv]}`) + `
     <div class="start"><img class="vk-lvi big" src="img/lc_${lv.toLowerCase()}.webp" alt="${lv}"><div class="grow"><div class="row between"><b>${nf(d)} из ${nf(ls.length)} пройдено</b><span class="tiny muted">${has.length < ls.length ? `готово ${has.length} из ${ls.length}` : ''}</span></div><div class="bar" style="margin-top:8px"><i style="width:${pct(d, ls.length)}%"></i></div></div>
     <div class="btns">${next ? `<a class="btn primary" href="#vk-${next.key}">${IC.play}${d ? 'Следующий урок' : 'Начать с урока'} ${kLabel(next.key)}</a>` : has.length ? `<a class="btn primary" href="#vk-${lv}-final">Итоговый тест уровня</a>` : ''}</div>
-    <p class="tiny muted">Урок засчитан, когда мини-тест сдан на 70 % и выше. После каждых ${BLOCK} уроков будет контрольная по блоку. Смотрел уроки раньше? Открой свой урок: Пип даст быстрый тест и откроет его.</p></div>
+</div>
     <a class="item vk-wlv" href="#vk-w-${WOF[lv]}-go" style="margin-top:12px"><img class="ic" src="img/ic_pipdict.webp" alt=""><div class="grow"><div class="t">Слова уровня ${WOF[lv]}: карточки</div><div class="s">Все слова уровня из видео-тренажёра автора, с повтором по дням</div></div><div class="r">${IC.chev}</div></a>
     ${blocks.map((b, bi) => {
       const bh = b.filter(L => L.has).length, bp = pr('vb' + lv + '_' + (bi + 1)), bd = b.filter(L => passed(L.key)).length, [c1, c2] = LVC[lv] || LVC.A1;
@@ -1160,7 +1160,7 @@ const VK = (() => {
       SND.play(pass == null ? (p >= .7 ? 'win' : 'lose') : good ? 'win' : 'lose');
       $('#app').innerHTML = topbar(back, esc(title)) + `<div class="start done"><img src="img/${img}.webp" alt=""><h2>${ok} / ${qs.length} · ${pct(ok, qs.length)}%</h2>${stars(ok, qs.length)}
       <p class="muted">${pass == null ? (wrong.length ? 'Ошибки остаются в повторе, пока не ответишь верно два раза подряд.' : 'Без ошибок') : good ? (p === 1 ? 'Без единой ошибки, зачёт.' : 'Зачёт. Ошибки ниже, их можно повторить.') : `До зачёта нужно ${Math.round(pass * 100)} %. Посмотри объяснения ниже и попробуй ещё раз.`}</p>
-      ${lkey ? `<p class="small vk-okline">Урок засчитан: видео и урок отмечены как пройденные.${nextL && nextL.lv !== 'GR' ? ` Урок ${nextL.no} открыт.` : ''}</p>` : ''}
+      ${lkey ? `<p class="small vk-okline">Урок пройден!${nextL && nextL.lv !== 'GR' ? ` Дальше урок ${nextL.no}.` : ''}</p>` : ''}
       <div class="btns">${nextL ? `<a class="btn go" href="#vk-${nextL.key}">Урок ${nextL.no}${IC.chev}</a>` : ''}${wrong.length ? `<button class="btn primary" id="vkr">Повторить ошибки · ${wrong.length}</button>` : ''}<button class="btn" id="vka">Ещё раз</button>${good && doneHref ? `<a class="btn go" href="#${doneHref}">${doneLabel}${IC.chev}</a>` : `<a class="btn" href="#${back}">Готово</a>`}</div></div>
       ${wrong.length ? `<div class="sec-title">${whereTitle || 'Где это объясняют'}</div><div class="list">${wrong.map(q => whereRow(q)).join('')}</div>` : ''}`;
       const r = $('#vkr'); if (r) r.onclick = () => runQuiz({ title: 'Ошибки: ' + title, back, qs: wrong.map(q => Object.assign({}, q, { opts: q.opts ? shuf(q.opts) : q.opts })), intro: 'Те же вопросы, варианты перемешаны.' });
@@ -1449,7 +1449,8 @@ const VK = (() => {
     $('#app').innerHTML = topbar('vk', 'Грамматика') + `
     <div class="start"><img class="vk-lvi big" src="img/lc_gr.webp" alt=""><div class="grow"><div class="row between"><b>${nf(d)} из ${nf(ls.length)} пройдено</b><span class="tiny muted">${has.length < ls.length ? `готово ${has.length} из ${ls.length}` : ''}</span></div><div class="bar" style="margin-top:8px"><i style="width:${pct(d, ls.length)}%"></i></div></div>
     <div class="btns">${next ? `<a class="btn primary" href="#vk-${next.key}">${IC.play}${next === L ? 'Продолжить' : d ? 'Следующая тема' : 'Начать'} · ${esc(next.title)}</a>` : has.length ? '<a class="btn primary" href="#vk-GR-final">Итоговый тест грамматики</a>' : ''}<a class="btn" href="#vk-g">Темы и задания экзамена</a></div>
-    <p class="tiny muted">Все уроки открыты: начинай с любой темы. Урок засчитан, когда мини-тест сдан на 70 % и выше. В каждом блоке есть контрольная, в конце итоговый тест. Видео: YouTube-канал Deutsch mit Yehor, конспекты и упражнения собраны по расшифровкам уроков.</p></div>
+    <p class="tiny muted">Видео: YouTube-канал Deutsch mit Yehor</p>
+</div>
     ${B.map(([name, keys], bi) => {
       const bl = keys.map(k => BYKEY[k]).filter(Boolean), bh = bl.filter(x => x.has).length, bd = bl.filter(x => passed(x.key)).length, bp = pr('vbGR_' + (bi + 1));
       return `<div class="sec-title">${bi + 1}. ${esc(name)}<span class="tiny muted" style="margin-left:8px;font-weight:700">${bd} / ${bl.length}</span></div><div class="list">${bl.map(x => lessonRow(x)).join('')}
