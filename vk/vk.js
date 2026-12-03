@@ -1910,6 +1910,7 @@ const VK = (() => {
 
   /* ---------- styles ---------- */
   const css = `
+#app .g-rue{white-space:pre-line;margin-top:8px;padding-top:8px;border-top:1px dashed color-mix(in srgb,currentColor 25%,transparent);font-size:15px;line-height:1.45;color:var(--muted)}
 @media(max-width:640px){#app .vk-bn:not(.vk-grb){display:flex;flex-direction:column;justify-content:flex-start;gap:4px;min-height:0;padding:0 18px 18px;background:#1c1b19}
 #app .vk-bn:not(.vk-grb) img{position:relative;order:-1;display:block;top:auto;right:auto;bottom:auto;width:calc(100% + 36px);max-width:none;height:auto;aspect-ratio:auto;height:clamp(150px,46vw,200px);object-fit:cover;object-position:50% 45%;background:url(img/vk_bn_bg.webp) 50% 45%/cover no-repeat;margin:0 -18px 12px;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent);mask-image:linear-gradient(180deg,#000 84%,transparent)}
 #app .vk-bn:not(.vk-grb) .t{font-size:clamp(24px,7vw,30px);min-height:0}
@@ -2412,13 +2413,15 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
   }
   /* ---------- игры «Значение слова», «Pflege», «Идиомы» (02.12): после ответа под каждым вариантом его перевод, под словом перевод слова.
      Переводы: data/g/<игра>_ru.json {i: {w, o: [...]}} ---------- */
-  const GRU = {}, GRU_K = /^#g-(bedeutung|pflege|redewendung)-(\d+)$/;
+  const GRU = {}, GRU_K = /^#g-(bedeutung|pflege|redewendung|hoeren)-(\d+)$/;
   const gruLoad = k => GRU[k] || (GRU[k] = fetch('data/g/' + k + '_ru.json').then(r => r.ok ? r.json() : {}).catch(() => ({})));
   function gruPaint() {
     const m = location.hash.match(GRU_K); if (!m) return; const opts = $$('#app .gopts .opt'); if (!opts.some(b => b.classList.contains('right'))) return;
     gruLoad(m[1]).then(d => { const t = d[m[2]]; if (!t || location.hash !== m[0]) return;
       opts.forEach(b => { const tr = (t.o || [])[+b.dataset.oi]; if (tr && !$('.g-ru', b)) b.insertAdjacentHTML('beforeend', `<span class="g-ru" lang="ru">${esc(tr)}</span>`) });
-      const gw = $('#app .gword'); if (t.w && gw && !$('#app .g-ruw')) gw.insertAdjacentHTML('afterend', `<div class="g-ruw">${esc(t.w)}</div>`) });
+      const gw = $('#app .gword'); if (t.w && gw && !$('#app .g-ruw')) gw.insertAdjacentHTML('afterend', `<div class="g-ruw">${esc(t.w)}</div>`);
+      /* перевод объяснения под немецким текстом (Hören: A oder B) */
+      const ge = $('#gfb .e'); if (t.e && ge && !$('#gfb .g-rue')) { ge.insertAdjacentHTML('afterend', `<div class="g-rue" lang="ru">${esc(t.e)}</div>`); const w = $('#gtrw'); if (w) w.hidden = true } });
   }
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.gopts .opt') && GRU_K.test(location.hash)) setTimeout(gruPaint, 60) });
   addEventListener('hashchange', () => { const m = location.hash.match(GRU_K); if (m) gruLoad(m[1]) });
