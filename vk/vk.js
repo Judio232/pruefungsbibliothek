@@ -349,23 +349,44 @@ const VK = (() => {
     return d }
   function roadDraw(box) {
     const svg = $('.vk-rd', box); if (!svg || !box.isConnected) return;
-    const dl = $$('.vk-isl .dots', box);
-    /* кружки волной: у каждого ряда своя фаза, поэтому дорога не повторяет себя */
-    dl.forEach((d, bi) => [...d.children].forEach((e, i) => { const t = Math.round(13 * Math.sin(i * 1.05 + bi * 2.2)); if (e.style.top !== t + 'px') e.style.top = t + 'px' }));
+    const f = v => Math.round(v * 10) / 10, pt = p => `${f(p[0])},${f(p[1])}`, isl = $$('.vk-isl', box);
+    /* ровная S-волна в каждом ряду, через ряд зеркально */
+    isl.forEach((el, bi) => { const cs = $$('.dots>.vk-mc', el), n = cs.length;
+      cs.forEach((e, i) => { const t = n > 2 ? Math.round(15 * Math.sin(2 * Math.PI * i / (n - 1)) * (bi % 2 ? -1 : 1)) : 0; if (e.style.top !== t + 'px') e.style.top = t + 'px' }) });
     const B = box.getBoundingClientRect(), W = B.width;
-    const rows = dl.map(d => [...d.children].map(e => { const r = e.getBoundingClientRect(); return { x: r.left - B.left + r.width / 2, y: r.top - B.top + r.height / 2 - 2, cur: e.classList.contains('cur'), ok: e.classList.contains('ok') } })).filter(r => r.length);
+    const pos = e => { const r = e.getBoundingClientRect(); return [r.left - B.left + r.width / 2, r.top - B.top + r.height / 2 - 3] };
+    const rows = isl.map(el => ({ cs: $$('.dots>.vk-mc', el), ch: $('.dots>.vk-mch', el), rev: el.classList.contains('rev') })).filter(r => r.cs.length);
     if (!rows.length) return;
-    const P = []; let dir = 1, ci = -1, lastOk = false;
-    rows.forEach((row, i) => {
-      if (P.length) { const pv = rows[i - 1], y0 = pv[pv.length - 1].y, y1 = row[0].y, x = dir > 0 ? W - 13 : 13;
-        P.push([x, y0 + (y1 - y0) * .5]) }
-      row.forEach(e => { if (e.cur && ci < 0) ci = P.length; P.push([e.x, e.y]) });
-      lastOk = row[row.length - 1].ok;
-      dir = row.length > 1 ? Math.sign(row[row.length - 1].x - row[0].x) || 1 : -dir });
-    const end = ci >= 0 ? ci : lastOk ? P.length - 1 : 0;
-    svg.setAttribute('width', W); svg.setAttribute('height', B.height); svg.setAttribute('viewBox', `0 0 ${W} ${B.height}`);
-    const d = roadPath(P), [pb, pp, pm] = svg.children;
-    pb.setAttribute('d', d); pm.setAttribute('d', d); pp.setAttribute('d', end > 0 ? roadPath(P, end) : '') }
+    /* сундук контрольной стоит на петле поворота, чуть ниже своего ряда */
+    rows.forEach((r, i) => { if (!r.ch) return; const nx = rows[i + 1], y0 = pos(r.cs[r.cs.length - 1])[1], D = r.ch.parentElement.getBoundingClientRect();
+      const yc = nx ? y0 + Math.min((pos(nx.cs[0])[1] - y0) / 2, 78) : y0, t = Math.round(yc + B.top - D.top - r.ch.offsetHeight / 2 + 3);
+      if (r.ch.style.top !== t + 'px') r.ch.style.top = t + 'px' });
+    let d = '', pd = null; const k = .55, tail = s => s.replace(/^M[^ ]+/, '');
+    rows.forEach((r, i) => {
+      const P = r.cs.map(pos), ci = r.cs.findIndex(e => e.classList.contains('cur')), prev = d;
+      d = d ? d + tail(roadPath(P)) : roadPath(P);
+      if (pd === null && ci >= 0) pd = ci > 0 ? (prev ? prev + tail(roadPath(P, ci)) : roadPath(P, ci)) : prev;
+      const a = P[P.length - 1], nx = rows[i + 1];
+      if (!nx) { if (r.ch) d += ` L${pt(pos(r.ch))}`; return }
+      const b = pos(nx.cs[0]), c = r.ch ? pos(r.ch) : [r.rev ? 26 : W - 26, (a[1] + b[1]) / 2];
+      d += ` C${pt([a[0] + k * (c[0] - a[0]), a[1]])} ${pt([c[0], c[1] - k * (c[1] - a[1])])} ${pt(c)} C${pt([c[0], c[1] + k * (b[1] - c[1])])} ${pt([b[0] + k * (c[0] - b[0]), b[1]])} ${pt(b)}` });
+    if (pd === null) { const L = rows[rows.length - 1].cs; pd = L[L.length - 1].classList.contains('ok') ? d : '' }
+    svg.setAttribute('width', W); svg.setAttribute('height', B.height); svg.setAttribute('viewBox', `0 0 ${f(W)} ${f(B.height)}`);
+    const [pb, pp, pm] = svg.children; pb.setAttribute('d', d); pm.setAttribute('d', d); pp.setAttribute('d', pd) }
+  /* список уроков блока открывается шторкой снизу: змейка не разъезжается */
+  function lsClose() { const o = $('#vk-ls'); if (!o) return; o.classList.add('out'); document.body.classList.remove('vk-ls-on'); setTimeout(() => o.remove(), 180) }
+  function lsOpen(det) {
+    lsClose(); const t = ($('.h b', det) || {}).textContent || 'Уроки', o = document.createElement('div');
+    o.id = 'vk-ls'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', t);
+    o.innerHTML = `<div class="bd" data-lsx></div><div class="pn"><div class="hd"><b>${esc(t)}</b><button type="button" class="x" data-lsx aria-label="Закрыть">${SV_X}</button></div><div class="list">${$('.list', det).innerHTML}</div></div>`;
+    document.body.append(o); document.body.classList.add('vk-ls-on'); $('.x', o).focus({ preventScroll: true }) }
+  if (!window.__vkls) { window.__vkls = 1;
+    document.addEventListener('click', e => {
+      if (e.target.closest('[data-lsx]')) { lsClose(); return }
+      const sm = e.target.closest('.vk-road .vk-isl>summary'); if (!sm || e.target.closest('a')) return;
+      e.preventDefault(); lsOpen(sm.parentElement) }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#vk-ls')) lsClose() });
+    addEventListener('hashchange', lsClose) }
   function roadInit() {
     const box = $('#app .vk-road'); if (!box) return; const go = () => roadDraw(box); go();
     if (window.ResizeObserver) new ResizeObserver(go).observe(box); else addEventListener('resize', go) }
@@ -3169,19 +3190,39 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app .vk-road{position:relative;margin-top:22px}
 #app .vk-rd{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:0}
 #app .vk-rd path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-#app .vk-rd .b{stroke:#e8e1d1;stroke-width:20}
-#app .vk-rd .p{stroke:var(--c);stroke-width:20;opacity:.55}
+#app .vk-rd .b{stroke:#e8e1d1;stroke-width:22}
+#app .vk-rd .p{stroke:var(--c);stroke-width:22;opacity:.55}
 #app .vk-rd .m{stroke:#fffdf8;stroke-width:2.5;stroke-dasharray:2 10}
-#app details.vk-isl{position:relative;z-index:1;margin:0!important;padding:0!important;border-radius:0;background:none!important;box-shadow:none!important}
+#app details.vk-isl{position:relative;z-index:auto;margin:0!important;padding:0!important;border-radius:0;background:none!important;box-shadow:none!important}
 #app details.vk-isl+details.vk-isl{margin-top:30px!important}
 #app .vk-isl.rev .dots{flex-direction:row-reverse}
-#app .vk-isl .dots{margin-top:12px;padding:18px 34px 26px}#app .vk-road .dots>*{position:relative}
-#app .vk-isl .h,#app .vk-isl .tp,#app .vk-isl .cn,#app .vk-isl .tg{margin-left:40px;margin-right:40px}#app .vk-isl>.list{margin-left:34px;margin-right:34px}
+#app .vk-isl .dots{position:relative;margin-top:10px;padding:24px 30px 30px}#app .vk-road .dots>*{position:relative}
+#app .vk-isl .h,#app .vk-isl .tp,#app .vk-isl .cn,#app .vk-isl .tg{margin-left:62px;margin-right:62px}#app .vk-isl>.list{margin-left:40px;margin-right:40px}
 #app .vk-isl .h b{font-size:16px}
 #app .vk-isl .cn{margin-top:10px}
 #app .vk-road .vk-isl.dim>summary,#app .vk-road .vk-isl.dim .vk-mc,#app .vk-road .vk-mch.off{opacity:1}
 #app .vk-road .vk-mch.off{filter:grayscale(.5)}
-#app .vk-road .vk-mc.lk,#app .vk-road .vk-mc.na{background:#fff;box-shadow:inset 0 0 0 2px #e4dccb,0 5px 0 #d9d0bd}
+#app .vk-road .vk-mc{width:52px;height:48px;box-shadow:0 6px 0 var(--d)}
+#app .vk-road .vk-mc.op{box-shadow:inset 0 0 0 3px var(--c),0 6px 0 var(--d)}
+#app .vk-road .vk-mc.cur{width:60px;height:55px;outline-offset:4px}
+#app .vk-road .vk-mc b{font-size:20px}#app .vk-road .vk-mc svg{width:25px;height:25px}
+#app .vk-road .dots>.vk-mch{position:absolute;right:-12px;z-index:2;width:56px;height:52px;border-radius:16px}
+#app .vk-road .rev .dots>.vk-mch{right:auto;left:-12px}
+#app .vk-road .vk-mch img{width:40px;height:40px}
+#app .vk-road .vk-isl>.list{display:none!important}
+#app .vk-road .vk-isl .tg{-webkit-user-select:none;user-select:none}#app .vk-road .vk-isl .tg::after{content:" ›"!important}
+#vk-ls{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center}
+#vk-ls .bd{position:absolute;inset:0;background:rgba(28,26,22,.42);animation:vklsf .2s ease-out}
+#vk-ls .pn{position:relative;width:min(560px,100%);max-height:82vh;overflow:auto;overscroll-behavior:contain;padding:8px 16px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#f8f5ee;animation:vklsu .24s cubic-bezier(.2,.8,.2,1)}
+#vk-ls .hd{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:10px 0 12px;background:#f8f5ee}
+#vk-ls .hd b{font-size:18px;font-weight:900}
+#vk-ls .x{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:12px;background:#ece7dc;color:#1e1e1e;cursor:pointer}#vk-ls .x svg{width:20px;height:20px}
+#vk-ls.out .pn{transform:translateY(100%);transition:transform .18s ease-in}#vk-ls.out .bd{opacity:0;transition:opacity .18s}
+body.vk-ls-on{overflow:hidden}
+@keyframes vklsu{from{transform:translateY(100%)}}@keyframes vklsf{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#vk-ls .pn,#vk-ls .bd{animation:none}}
+@media(min-width:560px){#app .vk-road .dots{padding-left:60px;padding-right:60px}}
+#app .vk-road .vk-mc.lk,#app .vk-road .vk-mc.na{background:#fff;box-shadow:inset 0 0 0 2px #e4dccb,0 6px 0 #d9d0bd}
 #app .vk-road .vk-mc.lk b,#app .vk-road .vk-mc.na b{color:#aaa190}
 #app .vk-mc.lk b{color:#a9a294}
 /* 03.12: кнопка времени в конспекте не липнет к тексту и краю */
