@@ -315,7 +315,7 @@ const VK = (() => {
       const tc = {}; b.forEach(L => (L.tags || []).slice(0, 2).forEach(t => tc[t] = (tc[t] || 0) + 1));
       const topic = Object.keys(tc).sort((x, y) => tc[y] - tc[x]).slice(0, 2).map(t => IX.tags[t] ? IX.tags[t][1] : t).join(', ');
       const dim = !bd && !cur && b.every(L => !L.has || lockOf(L));
-      const chest = bh >= 2 ? `<a class="vk-mch${bp && bp.done ? ' ok' : ''}${bd < bh ? ' off' : ''}" href="#vk-${lv}-b${bi + 1}" aria-label="Контрольная по блоку ${bi + 1}" title="Контрольная по блоку ${bi + 1}"><i></i></a>` : '';
+      const chest = bh >= 2 ? islTest(`#vk-${lv}-b${bi + 1}`, `Контрольная по блоку ${bi + 1}`, bp && bp.done, bd < bh) : '';
       return `<details class="vk-isl${dim ? ' dim' : ''}" style="--c:${c1};--d:${c2}"><summary><div class="h"><b>Уроки ${b[0].no}–${last.no}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}
       <div class="dots">${b.map(L => islCoin(L, next)).join('')}${chest}</div>${cur ? `<div class="cn"><b>Урок ${cur.no}.</b> ${esc(cur.title)}</div>` : ''}<div class="tg">Список уроков</div></summary>
       <div class="list">${b.map(L => lessonRow(L)).join('')}</div></details>`
@@ -326,10 +326,12 @@ const VK = (() => {
   }
   const LVC = { A00: ['#22a88f', '#17806c'], A0: ['#3fae39', '#2e8729'], A1: ['#6fa312', '#55800a'], A2: ['#e0a414', '#b5820c'], B1: ['#2a93c8', '#1f73a0'], B2: ['#4a6fe6', '#3654bb'], C1: ['#7c57e0', '#5f40b5'], GR: ['#ee8420', '#c36a12'] };
   const SV_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', SV_LK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>', SV_GO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z" fill="#fff" stroke="none"/></svg>';
-  function islCoin(L, next) {
-    const ok = passed(L.key), cur = L === next, lk = !ok && !cur && L.has && lockOf(L), na = !L.has;
-    const st = ok ? 'ok' : cur ? 'cur' : lk ? 'lk' : na ? 'na' : 'op', t = `Урок ${L.no}${L.has ? ': ' + L.title : ''}`;
-    return `<a class="vk-mc ${st}" href="#vk-${L.key}" title="${esc(t)}" aria-label="${esc(t)}">${ok ? SV_OK : cur ? SV_GO : lk ? SV_LK : `<b>${L.no}</b>`}</a>` }
+  function islCoin(L, next, n, w) {
+    const no = n || L.no, ok = passed(L.key), cur = L === next, lk = !ok && !cur && L.has && lockOf(L), na = !L.has;
+    const st = ok ? 'ok' : cur ? 'cur' : lk ? 'lk' : na ? 'na' : 'op', t = `${w || 'Урок'} ${no}${L.has ? ': ' + L.title : ''}`;
+    return `<a class="vk-mc ${st}" href="#vk-${L.key}" title="${esc(t)}" aria-label="${esc(t)}">${ok ? SV_OK : cur ? SV_GO : lk ? SV_LK : `<b>${no}</b>`}</a>` }
+  const islTopic = b => { const tc = {}; b.forEach(L => (L.tags || []).slice(0, 2).forEach(t => tc[t] = (tc[t] || 0) + 1)); return Object.keys(tc).sort((x, y) => tc[y] - tc[x]).slice(0, 2).map(t => IX.tags[t] ? IX.tags[t][1] : t).join(', ') };
+  const islTest = (href, label, done, off) => `<a class="vk-mch${done ? ' ok' : ''}${off ? ' off' : ''}" href="${href}" aria-label="${esc(label)}" title="${esc(label)}"><img src="img/vk_test.webp" alt=""></a>`;
   function lessonRow(L, n) {
     if (!n && L.lv === 'GR' && L.glv) n = grOf(L.glv).indexOf(L) + 1;
     const q = quizP(L.key), w = watched(L.key), g = L.has ? gamesDone(L.key) : 0;
@@ -1404,8 +1406,14 @@ const VK = (() => {
   }
   function grSec(lv) {
     const g = grOf(lv); if (!g.length) return '';
-    const gh = g.filter(L => L.has).length, bp = pr('vbGR_' + lv);
-    return `<div class="sec-title">Грамматика ${lv} · ${g.length} ${ru(g.length, 'тема', 'темы', 'тем')}</div><div class="list">${g.map((L, i) => lessonRow(L, i + 1)).join('')}
+    const gh = g.filter(L => L.has).length, bp = pr('vbGR_' + lv), next = g.find(L => L.has && !passed(L.key)), bl = [];
+    for (let k = 0; k < g.length; k += BLOCK) bl.push(g.slice(k, k + BLOCK));
+    return `<div class="sec-title">Грамматика ${lv} · ${g.length} ${ru(g.length, 'тема', 'темы', 'тем')}</div>${bl.map((b, bi) => {
+      const o = bi * BLOCK, bd = b.filter(L => passed(L.key)).length, cur = next && b.includes(next) ? next : null, topic = islTopic(b);
+      return `<details class="vk-isl" style="--c:#2bb39a;--d:#1d8a76"><summary><div class="h"><b>${bl.length > 1 ? `Темы ${o + 1}–${o + b.length}` : `Темы 1–${b.length}`}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}
+      <div class="dots">${b.map((L, k) => islCoin(L, next, o + k + 1, 'Тема')).join('')}${bi === bl.length - 1 && gh >= 2 ? islTest(`#vk-${lv}-gr`, `Контрольная по грамматике ${lv}`, bp && bp.done, false) : ''}</div>${cur ? `<div class="cn"><b>Тема ${o + b.indexOf(cur) + 1}.</b> ${esc(cur.title)}</div>` : ''}<div class="tg">Список тем</div></summary>
+      <div class="list">${b.map((L, k) => lessonRow(L, o + k + 1)).join('')}</div></details>`
+    }).join('')}<div class="list" style="margin-top:12px">
       ${gh >= 2 ? `<a class="item vk-blk${bp && bp.done ? ' done' : ''}" href="#vk-${lv}-gr"><img class="ic" src="img/vk_test.webp" alt=""><div class="grow"><div class="t">Контрольная по грамматике ${lv}</div><div class="s">15 вопросов: правила, пропуски, «найди ошибку»</div></div><div class="r">${bp && bp.t ? `<span class="chip ${bp.done ? 'ok' : 'bad'}">${pct(bp.s, bp.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}</div>`;
   }
   function viewGrammar() {
@@ -2893,10 +2901,9 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-mc.na{background:#f4f1ea;box-shadow:0 5px 0 #e3ddd0}.vk-mc.na b{color:#b3ab98}
 .vk-mc:active{transform:translateY(3px);box-shadow:0 2px 0 var(--d)}
 .vk-mc:focus-visible,.vk-mch:focus-visible{outline:2.5px solid #2f6fdf;outline-offset:3px}
-.vk-mch{flex:none;position:relative;display:grid;place-items:center;width:42px;height:38px;border-radius:12px;background:#f5d35c;box-shadow:0 5px 0 #d4a72c}
-.vk-mch::before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;background:#d4a72c}
-.vk-mch i{position:relative;width:11px;height:13px;border-radius:4px;background:#8a5a12}
-.vk-mch.off{filter:grayscale(1);opacity:.5}.vk-mch.ok{background:#8fd36a;box-shadow:0 5px 0 #5fa83c}.vk-mch.ok::before{background:#5fa83c}
+.vk-mch{flex:none;display:grid;place-items:center;width:42px;height:38px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px #ece8dc,0 5px 0 #e3ddd0}
+.vk-mch img{width:30px;height:30px;object-fit:contain}
+.vk-mch.off img{filter:grayscale(1);opacity:.45}.vk-mch.ok{background:#e9f7df;box-shadow:inset 0 0 0 2px #8fd36a,0 5px 0 #5fa83c}
 .vk-isl .cn{margin-top:12px;font-size:14px;line-height:1.35;color:#55544e}.vk-isl .cn b{color:#1e1e1e}
 .vk-isl .tg{margin-top:10px;font-size:13px;font-weight:800;color:#2f6fdf}.vk-isl .tg::after{content:" ▾"}.vk-isl[open] .tg::after{content:" ▴"}
 .vk-isl>.list{margin-top:12px}
