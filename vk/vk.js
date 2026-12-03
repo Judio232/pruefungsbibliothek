@@ -330,8 +330,8 @@ const VK = (() => {
       const [c1, c2] = LVC[lv] || LVC.A1, last = b[b.length - 1], topic = islTopic(b);
       const dim = !bd && !cur && b.every(L => !L.has || lockOf(L));
       const chest = bh >= 2 ? islTest(`#vk-${lv}-b${bi + 1}`, `Контрольная по блоку ${bi + 1}`, bp && bp.done, false) : '';
-      return `<details class="vk-isl${dim ? ' dim' : ''}${bi % 2 ? ' rev' : ''}" style="--c:${c1};--d:${c2}"><summary><div class="h"><b>Уроки ${b[0].no}–${last.no}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}
-      <div class="dots">${b.map(L => islCoin(L, next)).join('')}${chest}</div>${cur ? `<div class="cn"><b>Урок ${cur.no}.</b> ${esc(cur.title)}</div>` : ''}<div class="tg">Список уроков</div></summary>
+      return `<details class="vk-isl${dim ? ' dim' : ''}${bi % 2 ? ' rev' : ''}" style="--c:${c1};--d:${c2}"><summary><div class="h"><b>Уроки ${b[0].no}–${last.no}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}<div class="tg">Список уроков</div>
+      <div class="dots">${b.map(L => islCoin(L, next)).join('')}${chest}</div>${cur ? `<div class="cn"><b>Урок ${cur.no}.</b> ${esc(cur.title)}</div>` : ''}</summary>
       <div class="list">${b.map(L => lessonRow(L)).join('')}</div></details>`
     }).join('')}</div>
     ${grSec(lv)}
@@ -359,7 +359,7 @@ const VK = (() => {
     if (!rows.length) return;
     /* сундук контрольной стоит на петле поворота, чуть ниже своего ряда */
     rows.forEach((r, i) => { if (!r.ch) return; const nx = rows[i + 1], y0 = pos(r.cs[r.cs.length - 1])[1], D = r.ch.parentElement.getBoundingClientRect();
-      const yc = nx ? y0 + Math.min((pos(nx.cs[0])[1] - y0) / 2, 78) : y0 + 70, t = Math.round(yc + B.top - D.top - r.ch.offsetHeight / 2 + 3);
+      const yc = nx ? (y0 + pos(nx.cs[0])[1]) / 2 : y0 + 70, t = Math.round(yc + B.top - D.top - r.ch.offsetHeight / 2 + 3);
       if (r.ch.style.top !== t + 'px') r.ch.style.top = t + 'px' });
     let d = '', pd = null; const k = .55, tail = s => s.replace(/^M[^ ]+/, '');
     rows.forEach((r, i) => {
@@ -3194,12 +3194,12 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app .vk-rd .p{stroke:var(--c);stroke-width:22;opacity:.55}
 #app .vk-rd .m{stroke:#fffdf8;stroke-width:2.5;stroke-dasharray:2 10}
 #app details.vk-isl{position:relative;z-index:auto;margin:0!important;padding:0!important;border-radius:0;background:none!important;box-shadow:none!important}
-#app details.vk-isl+details.vk-isl{margin-top:30px!important}
+#app details.vk-isl+details.vk-isl{margin-top:12px!important}
 #app .vk-isl.rev .dots{flex-direction:row-reverse}
 #app .vk-isl .dots{position:relative;margin-top:10px;padding:24px 30px 30px}#app .vk-road .dots>*{position:relative}
 #app .vk-isl .h,#app .vk-isl .tp,#app .vk-isl .cn,#app .vk-isl .tg{margin-left:62px;margin-right:62px}#app .vk-isl>.list{margin-left:40px;margin-right:40px}
 #app .vk-isl .h b{font-size:16px}
-#app .vk-isl .cn{margin-top:10px}
+#app .vk-isl .cn{margin-top:10px}#app .vk-road .vk-isl .tg{margin-top:6px}
 #app .vk-road .vk-isl.dim>summary,#app .vk-road .vk-isl.dim .vk-mc,#app .vk-road .vk-mch.off{opacity:1}
 #app .vk-road .vk-mch.off{filter:grayscale(.5)}
 #app .vk-road .vk-mc{width:52px;height:48px;box-shadow:0 6px 0 var(--d)}
