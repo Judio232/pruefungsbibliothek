@@ -1910,12 +1910,12 @@ const VK = (() => {
 
   /* ---------- styles ---------- */
   const css = `
-@media(max-width:640px){#app .vk-bn:not(.vk-grb){display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:196px;padding:18px calc(40% + 2px) 18px 18px;background:linear-gradient(90deg,#1c1b19 0,#1c1b19 52%,rgba(28,27,25,0) 68%),linear-gradient(180deg,#1c1b19 0,rgba(28,27,25,0) 34%),url(img/vk_bn_bg.webp) right -6px bottom/min(46%,240px) auto no-repeat,#1c1b19}
-#app .vk-bn:not(.vk-grb) img{top:auto;bottom:0;right:-6px;height:auto;width:min(46%,240px)}
-#app .vk-bn:not(.vk-grb) .t{font-size:clamp(22px,6.4vw,28px);min-height:0}
+@media(max-width:640px){#app .vk-bn:not(.vk-grb){display:flex;flex-direction:column;justify-content:flex-start;gap:4px;min-height:0;padding:0 18px 18px;background:#1c1b19}
+#app .vk-bn:not(.vk-grb) img{position:relative;order:-1;display:block;top:auto;right:auto;bottom:auto;width:calc(100% + 36px);max-width:none;height:auto;aspect-ratio:728/430;object-fit:cover;object-position:50% 55%;margin:0 -18px -26px;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 98%);mask-image:linear-gradient(180deg,#000 62%,transparent 98%)}
+#app .vk-bn:not(.vk-grb) .t{font-size:clamp(24px,7vw,30px);min-height:0}
 #app .vk-bn:not(.vk-grb) .k{font-size:11px;letter-spacing:.08em}
 #app .vk-bn:not(.vk-grb) .s{font-size:14px;-webkit-line-clamp:3}
-#app .vk-bn:not(.vk-grb) .rw{margin-top:10px}#app .vk-bn:not(.vk-grb) .cta{height:40px;padding:0 14px}}
+#app .vk-bn:not(.vk-grb) .rw{margin-top:12px}#app .vk-bn:not(.vk-grb) .cta{height:42px;padding:0 16px}}
 #app .vk-hd{container-type:inline-size}
 #app .vk-hdt .grow{flex:1 1 auto;min-width:0}#app .vk-hdb{flex:none;white-space:nowrap}
 #app .vk-hdt h1,#app .vk-hdt .grow .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
