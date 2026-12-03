@@ -2287,7 +2287,7 @@ body{font-family:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ari
 #app .vk-wcb:active{transform:translateY(4px);box-shadow:none}
 .vk-wcc{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;width:74px;padding:7px 4px 8px;border-radius:12px;background:#fff;box-shadow:0 3px 0 rgba(15,61,42,.22);transform:rotate(-4deg)}
 .vk-wcc img{width:38px;height:38px;object-fit:contain}.vk-wcc b{font-size:12px;font-weight:800;line-height:1.15;color:#1c1b19;white-space:nowrap}.vk-wcc i{font-style:normal;font-size:11px;line-height:1.15;color:#6f695e}
-.vk-wcb .grow{min-width:0}.vk-wcb .t{font-family:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:clamp(14px,4.4vw,20px);font-weight:800;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}.vk-wcb .s{margin-top:4px;font-size:13.5px;line-height:1.3;color:rgba(15,61,42,.8)}
+.vk-wcb .grow{min-width:0}.vk-wcb .t{font-family:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:clamp(14px,4.4vw,20px);font-weight:800;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}.vk-wcb .s{margin-top:4px;font-size:13.5px;line-height:1.3;color:rgba(15,61,42,.8)}
 #app .vk-wcb .btn{flex:none;min-height:42px;padding:8px 14px;font-size:15px}
 @media(max-width:350px){.vk-wcc{width:62px}.vk-wcc img{width:32px;height:32px}.vk-wcc b{font-size:11px}.vk-wcc i{font-size:10px}}
 @media(max-width:519px){#app .vk-wcb{gap:12px;padding:12px}#app .vk-wcb .btn{display:none}.vk-wcb .s{font-size:13px}.vk-wcb::after{content:"";flex:none;width:9px;height:9px;margin:0 4px 0 -2px;border:solid #0f3d2a;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)}}
