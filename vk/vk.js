@@ -1799,7 +1799,7 @@ const VK = (() => {
     function showIntro(it) { const w = it.w;
       ctl.hidden = hint.hidden = true; box.classList.add('prs');
       const ex = w.ex ? `<div class="vk-fex"><div lang="de"><span>${exDe(w)}</span> <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${exRu(w)}</div></div>` : '';
-      card = mkEl(`<div class="vk-int"><div class="vk-intk">Новое слово</div>${wImg(w)}${deSide(w)}<div class="fc-r">${esc(w.ru)}</div>${ex}${mnH(w)}<button class="btn go vk-intgo" type="button">Дальше</button><div class="vk-ints">Это знакомство, отвечать не нужно. Через пару карточек спрошу слово, а если не вспомнишь, оно вернётся ещё раз</div></div>`);
+      card = mkEl(`<div class="vk-int"><div class="vk-inth"><div class="vk-intk">Новое слово</div>${mnH(w)}</div>${wImg(w)}${deSide(w)}<div class="fc-r">${esc(w.ru)}</div>${ex}<button class="btn go vk-intgo" type="button">Дальше</button><div class="vk-ints">Это знакомство, отвечать не нужно. Через пару карточек спрошу слово, а если не вспомнишь, оно вернётся ещё раз</div></div>`);
       stage.prepend(card); const cd = card; cd.mcPick = () => { };
       if (autoSay()) setTimeout(() => { if (cd === card) sayWord(w.de) }, 220);
       $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
@@ -2572,6 +2572,8 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int .vk-intk{font-size:15px;font-weight:750;color:var(--muted)}
+#app .vk-inth{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:-4px}#app .vk-inth .vk-intk{padding-left:4px}
+#app .vk-inth .vk-mn{width:auto;margin:0}#app .vk-inth .vk-mn:not(:has([data-mnr])):not(:has(.vk-mna)){flex-basis:100%;order:2}#app .vk-inth .vk-mnf{width:100%}#app .vk-inth .vk-mn:has(form){flex-basis:100%;order:2}
 #app .vk-int .vk-wim{width:min(150px,44%)}#app .vk-int .vk-wim img{max-height:150px}
 #app .vk-int .fc-r{font-size:22px;font-weight:800}
 #app .vk-int .vk-fex{width:100%}
