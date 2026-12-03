@@ -3187,6 +3187,8 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 /* 03.12: «Слушать в дороге» пока скрыто */#app a.item[href="#vk-w-radio"]{display:none!important}
 /* 03.12: уроки уровня змейкой: блоки по очереди слева направо и справа налево, дорожка за кружками и переход между блоками; на закрытых уроках номер вместо замка */
 #app .aerr-ru{margin:-4px 0 10px;text-align:center;font-size:15px;color:#8a8170}
+/* длинный текст на карточке: картинка уменьшается, а не наезжает на слова */
+#app .fc-card .fc-face>.vk-wim{flex:0 1 auto;min-height:56px;display:flex;justify-content:center;overflow:hidden}#app .fc-card .fc-face>.vk-wim img{height:100%;width:auto;max-width:100%;object-fit:contain}
 #app .vk-road{position:relative;margin-top:22px}
 #app .vk-rd{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:0}
 #app .vk-rd path{fill:none;stroke-linecap:round;stroke-linejoin:round}
