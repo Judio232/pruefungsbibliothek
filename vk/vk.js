@@ -1799,7 +1799,7 @@ const VK = (() => {
     function showIntro(it) { const w = it.w;
       ctl.hidden = hint.hidden = true; box.classList.add('prs');
       const ex = w.ex ? `<div class="vk-fex"><div lang="de"><span>${exDe(w)}</span> <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${exRu(w)}</div></div>` : '';
-      card = mkEl(`<div class="vk-int"><div class="vk-intk">Новое слово</div>${wImg(w)}${deSide(w)}<div class="fc-r">${esc(w.ru)}</div>${ex}${mnH(w)}<button class="btn go vk-intgo" type="button">Запомнил, дальше</button><div class="vk-ints">Спрошу это слово через пару карточек</div></div>`);
+      card = mkEl(`<div class="vk-int"><div class="vk-intk">Новое слово</div>${wImg(w)}${deSide(w)}<div class="fc-r">${esc(w.ru)}</div>${ex}${mnH(w)}<button class="btn go vk-intgo" type="button">Дальше</button><div class="vk-ints">Это знакомство, отвечать не нужно. Через пару карточек спрошу слово, а если не вспомнишь, оно вернётся ещё раз</div></div>`);
       stage.prepend(card); const cd = card; cd.mcPick = () => { };
       if (autoSay()) setTimeout(() => { if (cd === card) sayWord(w.de) }, 220);
       $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
