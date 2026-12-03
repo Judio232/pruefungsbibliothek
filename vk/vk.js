@@ -1959,8 +1959,8 @@ const VK = (() => {
 #app .vk-prs{background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 14px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-prt{font-weight:850;font-size:18px;margin-bottom:12px}
 #app .vk-prg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:1fr;gap:10px 10px}
-#app .vk-prg .opt{box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);display:flex;align-items:center;justify-content:center;min-height:58px;height:100%;padding:10px 10px 11px;font-size:16px;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:normal;hyphens:auto}
-#app .vk-prg .opt[data-l]{font-size:18px;font-weight:800}
+#app .vk-prg .opt{box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);display:flex;align-items:center;justify-content:center;min-height:58px;height:100%;padding:10px 10px 11px;font-size:17px;font-weight:800;line-height:1.25;text-align:center;overflow-wrap:normal;hyphens:auto}
+
 #app .vk-prg .opt.sel{box-shadow:inset 0 0 0 3px var(--blue-text),0 4px 0 var(--line)}
 #app .vk-prg .opt.right{opacity:.4;box-shadow:inset 0 0 0 2px var(--ok),0 4px 0 var(--ok-edge)}#app .vk-prg .opt.wrong{box-shadow:inset 0 0 0 3px var(--warn-edge),0 4px 0 var(--warn-edge);background:var(--warn-bg)}
 #app .vk-prskip{margin-top:14px;border:0;background:none;font:inherit;font-size:15px;font-weight:800;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}
