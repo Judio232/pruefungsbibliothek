@@ -1432,7 +1432,7 @@ const VK = (() => {
   function homeTile() {
     auInstall(); queueMicrotask(() => { try { homeHead() } catch (e) { } });
     const tile = (L, d, all) => { const pct = all ? Math.round(d / all * 100) : 0;
-      return `<a class="vk-bn" href="#vk${L ? '-' + L.key : ''}"><div class="k">${nf(all || 399)} видеоуроков · A00–C1</div><div class="t">Немецкий за 50 уроков</div><div class="s">${L ? `Продолжить: урок ${kLabel(L.key)} · ${esc(L.title)}` : 'Видео, конспект, игры и тест к каждому уроку'}</div><div class="rw"><span class="cta">${IC.play}${L ? 'Смотреть' : 'Начать'}</span>${d ? `<div class="pr"><i><b style="width:${pct}%"></b></i><small>пройдено ${nf(d)} из ${nf(all)}</small></div>` : ''}</div><img src="img/vk_bn_fg.webp" alt=""></a>${L ? `<a class="tiny" href="#vk" style="grid-column:1/-1;display:inline-block;margin:0 2px">Все уровни курса →</a>` : ''}` };
+      return `<a class="vk-bn" href="#vk${L ? '-' + L.key : ''}"><div class="k">${nf(all || 399)} видеоуроков · A00–C1</div><div class="t">Немецкий за 50 уроков</div><div class="s">${L ? `Продолжить: урок ${kLabel(L.key)} · ${esc(L.title)}` : 'Видео, конспект, игры и тест к каждому уроку'}</div><div class="rw"><span class="cta">${IC.play}${L ? 'Смотреть' : 'Начать'}</span>${d ? `<div class="pr"><i><b style="width:${pct}%"></b></i><small>пройдено ${nf(d)} из ${nf(all)}</small></div>` : ''}</div><picture><source media="(max-width:640px)" srcset="img/vk_bn_fgm.webp"><img src="img/vk_bn_fg.webp" alt=""></picture></a>${L ? `<a class="tiny" href="#vk" style="grid-column:1/-1;display:inline-block;margin:0 2px">Все уровни курса →</a>` : ''}` };
     const draw = () => { const el = $('#vkhome'); if (!el || !IX) return; const lk = lastKey(); el.innerHTML = tile(lk && BYKEY[lk], IX.lessons.filter(x => passed(x[0])).length, IX.lessons.length) };
     load().then(draw).catch(() => { });
     return `<div class="vk-sec"><h2>Учу язык с нуля</h2><p>Видеоуроки от A00 до C1 с вопросами и тестами</p></div><div id="vkhome" class="levels">${tile(null, 0, 0)}</div>`;
@@ -2541,6 +2541,12 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 .vk-ll{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:12px;background:var(--panel);text-decoration:none;color:var(--text);font-size:14px;font-weight:650;box-shadow:0 2px 0 var(--line)}
 .vk-ll .vk-lvb{min-width:30px;height:30px;font-size:12px;border-radius:9px}
 .vk-cont .t{font-weight:780}
+/* 03.12 баннер курса на телефоне: Пип с телевизором по центру и целиком, текст ниже картинки; «Что это значит?» над картинкой в потоке */
+.vk-bn picture{display:contents}
+@media(max-width:640px){#app .vk-bn:not(.vk-grb) img{height:auto;aspect-ratio:710/499;object-fit:cover;object-position:50% 50%;background:none;margin:0 -18px 16px;-webkit-mask-image:linear-gradient(180deg,#000 90%,transparent);mask-image:linear-gradient(180deg,#000 90%,transparent)}}
+#app .fc-card .fc-face:has(>.vk-ask){justify-content:safe center}
+#app .fc-card .fc-face>.vk-ask{position:static;order:-1;margin:0 0 2px}
+#app .fc-card:not(.mc) .fc-f:has(.vk-ask){padding-top:20px}#app .fc-card .vk-rep + .fc-in .fc-f:has(.vk-ask){padding-top:40px}
 #app .vk-mns{background:#f6f2e8;color:#5a5346;font-weight:650}#app .vk-mns svg{color:#b58a1c}
 /* ---------- 03.12 unslop: без капса с разрядкой, без вечной анимации, без свечения и цветных градиентов на плашках ---------- */
 .vk-gi{width:1em;height:1em;flex:none;vertical-align:-.14em}.btn .vk-gi,.vk-t .vk-gi,.vk-gic .vk-gi{margin-right:4px}.vk-gic{display:inline-flex;align-items:center;gap:2px}.vk-gic .vk-gi{margin-right:0}
