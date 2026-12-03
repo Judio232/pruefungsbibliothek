@@ -359,7 +359,7 @@ const VK = (() => {
     if (!rows.length) return;
     /* сундук контрольной стоит на петле поворота, чуть ниже своего ряда */
     rows.forEach((r, i) => { if (!r.ch) return; const nx = rows[i + 1], y0 = pos(r.cs[r.cs.length - 1])[1], D = r.ch.parentElement.getBoundingClientRect();
-      const yc = nx ? y0 + Math.min((pos(nx.cs[0])[1] - y0) / 2, 78) : y0, t = Math.round(yc + B.top - D.top - r.ch.offsetHeight / 2 + 3);
+      const yc = nx ? y0 + Math.min((pos(nx.cs[0])[1] - y0) / 2, 78) : y0 + 70, t = Math.round(yc + B.top - D.top - r.ch.offsetHeight / 2 + 3);
       if (r.ch.style.top !== t + 'px') r.ch.style.top = t + 'px' });
     let d = '', pd = null; const k = .55, tail = s => s.replace(/^M[^ ]+/, '');
     rows.forEach((r, i) => {
@@ -367,7 +367,7 @@ const VK = (() => {
       d = d ? d + tail(roadPath(P)) : roadPath(P);
       if (pd === null && ci >= 0) pd = ci > 0 ? (prev ? prev + tail(roadPath(P, ci)) : roadPath(P, ci)) : prev;
       const a = P[P.length - 1], nx = rows[i + 1];
-      if (!nx) { if (r.ch) d += ` L${pt(pos(r.ch))}`; return }
+      if (!nx) { if (r.ch) { const c = pos(r.ch); d += ` C${pt([a[0] + k * (c[0] - a[0]), a[1]])} ${pt([c[0], c[1] - k * (c[1] - a[1])])} ${pt(c)}` } return }
       const b = pos(nx.cs[0]), c = r.ch ? pos(r.ch) : [r.rev ? 26 : W - 26, (a[1] + b[1]) / 2];
       d += ` C${pt([a[0] + k * (c[0] - a[0]), a[1]])} ${pt([c[0], c[1] - k * (c[1] - a[1])])} ${pt(c)} C${pt([c[0], c[1] + k * (b[1] - c[1])])} ${pt([b[0] + k * (c[0] - b[0]), b[1]])} ${pt(b)}` });
     if (pd === null) { const L = rows[rows.length - 1].cs; pd = L[L.length - 1].classList.contains('ok') ? d : '' }
@@ -3209,7 +3209,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app .vk-road .dots>.vk-mch{position:absolute;right:-12px;z-index:2;width:56px;height:52px;border-radius:16px}
 #app .vk-road .rev .dots>.vk-mch{right:auto;left:-12px}
 #app .vk-road .vk-mch img{width:40px;height:40px}
-#app .vk-road .vk-isl>.list{display:none!important}
+#app .vk-road .vk-isl>.list{display:none!important}#app .vk-road details.vk-isl:last-of-type{padding-bottom:64px!important}
 #app .vk-road .vk-isl .tg{-webkit-user-select:none;user-select:none}#app .vk-road .vk-isl .tg::after{content:" ›"!important}
 #vk-ls{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center}
 #vk-ls .bd{position:absolute;inset:0;background:rgba(28,26,22,.42);animation:vklsf .2s ease-out}
