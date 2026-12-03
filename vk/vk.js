@@ -2551,7 +2551,6 @@ a.vk-t{text-decoration:none}@media(max-width:420px){.vk-ne>img{width:68px}}
 .vk-num small{text-transform:none;letter-spacing:0;font-family:inherit;font-size:12px;font-weight:750}
 .vp-nxl{text-transform:none;letter-spacing:0;font-size:13px}
 .hero img,.vk-hdt>img{animation:none}
-#app .item.vk-blk::before{content:none;animation:none}
 #app .item.vk-blk.done{background:#1a8a4a;box-shadow:0 4px 0 #0c4c29}
 .vk-ne{background:#1c1b19}
 #app .vk-hd{background:#ffd447}
