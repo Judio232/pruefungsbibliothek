@@ -3049,6 +3049,8 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app .lvl:not(.wide) img:not(.vk-lc){height:auto!important;width:min(62%,118px)!important;max-height:124px;right:6px;bottom:4px}
 @media(max-width:400px){#app .lvl:not(.wide) img:not(.vk-lc){width:min(112px,calc(50vw - 74px))!important}}
 /* 03.12: серия в шапке пока скрыта */#app .vk-hd .vk-hfl{display:none!important}#app .vk-hd .vk-hdt{justify-content:flex-end}
+#app .lvl:not(.wide) .meta>.sub{width:min-content!important;max-width:100%;white-space:normal!important;line-height:1.15}
+#app .lvl[href="#lv-b2"] img:not(.vk-lc){width:auto!important;height:108px!important;max-height:108px;right:0;bottom:2px}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
