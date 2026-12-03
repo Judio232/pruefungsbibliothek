@@ -1596,13 +1596,13 @@ const VK = (() => {
   const mnSet = (id, t) => { const m = mnAll(); if (t) m[id] = t; else delete m[id]; LS.set(mnKey(), JSON.stringify(m)) };
   const IC_BULB = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>';
   const mnSug = w => (MNS[w.lv] || {})[w.n] || '';
-  const mnInner = w => { const t = mnAll()[wid(w)], g = mnSug(w); return !t && g ? `<button class="vk-mnv vk-mns" type="button" data-mn aria-label="Ассоциация, нажми чтобы изменить">${IC_BULB}<span>${esc(g)}</span></button>` : t ? `<button class="vk-mnv" type="button" data-mn aria-label="Изменить ассоциацию">${IC_BULB}<span>${esc(t)}</span></button>` : `<button class="vk-mna" type="button" data-mn>${IC_BULB}<span>Своя ассоциация</span></button>` };
+  const mnInner = (w, op) => { const t = mnAll()[wid(w)], g = mnSug(w); return !op && (t || g) ? `<button class="vk-mna" type="button" data-mnr>${IC_BULB}<span>Показать ассоциацию</span></button>` : !t && g ? `<button class="vk-mnv vk-mns" type="button" data-mn aria-label="Ассоциация, нажми чтобы изменить">${IC_BULB}<span>${esc(g)}</span></button>` : t ? `<button class="vk-mnv" type="button" data-mn aria-label="Изменить ассоциацию">${IC_BULB}<span>${esc(t)}</span></button>` : `<button class="vk-mna" type="button" data-mn>${IC_BULB}<span>Своя ассоциация</span></button>` };
   const mnH = w => `<div class="vk-mn">${mnInner(w)}</div>`;
-  function mnBind(root, w) { $$('.vk-mn', root).forEach(box => { const b = $('[data-mn]', box); if (!b) return; b.onclick = e => { e.stopPropagation();
+  function mnBind(root, w) { $$('.vk-mn', root).forEach(box => { const r = $('[data-mnr]', box); if (r) { r.onclick = e => { e.stopPropagation(); box.innerHTML = mnInner(w, 1); mnBind(box.parentElement, w) }; return } const b = $('[data-mn]', box); if (!b) return; b.onclick = e => { e.stopPropagation();
       box.innerHTML = `<form class="vk-mnf" autocomplete="off"><input class="field" type="text" maxlength="120" placeholder="Например: weather похоже на «ветер»" enterkeyhint="done"><button class="btn small primary" type="submit">Сохранить</button></form>`;
       const f = $('form', box), inp = $('input', f); inp.value = mnAll()[wid(w)] || mnSug(w);
       ['keydown', 'pointerdown', 'pointerup', 'click'].forEach(t => f.addEventListener(t, ev => ev.stopPropagation()));
-      f.onsubmit = ev => { ev.preventDefault(); mnSet(wid(w), inp.value.trim().slice(0, 120)); box.innerHTML = mnInner(w); mnBind(box.parentElement, w) };
+      f.onsubmit = ev => { ev.preventDefault(); mnSet(wid(w), inp.value.trim().slice(0, 120)); box.innerHTML = mnInner(w, 1); mnBind(box.parentElement, w) };
       setTimeout(() => inp.focus({ preventScroll: true }), 30) } }) }
 
   async function allDecks() { await wcIdx(); const out = {}; for (const lv of WLV) if (WCI[lv]) out[lv] = await wcDeck(lv); return out }
