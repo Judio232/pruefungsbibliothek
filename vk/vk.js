@@ -354,11 +354,11 @@ const VK = (() => {
     isl.forEach((el, bi) => { const cs = $$('.dots>.vk-mc', el), n = cs.length;
       cs.forEach((e, i) => { const t = n > 2 ? Math.round(13 * Math.sin(Math.PI * i / (n - 1)) * (bi % 2 ? -1 : 1)) : 0; if (e.style.top !== t + 'px') e.style.top = t + 'px' }) });
     const B = box.getBoundingClientRect(), W = B.width;
-    const pos = e => { const r = e.getBoundingClientRect(); return [r.left - B.left + r.width / 2, r.top - B.top + r.height / 2 - 3] };
+    const pos = e => { const r = e.getBoundingClientRect(); return [r.left - B.left + r.width / 2, r.top - B.top + r.height / 2 + 3] };
     const rows = isl.map(el => ({ cs: $$('.dots>.vk-mc', el), ch: $('.dots>.vk-mch', el), rev: el.classList.contains('rev') })).filter(r => r.cs.length);
     if (!rows.length) return;
     rows.forEach((r, i) => { if (!r.ch) return; const nx = rows[i + 1], y0 = pos(r.cs[r.cs.length - 1])[1], D = r.ch.parentElement.getBoundingClientRect();
-      const yc = nx ? (y0 + pos(nx.cs[0])[1]) / 2 : y0 + 70, t = Math.round(yc + B.top - D.top - r.ch.offsetHeight / 2 + 3);
+      const yc = nx ? (y0 + pos(nx.cs[0])[1]) / 2 : y0 + 70, t = Math.round(yc + B.top - D.top - r.ch.offsetHeight / 2 - 3);
       if (r.ch.style.top !== t + 'px') r.ch.style.top = t + 'px' });
     /* одна плавная кривая: кружки ряда + точки полуэллипса на повороте (вершина — контрольная) */
     const P = []; let ci = -1;
