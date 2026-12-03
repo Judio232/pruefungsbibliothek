@@ -3039,7 +3039,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-gmb:active{transform:translateY(3px);box-shadow:0 1px 0 #cfc3f0}
 #app .lvl:not(.wide) .tiny{width:auto!important;align-self:flex-start!important;white-space:nowrap!important}
 @media(min-width:401px){#app .lvl:not(.wide) img:not(.vk-lc){height:auto;width:min(46%,108px);max-height:108px}}
-#app .vk-hd .vk-hfl{height:48px;padding:0 14px 0 10px;border-radius:14px;background:#fff;box-shadow:0 3px 0 #e3ddd0;margin-right:auto}
+#app .vk-hd .vk-hfl{height:48px;padding:0;margin-right:auto}
 #app .vk-hd .vk-hfl.off .vk-hfn{filter:grayscale(1);opacity:.5}#app .vk-hd .vk-hfl i:not(.vk-hfn){font-style:normal;font-size:13.5px;font-weight:800;color:#77746b;margin-left:2px}
 #app .lvl .meta>.tiny{display:none!important}
 #app .vk-hfn{position:relative;flex:none;width:32px;height:36px;font-style:normal}
