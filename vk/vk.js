@@ -1476,7 +1476,7 @@ const VK = (() => {
     const say = $('.say', hero), rest = say ? say.textContent.replace(/^Привет,.*?!\s*/, '') : '';
     const pers = svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>');
     const st0 = (() => { try { const g = goalGet(); return g.last >= today() - 1 ? g.st || 0 : 0 } catch (e) { return 0 } })(), nw = (() => { try { return myWords().length } catch (e) { return 0 } })();
-    const hd = mkEl(`<div class="vk-hd vk-hdD"><div class="vk-hdt">${st0 ? `<span class="vk-hfl" title="${st0} ${ru(st0, 'день', 'дня', 'дней')} подряд"><img src="img/ui_flame.webp" alt=""><b>${st0}</b><span>${ru(st0, 'день', 'дня', 'дней')} подряд</span></span>` : '<span class="vk-hfl off"><img src="img/ui_flame.webp" alt=""><i>Начни серию сегодня</i></span>'}<a class="iconbtn vk-hdb" href="#dict" aria-label="Мои слова: слова, которые ты выделил в заданиях" title="Мои слова"><img src="img/ic_pipdict.webp" alt="">${nw ? `<b class="vk-hdc">${nw > 99 ? '99+' : nw}</b>` : ''}</a><a class="vk-ava" href="#me" aria-label="Мой профиль" title="Мой профиль"><img src="img/ui_profile.webp" alt=""></a></div>
+    const hd = mkEl(`<div class="vk-hd vk-hdD"><div class="vk-hdt">${st0 ? `<span class="vk-hfl" title="${st0} ${ru(st0, 'день', 'дня', 'дней')} подряд"><i class="vk-hfn" data-d="${String(st0).length}"><img src="img/ui_streak_n.webp" alt=""><b>${st0}</b></i><span>${ru(st0, 'день', 'дня', 'дней')} подряд</span></span>` : '<span class="vk-hfl off"><i class="vk-hfn" data-d="1"><img src="img/ui_streak_n.webp" alt=""><b>0</b></i><i>Начни серию сегодня</i></span>'}<a class="iconbtn vk-hdb" href="#dict" aria-label="Мои слова: слова, которые ты выделил в заданиях" title="Мои слова"><img src="img/ic_pipdict.webp" alt="">${nw ? `<b class="vk-hdc">${nw > 99 ? '99+' : nw}</b>` : ''}</a><a class="vk-ava" href="#me" aria-label="Мой профиль" title="Мой профиль"><img src="img/ui_profile.webp" alt=""></a></div>
       <div class="vk-psay"><img src="img/pip_happy.webp" alt=""><div class="vk-bub"><b>Hallo, ${esc(NICK)}!</b><span class="vk-hint">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}. Продолжим?` : 'С чего начнём?'}</span></div></div></div>`);
     if (typeof wcDueTotal === 'function') wcDueTotal().then(n => { const h = $('.vk-hint', hd); if (h && n > 0) h.textContent = `Повторим ${n} ${ru(n, 'слово', 'слова', 'слов')}, потом урок?` }).catch(() => { });
     if (last) {
@@ -3040,8 +3040,14 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #app .lvl:not(.wide) .tiny{width:auto!important;align-self:flex-start!important;white-space:nowrap!important}
 @media(min-width:401px){#app .lvl:not(.wide) img:not(.vk-lc){height:auto;width:min(46%,108px);max-height:108px}}
 #app .vk-hd .vk-hfl{height:48px;padding:0 14px 0 10px;border-radius:14px;background:#fff;box-shadow:0 3px 0 #e3ddd0;margin-right:auto}
-#app .vk-hd .vk-hfl.off img{filter:grayscale(1);opacity:.45}#app .vk-hd .vk-hfl i{font-style:normal;font-size:13.5px;font-weight:800;color:#77746b;margin-left:2px}
+#app .vk-hd .vk-hfl.off .vk-hfn{filter:grayscale(1);opacity:.5}#app .vk-hd .vk-hfl i:not(.vk-hfn){font-style:normal;font-size:13.5px;font-weight:800;color:#77746b;margin-left:2px}
 #app .lvl .meta>.tiny{display:none!important}
+#app .vk-hfn{position:relative;flex:none;width:32px;height:36px;font-style:normal}
+#app .vk-hfn img{width:32px;height:36px;object-fit:contain;display:block}
+#app .vk-hfn b{position:absolute;left:0;right:0;top:12.5px;height:20px;display:grid;place-items:center;font-size:13px;font-weight:900;line-height:1;color:#7a3a00;font-variant-numeric:tabular-nums}
+#app .vk-hfn[data-d="2"] b{font-size:11.5px;letter-spacing:-.03em}#app .vk-hfn[data-d="3"] b{font-size:9px;letter-spacing:-.05em}
+#app .lvl:not(.wide) img:not(.vk-lc){height:auto!important;width:min(62%,118px)!important;max-height:124px;right:6px;bottom:4px}
+@media(max-width:400px){#app .lvl:not(.wide) img:not(.vk-lc){width:min(112px,calc(50vw - 74px))!important}}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
