@@ -1687,6 +1687,7 @@ const VK = (() => {
      o.pool: слова для неверных вариантов. o.end(okL, hardL, againFn) → элемент конца круга */
   const FC_GAP_NO = 3, FC_GAP_OK = 5, FC_PAIRS = 7, SWH_N = 40;
   const DIRS = [['mix', 'Вперемешку', 'то немецкое слово, то перевод'], ['de', 'Немецкий → русский', 'видишь слово, вспоминаешь перевод'], ['ru', 'Русский → немецкий', 'видишь перевод, вспоминаешь слово']];
+  const IC_INF = '<button class="vk-inf" type="button" aria-label="Как это работает" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button>';
   const IC_GEAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>', IC_CHK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function fcDeck(host, round, o) {
     const hover = matchMedia('(hover:hover)').matches, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1721,7 +1722,7 @@ const VK = (() => {
       const dir = pickDir(it); streak = dir === lastDir ? streak + 1 : 1; lastDir = dir; it.dir = dir;
       if (it.mc && showMC(it)) return;
       ctl.hidden = hint.hidden = false; const w = it.w, f = face(w, dir);
-      card = mkEl(`<div class="fc-card${bk ? ' back-in' : ''}" tabindex="0" role="button" aria-label="Карточка. Нажми, чтобы перевернуть">${repTag(it)}<div class="fc-in"><div class="fc-face fc-f">${f.f}</div><div class="fc-face fc-b">${f.b}</div></div><div class="fc-tag" aria-hidden="true"></div></div>`);
+      card = mkEl(`<div class="fc-card${bk ? ' back-in' : ''}" tabindex="0" role="button" aria-label="Карточка. Нажми, чтобы перевернуть">${IC_INF}${repTag(it)}<div class="fc-in"><div class="fc-face fc-f">${f.f}</div><div class="fc-face fc-b">${f.b}</div></div><div class="fc-tag" aria-hidden="true"></div></div>`);
       stage.prepend(card); const cd = card; cd._dir = dir;
       cd.flip = () => { const toBack = !cd.classList.contains('flip'); if (toBack) LS.set('dv_swh', String((+LS.get('dv_swh') || 0) + 1)); cd.classList.toggle('flip'); if (toBack && dir === 'ru' && autoSay()) sayWord(w.de) };
       if (dir === 'de' && autoSay()) setTimeout(() => { if (cd === card && !cd.classList.contains('flip')) sayWord(w.de) }, 220);
@@ -1746,7 +1747,7 @@ const VK = (() => {
       if (!opts.length) { it.mc = false; return false }
       const all = shuf(opts.concat([right]));
       ctl.hidden = true; hint.hidden = false; hint.textContent = de ? 'Выбери перевод. Клавиши 1–4.' : 'Выбери немецкое слово. Клавиши 1–4.'; box.classList.add('mcq');
-      card = mkEl(`<div class="fc-card mc">${repTag(it)}<div class="fc-in"><div class="fc-face fc-f">${de ? `${wImg(w)}<div class="fc-w" lang="de">${wDe(w.de)}</div><button class="spk vk-spk" type="button" data-sw><img src="img/ui_say.webp" alt="">Озвучить</button>` : `<div class="fc-r">${esc(w.ru)}</div>`}<div class="fc-q">${de ? 'Что это значит?' : 'Как по-немецки?'}</div>
+      card = mkEl(`<div class="fc-card mc">${IC_INF}${repTag(it)}<div class="fc-in"><div class="fc-face fc-f">${de ? `${wImg(w)}<div class="fc-w" lang="de">${wDe(w.de)}</div><button class="spk vk-spk" type="button" data-sw><img src="img/ui_say.webp" alt="">Озвучить</button>` : `<div class="fc-r">${esc(w.ru)}</div>`}<div class="fc-q">${de ? 'Что это значит?' : 'Как по-немецки?'}</div>
         <div class="vk-mco">${all.map((t, k) => `<button class="opt" type="button" data-art="no" data-k="${k}"${de ? '' : ' lang="de"'}><kbd>${k + 1}</kbd>${de ? esc(t) : wDe(t)}</button>`).join('')}</div></div></div></div>`);
       stage.prepend(card); const cd = card; cd.mcPick = k => { if (busy || cd !== card) return; const ok = all[k] === right; busy = true;
         $$('.opt', cd).forEach((b, j) => { b.classList.add('locked'); if (all[j] === right) b.classList.add('right'); else if (j === k) b.classList.add('wrong') });
@@ -1763,7 +1764,7 @@ const VK = (() => {
       if (P4.length < 4) return false;
       const L = shuf(P4), R = shuf(P4);
       ctl.hidden = true; hint.hidden = false; hint.textContent = 'Найди пары: нажми слово слева, потом его перевод справа'; box.classList.add('prs');
-      card = mkEl(`<div class="vk-prs"><div class="vk-prt">Найди пары</div><div class="vk-prg">${L.map((w, i) => `<button class="opt" type="button" data-art="no" data-l="${i}" lang="de"><span>${wDe(w.de)}</span></button><button class="opt" type="button" data-art="no" data-r="${i}"><span>${esc(R[i].ru)}</span></button>`).join('')}</div><button class="vk-prskip" type="button">Пропустить</button></div>`);
+      card = mkEl(`<div class="vk-prs">${IC_INF}<div class="vk-prt">Найди пары</div><div class="vk-prg">${L.map((w, i) => `<button class="opt" type="button" data-art="no" data-l="${i}" lang="de"><span>${wDe(w.de)}</span></button><button class="opt" type="button" data-art="no" data-r="${i}"><span>${esc(R[i].ru)}</span></button>`).join('')}</div><button class="vk-prskip" type="button">Пропустить</button></div>`);
       stage.prepend(card); const cd = card; cd.mcPick = () => { }; let sel = null, left = 4, miss = 0;
       const next = () => { if (cd !== card) return; card = null; logE('pairs', { miss }); show() };
       cd.onclick = e => { const b = e.target.closest('.opt'); if (e.target.closest('.vk-prskip')) { next(); return } if (!b || b.disabled || busy) return;
@@ -1812,6 +1813,10 @@ const VK = (() => {
     function finish() { card = null; ctl.hidden = hint.hidden = true;
       const okL = doneL.filter(x => !x.f).map(x => x.w), hard = doneL.filter(x => x.f).sort((a, b) => b.f - a.f), hardL = hard.map(x => x.w);
       const end = o.end(okL, hardL, () => { q = shuf(hardL).map(w => mk(w, true)); N = q.length; doneL = []; hist = []; show() }); stage.innerHTML = ''; stage.append(end) }
+    { const tipOff = () => { $$('.vk-tipb', stage).forEach(x => x.remove()); $$('.vk-inf', stage).forEach(x => { x.classList.remove('on'); x.setAttribute('aria-expanded', 'false') }) };
+      stage.addEventListener('click', e => { const b = e.target.closest('.vk-inf'); if (!b) return; e.stopPropagation(); e.preventDefault(); const open = !b.classList.contains('on'); tipOff(); if (!open) return;
+        b.classList.add('on'); b.setAttribute('aria-expanded', 'true'); const t = mkEl(`<div class="vk-tipb" role="tooltip"></div>`); t.textContent = hint.textContent; b.after(t) }, true);
+      stage.addEventListener('pointerdown', e => { if (e.target.closest('.vk-inf')) { e.stopPropagation(); return } if (!e.target.closest('.vk-tipb')) tipOff() }, true) }
     { const top = $('#app .top'); $$('#app .vk-set').forEach(x => x.remove());
       const set = mkEl(`<span class="vk-set"><button class="iconbtn vk-gear" type="button" aria-label="Настройки карточек" aria-expanded="false" aria-haspopup="true">${IC_GEAR}</button><div class="vk-dmenu" hidden><div class="vk-dmh">Какой стороной показывать</div>${DIRS.map(([k, t, d]) => `<button type="button" data-d="${k}" role="menuitemradio" aria-checked="${wcMode() === k}" class="${wcMode() === k ? 'on' : ''}"><span><b>${t}</b><small>${d}</small></span><i>${IC_CHK}</i></button>`).join('')}<div class="vk-dmh">Звук и проверка</div><button type="button" class="vk-dsw" data-a role="menuitemcheckbox" aria-checked="${autoSay()}"><span><b>Озвучивать слово сразу</b><small>немецкое слово звучит, как только его видно</small></span><i class="sw"></i></button><button type="button" class="vk-dsw" data-t role="menuitemcheckbox" aria-checked="${typing()}"><span><b>Писать немецкое слово</b><small>на карточках «рус → нем» вместо смахивания</small></span><i class="sw"></i></button></div></span>`);
       if (top) top.append(set); else $('.fc-top', box).append(set);
@@ -1905,6 +1910,11 @@ const VK = (() => {
 
   /* ---------- styles ---------- */
   const css = `
+#app .fc-hint{display:none!important}#app .fc-ctl{margin-top:20px}
+#app .vk-inf{position:absolute;top:10px;right:10px;z-index:6;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;color:#b9b2a5;cursor:pointer;transition:color .15s,background .15s}
+#app .vk-inf:hover,#app .vk-inf.on{color:var(--muted);background:#f3efe7}
+#app .vk-prs{position:relative}
+#app .vk-tipb{position:absolute;top:48px;right:10px;z-index:7;width:min(250px,calc(100% - 20px));padding:10px 12px;border-radius:14px;background:#f6f2ea;box-shadow:inset 0 0 0 2px var(--line);font-size:14px;line-height:1.4;font-weight:600;color:var(--text,#1c1b19);text-align:left;animation:fcIn .16s ease-out;cursor:default}
 #app .fc-card:not(.mc) .fc-f .vk-wim.emo{width:min(180px,50%)}#app .fc-card:not(.mc) .fc-f .vk-wim img{max-height:180px}
 #app .fc-card:not(.mc) .fc-f .fc-w{font-size:38px}#app .fc-card:not(.mc) .fc-f .fc-r{font-size:30px;font-weight:820}
 #app .fc-card .fc-face .vk-fex{border-top:0;background:#f6f2ea;border-radius:14px;padding:10px 14px;max-width:none}
