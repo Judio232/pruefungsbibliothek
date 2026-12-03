@@ -241,6 +241,7 @@ const VK = (() => {
       if (h === 'vk-w-all-go') return runWC(null);
       if (h === 'vk-w-my') return runMy();
       if (h === 'vk-w-gap') return runGap();
+      if (h === 'vk-w-quick') return runQuick();
       if (h === 'vk-w-listen') return runListen();
       if (h === 'vk-admin') return viewAdmin();
       if (m = h.match(/^vk-w-(A0|A1|A2|B1|B2|C1)$/)) return viewWCLevel(m[1]);
@@ -1560,7 +1561,7 @@ const VK = (() => {
   const POSN = { n: 'сущ.', v: 'глагол', adj: 'прил.', adv: 'нареч.', pron: 'местоим.', prep: 'предлог', konj: 'союз', num: 'числит.', phr: 'фраза', other: '' };
   let WCI = null, WCIP = null; const WCD = {};
   const wcIdx = () => WCIP || (WCIP = gz('vk/wc.wasm').then(j => WCI = j).catch(e => { WCIP = null; throw e }));
-  const wcDeck = lv => WCD[lv] || (WCD[lv] = gz('vk/wc_' + lv + '.wasm').then(a => a.map(r => ({ lv, n: r[0], de: r[1], pl: r[2], pos: r[3], ru: r[4], ex: r[5], exru: r[6], forms: r[7], t: r[8], les: r[9] || [] }))).catch(e => { delete WCD[lv]; throw e }));
+  const wcDeck = lv => WCD[lv] || (WCD[lv] = gz('vk/wc_' + lv + '.wasm').then(a => a.map(r => ({ lv, n: r[0], de: r[1], pl: r[2], pos: r[3], ru: r[4], ex: r[5], exru: r[6], forms: r[7], t: r[8], les: r[9] || [], fr: r[10] || 99999 }))).catch(e => { delete WCD[lv]; throw e }));
   const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
   const wid = w => 'vc' + w.lv + '.' + w.n;
   const wst = w => { const p = pr(wid(w)); return p && p.done ? p : null };
@@ -1575,6 +1576,28 @@ const VK = (() => {
   const ytAt = (lv, t) => WCI && WCI[lv] && WCI[lv].yt ? `https://www.youtube.com/watch?v=${WCI[lv].yt}&t=${Math.max(0, (t | 0) - 2)}s` : '';
   const wcMode = () => { const v = LS.get('dv_wcdir'); return v === 'de' || v === 'ru' ? v : 'mix' };
   const wcDir = () => wcMode() === 'ru' ? 'ru' : 'de';
+  /* 03.12, по статье о кривой забывания: новое слово повторить через 15 минут и через час в тот же день */
+  const SD_AT = [15, 60];
+  const sdKey = () => 'vkwsd:' + nkey(NICK);
+  const sdGet = () => { try { const o = JSON.parse(LS.get(sdKey()) || 'null'); if (o && o.d === today()) return o.L || [] } catch (e) { } return [] };
+  const sdSet = L => LS.set(sdKey(), JSON.stringify({ d: today(), L }));
+  const sdAdd = id => { const L = sdGet(); if (!L.some(x => x.id === id)) { L.push({ id, at: Date.now(), st: 0 }); sdSet(L) } };
+  const sdReady = L => L.filter(x => x.st < SD_AT.length && Date.now() >= x.at + SD_AT[x.st] * 6e4);
+  const sdNext = L => { const t = L.filter(x => x.st < SD_AT.length).map(x => x.at + SD_AT[x.st] * 6e4); return t.length ? Math.min(...t) : 0 };
+  /* своя ассоциация к слову (мнемоника), хранится на устройстве */
+  const mnKey = () => 'vkwmn:' + nkey(NICK);
+  const mnAll = () => { try { return JSON.parse(LS.get(mnKey()) || '{}') || {} } catch (e) { return {} } };
+  const mnSet = (id, t) => { const m = mnAll(); if (t) m[id] = t; else delete m[id]; LS.set(mnKey(), JSON.stringify(m)) };
+  const IC_BULB = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>';
+  const mnInner = w => { const t = mnAll()[wid(w)]; return t ? `<button class="vk-mnv" type="button" data-mn aria-label="Изменить ассоциацию">${IC_BULB}<span>${esc(t)}</span></button>` : `<button class="vk-mna" type="button" data-mn>${IC_BULB}<span>Своя ассоциация</span></button>` };
+  const mnH = w => `<div class="vk-mn">${mnInner(w)}</div>`;
+  function mnBind(root, w) { $$('.vk-mn', root).forEach(box => { const b = $('[data-mn]', box); if (!b) return; b.onclick = e => { e.stopPropagation();
+      box.innerHTML = `<form class="vk-mnf" autocomplete="off"><input class="field" type="text" maxlength="120" placeholder="Например: weather похоже на «ветер»" enterkeyhint="done"><button class="btn small primary" type="submit">Сохранить</button></form>`;
+      const f = $('form', box), inp = $('input', f); inp.value = mnAll()[wid(w)] || '';
+      ['keydown', 'pointerdown', 'pointerup', 'click'].forEach(t => f.addEventListener(t, ev => ev.stopPropagation()));
+      f.onsubmit = ev => { ev.preventDefault(); mnSet(wid(w), inp.value.trim().slice(0, 120)); box.innerHTML = mnInner(w); mnBind(box.parentElement, w) };
+      setTimeout(() => inp.focus({ preventScroll: true }), 30) } }) }
+
   async function allDecks() { await wcIdx(); const out = {}; for (const lv of WLV) if (WCI[lv]) out[lv] = await wcDeck(lv); return out }
   async function wcDueTotal() { try { const ds = await allDecks(); return Object.values(ds).reduce((a, d) => a + wStats(d).due, 0) } catch (e) { return 0 } }
 
@@ -1584,9 +1607,16 @@ const VK = (() => {
     const st = Object.fromEntries(Object.entries(ds).map(([lv, d]) => [lv, wStats(d)]));
     const due = Object.values(st).reduce((a, s) => a + s.due, 0), ln = Object.values(st).reduce((a, s) => a + s.ln, 0), all = Object.values(st).reduce((a, s) => a + s.all, 0);
     const g = goalGet(), lern = Object.values(st).reduce((a, s) => a + s.seen - s.ln, 0), lastLv = LS.get('vkwclv:' + nkey(NICK)), goHref = due ? '#vk-w-all-go' : '#vk-w-' + (st[lastLv] ? lastLv : WLV.find(l => st[l] && st[l].fresh) || 'A1') + '-go';
+    const sdL = sdGet(), sdR = sdReady(sdL).length, sdN = sdNext(sdL), sdM = sdN ? Math.max(1, Math.ceil((sdN - Date.now()) / 6e4)) : 0;
+    const qkH = sdR ? `<a class="item vk-qk on" href="#vk-w-quick"><img class="ic" src="img/ui_review.webp" alt=""><div class="grow"><div class="t">Быстрый повтор</div><div class="s">${sdR} ${ru(sdR, 'новое слово', 'новых слова', 'новых слов')} · около минуты</div></div><div class="r">${IC.chev}</div></a>`
+      : sdM ? `<div class="item vk-qk"><img class="ic" src="img/ui_review.webp" alt=""><div class="grow"><div class="t">Быстрый повтор через ${sdM} мин</div><div class="s">Новые слова лучше повторить в тот же день</div></div></div>` : '';
+    if (!sdR && sdN) setTimeout(() => { if (location.hash === '#vk-w') viewWC() }, Math.min(sdN - Date.now() + 800, 36e5));
+    const top = Object.values(ds).flat().filter(w => w.fr < 99999).sort((a, b) => a.fr - b.fr).slice(0, 2000), tk = top.filter(isLearned).length;
+    const topH = top.length >= 2000 ? `<div class="vk-top"><div class="h"><b>2000 самых частых слов</b><span><b>${nf(tk)}</b> / 2000</span></div><div class="bar thin"><i style="width:${tk / 20}%"></i></div><div class="s">Это около 80% живой речи</div></div>` : '';
     $('#app').innerHTML = topbar('', 'Карточки слов') + `
     <div class="vk-goal"><div class="vk-gf${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%"><img src="img/pip_fire.webp" alt=""></div><div class="grow"><div class="t">${g.n >= GOAL ? 'Цель на сегодня выполнена' : 'Цель на сегодня'}</div><div class="s"><b>${Math.min(g.n, GOAL)} / ${GOAL}</b> верных карточек${g.st ? ` · ${g.st} ${ru(g.st, 'день', 'дня', 'дней')} подряд` : ''}</div></div></div>
     <div class="vk-gst"><div class="a"><b>${nf(due)}</b><span>повторить</span></div><div class="b"><b>${nf(lern)}</b><span>учу</span></div><div class="c"><b>${nf(ln)}</b><span>выучено</span></div></div>
+    ${qkH}${topH}
     <a class="btn primary block vk-gogo" href="${goHref}">${due ? 'Начать повтор' : 'Учить новые слова'}</a>
     <div class="vk-modes"><a class="vk-mode" href="#vk-w-gap" style="--t:#fff4cf"><div class="im"><img src="img/ic_gap.webp" onerror="this.onerror=null;this.src='img/ic_puzzle.webp'" alt=""></div><div class="tx"><b>Вставь слово</b><span>Тест на пропуск</span></div></a><a class="vk-mode" href="#vk-w-listen" style="--t:#e7eefc"><div class="im"><img src="img/ui_listen.webp" alt=""></div><div class="tx"><b>Слушать</b><span>Слово и пример</span></div></a></div>
     <a class="item" href="#dict" style="margin-top:12px"><img class="ic" src="img/ic_notiz.webp" alt=""><div class="grow"><div class="t">Мои слова</div><div class="s">Слова, которые ты сохранил сам</div></div><div class="r">${IC.chev}</div></a>
@@ -1710,8 +1740,8 @@ const VK = (() => {
       /* пример на лицевой стороне: немецкий при «немецкий → русский», русский при обратном направлении */
       const exF = dir === 'ru' ? (w.exru ? `<div class="vk-fex vk-fexf"><div class="muted">${exRu(w)}</div></div>` : '') : (w.ex ? `<div class="vk-fex vk-fexf"><div lang="de">${exDe(w)}</div></div>` : '');
       const typ = typing() && dir === 'ru' ? `<form class="vk-typ" autocomplete="off"><input class="field" type="text" lang="${dir === 'ru' ? 'de' : 'ru'}" placeholder="Твой ответ" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="btn small primary" type="submit">Проверить</button></form>` : '';
-      return dir === 'ru' ? { f: `${POSN[w.pos] ? `<div class="fc-q">${esc(POSN[w.pos])}</div>` : ''}${wImg(w)}<div class="fc-r">${esc(w.ru)}</div>${exF}${typ}<div class="vk-ask">Как по-немецки?</div>`, b: `${swh()}<div class="vk-verd"></div>${deSide(w)}<div class="fc-r" style="font-size:19px">${esc(w.ru)}</div>${ex}${tools}` }
-        : { f: `${wImg(w)}${deSide(w)}${exF}${typ}<div class="vk-ask">Что это значит?</div>`, b: `${swh()}<div class="vk-verd"></div>${wImg(w)}<div class="fc-w" lang="de" style="font-size:24px">${wDe(w.de)}</div><div class="fc-r">${esc(w.ru)}</div>${ex}${tools}` } };
+      return dir === 'ru' ? { f: `${POSN[w.pos] ? `<div class="fc-q">${esc(POSN[w.pos])}</div>` : ''}${wImg(w)}<div class="fc-r">${esc(w.ru)}</div>${exF}${typ}<div class="vk-ask">Как по-немецки?</div>`, b: `${swh()}<div class="vk-verd"></div>${deSide(w)}<div class="fc-r" style="font-size:19px">${esc(w.ru)}</div>${ex}${mnH(w)}` }
+        : { f: `${wImg(w)}${deSide(w)}${exF}${typ}<div class="vk-ask">Что это значит?</div>`, b: `${swh()}<div class="vk-verd"></div>${wImg(w)}<div class="fc-w" lang="de" style="font-size:24px">${wDe(w.de)}</div><div class="fc-r">${esc(w.ru)}</div>${ex}${mnH(w)}` } };
     const upd = () => { const learn = q.filter(x => x.f).length; cNo.textContent = learn; cOk.textContent = doneL.length; pos.innerHTML = flameHtml(goalGet()); barI.style.width = (doneL.length / Math.max(1, N) * 100) + '%'; bUndo.disabled = !hist.length };
     const hint0 = hint.textContent;
     const repTag = it => it.f ? `<div class="vk-rep">${it.need > 1 ? 'Трудное слово: ещё 2 раза' : 'Трудное слово: последний раз'}</div>` : '';
@@ -1729,7 +1759,7 @@ const VK = (() => {
       if (dir === 'de' && autoSay()) setTimeout(() => { if (cd === card && !cd.classList.contains('flip')) sayWord(w.de) }, 220);
       $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
       $$('[data-sx]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.ex) });
-      $$('[data-book]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); wordSheet(w) });
+      mnBind(cd, w);
       $$('a', cd).forEach(a => a.onclick = e => e.stopPropagation());
       const fm = $('.vk-typ', cd);
       if (fm) { const inp = $('input', fm); inp.addEventListener('keydown', e => e.stopPropagation()); inp.addEventListener('pointerdown', e => e.stopPropagation());
@@ -1971,6 +2001,20 @@ const VK = (() => {
     paint(); scrollTo(0, 0);
   }
 
+  async function runQuick() {
+    let ds; try { await wcIdx(); await wimgLoad(); ds = await allDecks() } catch (e) { return fail() }
+    const H = '#vk-w-quick'; if (location.hash !== H) return;
+    const all = Object.values(ds).flat(), byId = new Map(all.map(w => [wid(w), w])), L = sdGet(), R = sdReady(L).filter(x => byId.has(x.id)), head = topbar('vk-w', 'Быстрый повтор');
+    if (!R.length) { const nx = sdNext(L), m = nx ? Math.max(1, Math.ceil((nx - Date.now()) / 6e4)) : 0;
+      $('#app').innerHTML = head + `<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>${m ? 'Пока рано' : 'На сегодня всё'}</h2><p class="muted">${m ? `Новые слова лучше повторить через ${m} ${ru(m, 'минуту', 'минуты', 'минут')}.` : 'Новые слова вернутся завтра в обычном повторе.'}</p><div class="btns"><a class="btn primary" href="#vk-w">К карточкам</a></div></div>`; return }
+    $('#app').innerHTML = head + '<div id="vkfc"></div>'; scrollTo(0, 0);
+    const ids = new Set(R.map(x => x.id)); let marked = false;
+    const mark = () => { if (marked) return; marked = true; sdSet(sdGet().map(x => ids.has(x.id) ? Object.assign(x, { st: x.st + 1 }) : x)) };
+    const words = shuf(R.map(x => byId.get(x.id))); auWarm(words.slice(0, 6).map(w => w.de));
+    fcDeck($('#vkfc'), words, { pool: all, end: () => { mark(); const more = sdGet().some(x => ids.has(x.id) && x.st < SD_AT.length);
+      return mkEl(`<div class="start done"><img src="img/pip_fire.webp" alt=""><h2>Быстрый повтор пройден</h2><p class="muted">${more ? 'Ещё раз эти слова попрошу примерно через час. Так они держатся дольше.' : 'Завтра эти слова вернутся в обычном повторе.'}</p><div class="btns"><a class="btn primary" href="#vk-w">К карточкам</a></div></div>`) } });
+  }
+
   async function runWC(lv) {
     let ds; try { await wcIdx(); await wimgLoad(); ds = lv ? { [lv]: await wcDeck(lv) } : await allDecks() } catch (e) { return fail() }
     const hash = location.hash; if (!hash.startsWith('#vk-w-')) return;
@@ -1990,16 +2034,16 @@ const VK = (() => {
     if (cand.length) { auWarm(cand.slice(0, 4).map(w => w.de)); await new Promise(res => wcPick($('#vkfc'), cand, nNew, L => { round = round.concat(L); res() }, savePk));
       if (location.hash !== hash) return; if (!round.length) return empty(); scrollTo(0, 0) }
     round = shuf(round); auWarm(round.slice(0, 6).map(w => w.de));
-    const rate = (w, r) => { const id = wid(w), prev = P[id] ? Object.assign({}, P[id]) : null, p = wst(w), td = today();
+    const rate = (w, r) => { const id = wid(w), prev = P[id] ? Object.assign({}, P[id]) : null, p = wst(w), td = today(); if (!p) sdAdd(id);
       let e = p && p.e || 2.5, iv = p ? (p.iv != null ? p.iv : IV[p.s] || 0) : 0, lp = p && p.lp || 0, t;
-      if (r === 'ok') { iv = p ? Math.min(365, Math.max(iv + 1, Math.round(Math.max(iv, 1) * e))) : 4; e = Math.min(3, e + .05); t = td + iv }
+      if (r === 'ok') { iv = p ? Math.min(365, Math.max(iv + 1, Math.round(Math.max(iv, 1) * e))) : 1; e = Math.min(3, e + .05); t = td + iv }
       else if (r === 'fail') { e = Math.max(1.3, e - .2); lp++; iv = 0; t = td }
       else { iv = 1; t = td + 1 }
       save(id, { done: 1, s: ivBox(iv), t, iv, e: Math.round(e * 100) / 100, lp });
       return () => { if (prev) P[id] = Object.assign(prev, { ts: Date.now() }); else P[id] = { done: 0, s: 0, t: 0, ts: Date.now() }; store.set(P); cloudDirty(id) } };
     fcDeck($('#vkfc'), round, { rate, pool: all, end: (okL, hardL, again) => {
       const nH = hardL.length, left = all.filter(isDue).length + (lv ? all.filter(w => !wst(w)).length : 0);
-      const end = mkEl(`<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>${nH ? 'Все слова круга выучены' : 'Все слова круга знаешь!'}</h2><p class="muted">${nH ? 'Трудные слова покажу завтра, потом через 3 дня, неделю и дальше. Так они уходят в долгую память.' : 'Знакомые слова вернутся через несколько дней, чтобы не забылись.'}</p><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знал сразу</span></div><div class="no"><b>${nH}</b><span>трудных выучил</span></div></div>${hardHtml(hardL)}<div class="btns"></div></div>`);
+      const end = mkEl(`<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>${nH ? 'Все слова круга выучены' : 'Все слова круга знаешь!'}</h2><p class="muted">${sdNext(sdGet()) ? 'Через 15 минут загляни в быстрый повтор новых слов, потом ещё раз через час. Завтра они вернутся в карточках.' : nH ? 'Трудные слова покажу завтра, потом через 3 дня, неделю и дальше. Так они уходят в долгую память.' : 'Знакомые слова вернутся через несколько дней, чтобы не забылись.'}</p><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знал сразу</span></div><div class="no"><b>${nH}</b><span>трудных выучил</span></div></div>${hardHtml(hardL)}<div class="btns"></div></div>`);
       const bs = $('.btns', end), add = (t, cls, fn) => { const b = mkEl(`<button class="btn ${cls}" type="button">${t}</button>`); b.onclick = fn; bs.append(b) };
       if (left) add('Следующие карточки', 'primary', () => runWC(lv)); if (nH) add('Закрепить трудные', left ? '' : 'primary', again);
       bs.append(mkEl(`<a class="btn" href="#${back}">${lv ? 'Все слова ' + lv : 'К уровням'}</a>`)); return end } });
@@ -2007,6 +2051,14 @@ const VK = (() => {
 
   /* ---------- styles ---------- */
   const css = `
+#app .vk-qk{margin-top:12px}#app .vk-qk.on{background:#e3f4e8;box-shadow:inset 0 0 0 2px var(--ok),0 4px 0 var(--ok-edge)}#app div.vk-qk{opacity:.75}
+#app .vk-top{margin-top:12px;padding:14px 16px 12px;border-radius:20px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}
+#app .vk-top .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#app .vk-top .h>b{font-size:16px;font-weight:800}#app .vk-top .h span{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}#app .vk-top .h span b{color:var(--text,#1c1b19);font-weight:850}
+#app .vk-top .bar{margin:10px 0 6px}#app .vk-top .s{font-size:13px;color:var(--muted)}
+#app .vk-mn{display:flex;justify-content:center;width:100%;margin-top:6px}
+#app .vk-mna,#app .vk-mnv{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:0;border-radius:12px;padding:6px 10px;background:none;font:inherit;font-size:14px;font-weight:750;line-height:1.35;color:var(--muted);cursor:pointer;text-align:left}
+#app .vk-mna:hover{color:var(--text,#1c1b19);background:#f3efe7}#app .vk-mnv{background:#fff4cf;color:#6b5310;font-weight:700}#app .vk-mna svg,#app .vk-mnv svg{flex:none}
+#app .vk-mnf{display:flex;gap:8px;width:100%}#app .vk-mnf .field{flex:1;min-width:0;font-size:15px}
 #app .vk-pkc{cursor:pointer}#app .vk-pkc .vk-pkr{transition:filter .2s,opacity .2s}#app .vk-pkc:not(.open) .vk-pkr{filter:blur(9px);opacity:.55;user-select:none}
 #app .vk-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 #app .vk-mode{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 14px;border-radius:20px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);text-decoration:none;color:inherit;text-align:center}
