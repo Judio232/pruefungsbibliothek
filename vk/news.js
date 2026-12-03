@@ -19,7 +19,7 @@ window.VKNEWS = (() => {
   const ic = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
     back: ic('<path d="M15 5l-7 7 7 7"/>'), next: ic('<path d="M5 12h14M13 6l6 6-6 6"/>'), chev: ic('<path d="M9 5l7 7-7 7"/>'),
-    chk: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), ext: ic('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')
+    chk: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), plus: ic('<path d="M12 5.5v13M5.5 12h13"/>'), ext: ic('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')
   };
 
   /* ---------- данные ---------- */
@@ -94,8 +94,8 @@ window.VKNEWS = (() => {
           <div class="gcard nw-text" lang="de">${L.x.map(p => `<p>${E(p)}</p>`).join('')}</div>
         </div>
         <div class="nw-tip"><img src="img/ic_pipdict.webp" alt="">Выдели незнакомое слово, и Пип переведёт его и сохранит в твой словарь.</div>
-        <div class="sec-title">Слова из новости</div>
-        <div class="gcard nw-voc">${L.v.map(([de, r]) => `<div class="nw-w"><b lang="de">${E(de)}</b><span>${E(r)}</span></div>`).join('')}</div>
+        <div class="nw-vh"><div class="sec-title">Слова из новости</div><button type="button" class="nw-all"></button></div>
+        <div class="nw-voc">${L.v.map(([de, r], j) => `<div class="nw-w"><b lang="de">${E(de)}</b><span>${E(r)}</span><button type="button" class="nw-add" data-j="${j}"></button></div>`).join('')}</div>
         <div class="sec-title">Проверь себя</div>
         <div class="nw-qz">${qs}</div>
         <div class="nw-res" ${r0 ? '' : 'hidden'}>${r0 ? resHtml(r0) : ''}</div>
@@ -105,6 +105,7 @@ window.VKNEWS = (() => {
       </div>`;
     const root = app();
     onLv(root, () => viewItem(d, id));
+    vocInit(root, L);
     const ans = {};
     QQ('.nw-q', root).forEach(box => {
       const n = +box.dataset.n, q = L.q[n];
@@ -124,6 +125,28 @@ window.VKNEWS = (() => {
   }
   const resHtml = r => { const all = r[0] === r[1]; return `<img src="img/${all ? 'pip_happy' : r[0] ? 'pip_normal' : 'pip_sad'}.webp" alt=""><div><b>${r[0]} из ${r[1]}</b><span>${all ? 'Всё понял, отлично!' : r[0] ? 'Почти. Перечитай абзац, где ошибся.' : 'Попробуй уровень полегче или послушай текст ещё раз.'}</span></div>` };
 
+  /* ---------- «В мои слова»: тот же словарь, что у выделения (W, wordAdd, wSave из index.html) ---------- */
+  const canW = () => typeof wordAdd === 'function' && typeof W === 'object' && typeof wNorm === 'function';
+  const inW = de => { try { const x = W[wNorm(de)]; return !!(x && !x.del) } catch (e) { return false } };
+  const ctxOf = (de, L) => { const stem = de.replace(/^(der|die|das|sich)\s+/i, '').split(/\s+/)[0].slice(0, 5).toLowerCase(); for (const p of L.x) for (const sn of p.split(/(?<=[.!?])\s+/)) if (sn.toLowerCase().includes(stem)) return sn; return '' };
+  function addW(de, r, L) {
+    const ctx = ctxOf(de, L), k = wordAdd(de, ctx); if (!k) return false;
+    const x = W[k]; if (x && !(x.tr && x.tr.tr)) { x.tr = { base: de, tr: r, hint: '', ex: ctx }; x.ts = Date.now(); if (typeof wSave === 'function') wSave() }
+    return true;
+  }
+  function vocInit(root, L) {
+    const all = Q('.nw-all', root), btns = QQ('.nw-add', root);
+    if (!canW()) { all.remove(); btns.forEach(b => b.remove()); return }
+    const paint = () => {
+      let left = 0;
+      btns.forEach(b => { const on = inW(L.v[+b.dataset.j][0]); if (!on) left++; b.classList.toggle('on', on); b.innerHTML = on ? `${I.chk}В словаре` : `${I.plus}В мои слова`; b.setAttribute('aria-pressed', on) });
+      all.hidden = !left; all.innerHTML = `${I.plus}Добавить все${left < L.v.length ? ` (${left})` : ''}`;
+    };
+    btns.forEach(b => b.onclick = () => { const [de, r] = L.v[+b.dataset.j]; if (!inW(de)) addW(de, r, L); paint(); try { if (typeof mkAfter === 'function') mkAfter(root) } catch (e) { } });
+    all.onclick = () => { L.v.forEach(([de, r]) => { if (!inW(de)) addW(de, r, L) }); paint(); try { if (typeof mkAfter === 'function') mkAfter(root) } catch (e) { } };
+    paint();
+  }
+
   /* ---------- маршрут и плитка ---------- */
   function route(h) {
     css(); try { if (typeof mkHide === 'function') mkHide() } catch (e) { }
@@ -136,9 +159,16 @@ window.VKNEWS = (() => {
   function tile() {
     css();
     const lv = curLv();
-    idx().then(ix => day(ix.latest)).then(J => { const el = Q('#nwtile .nw-tn'); if (el) el.textContent = `${J.date === todayIso() ? 'Сегодня' : 'Выпуск ' + dShort(J.date)} · ${J.items.length} ${ru(J.items.length, 'новость', 'новости', 'новостей')}` }).catch(() => { });
-    return `<a id="nwtile" class="nw-tile" href="#vk-news"><img src="img/pip_happy.webp" alt=""><div class="grow"><div class="nw-tk">Чтение на немецком</div><div class="nw-tt">Новости на немецком</div><div class="nw-tn">Свежие новости на твоём уровне</div></div><span class="nw-tl" style="--c:${LVBG[lv]}">${lv}</span></a>`;
+    idx().then(ix => day(ix.latest).then(J => {
+      const el = Q('#nwtile'); if (!el) return;
+      const it = J.items[0], l = pickLv(it), L = it.lv[l], more = J.items.length - 1;
+      Q('.nt-date', el).textContent = dDe(J.date);
+      Q('.nt-no', el).textContent = `Ausgabe ${(ix.days || []).length || 1}`;
+      Q('.nt-body', el).innerHTML = `${it.img ? `<img class="nt-img" src="${E(it.img)}" alt="" loading="lazy">` : ''}<div class="nt-txt"><div class="nt-rub" lang="de">${E(it.topic)}</div><div class="nt-h" lang="de">${E(L.t)}</div><div class="nt-ru">${E(it.ru)}</div><div class="nt-more">${more > 0 ? `и ещё ${more} ${ru(more, 'новость', 'новости', 'новостей')} · ` : ''}<b>Читать</b> ${I.next}</div></div>`;
+    })).catch(() => { });
+    return `<a id="nwtile" class="nt" href="#vk-news" aria-label="Новости на немецком"><div class="nt-top"><span>Nachrichten für Deutschlernende</span><span class="nt-lv" style="--c:${LVBG[lv]}">${lv}</span></div><div class="nt-mast" lang="de">Pips Wochenblatt</div><div class="nt-line" lang="de"><span class="nt-no">Ausgabe</span><span class="nt-date"></span></div><div class="nt-body"><div class="nt-txt"><div class="nt-h">Новости на немецком</div><div class="nt-ru">Свежий выпуск на твоём уровне</div></div></div></a>`;
   }
+
 
   /* ---------- стили ---------- */
   let CSS = 0;
@@ -198,8 +228,12 @@ window.VKNEWS = (() => {
 @media (min-width:720px){#app .nw-text.gcard{column-count:2;column-gap:34px;column-rule:1px solid var(--line)}}
 .nw-tip{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--panel-2);font-size:14px;line-height:1.35;color:#5b5446}
 .nw-tip img{width:34px;height:34px;flex:none;object-fit:contain}
-.nw-voc{gap:0;padding:6px 16px}
-.nw-w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px solid var(--line)}
+.nw-vh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.nw-vh .sec-title{margin-bottom:10px}
+.nw-all{flex:none;display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:7px 12px;border:0;border-radius:999px;background:#1c1b19;color:#fff;font:800 13.5px/1 Nunito,system-ui,sans-serif;cursor:pointer}.nw-all[hidden]{display:none}.nw-all svg{width:15px;height:15px}
+.nw-voc{padding:4px 16px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.nw-add{flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:0;border-radius:999px;background:#e7eefc;color:var(--blue-text);font:800 13px/1 Nunito,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background .15s}.nw-add svg{width:14px;height:14px}
+.nw-add.on{background:#e2f4ea;color:var(--ok-text)}
+.nw-w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px solid var(--line)}
 .nw-w:last-child{border-bottom:0}
 .nw-w b{font-weight:800;font-size:16px}.nw-w span{font-size:15px;color:var(--muted)}
 .nw-qz{display:flex;flex-direction:column;gap:10px}
@@ -223,14 +257,20 @@ window.VKNEWS = (() => {
 .nw-nav{display:flex;margin-top:18px}.nw-nav .btn{flex:1}
 .nw-empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:60px 20px;text-align:center;color:var(--muted)}
 .nw-empty img{width:110px;height:110px;object-fit:contain}
-.nw-tile{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:22px;background:#fff8df;box-shadow:inset 0 0 0 2px #f1e3ae,0 4px 0 #f1e3ae;text-decoration:none;color:inherit;transition:transform .08s}
-.nw-tile:active{transform:translateY(2px)}
-.nw-tile img{width:64px;height:64px;flex:none;object-fit:contain}
-.nw-tk{font-size:12.5px;font-weight:800;color:#8a6a00}
-.nw-tt{font:800 21px/1.1 Nunito,system-ui,sans-serif;letter-spacing:-.02em}
-.nw-tn{margin-top:3px;font-size:14px;color:#5b5446}
-.nw-tl{flex:none;padding:6px 11px;border-radius:12px;background:var(--c);font:900 16px/1 Nunito,system-ui,sans-serif}
-@media (max-width:520px){.nw-th{width:84px;min-height:84px}.nw-hero{padding:14px;gap:12px}.nw-hero img{width:64px;height:64px}.nw-lv small{font-size:10.5px}#app .nw-text.gcard{font-size:17.5px;text-align:left}.nw-w{grid-template-columns:1fr;row-gap:2px}}
+.nt{grid-column:1/-1;display:block;padding:12px 18px 16px;background:#fbf8f1;color:#1c1b19;text-decoration:none;border-radius:6px;box-shadow:inset 0 0 0 1px #d9d0bd,0 4px 0 #e6dccb;transition:transform .08s}
+.nt:active{transform:translateY(2px)}
+.nt-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 12px/1 "Source Serif 4",Georgia,serif;font-variant-caps:all-small-caps;letter-spacing:.1em;color:#6f695e}
+.nt-lv{padding:4px 8px;border-radius:999px;background:var(--c);color:#1c1b19;font:900 12px/1 Nunito,system-ui,sans-serif;letter-spacing:0;font-variant-caps:normal}
+.nt-mast{margin-top:6px;padding-bottom:6px;text-align:center;font:800 clamp(28px,6.4vw,40px)/1.05 "Playfair Display",Georgia,serif;letter-spacing:-.01em;border-bottom:3px double #1c1b19}
+.nt-line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #1c1b19;font:600 12.5px/1.2 "Source Serif 4",Georgia,serif;font-variant-caps:all-small-caps;letter-spacing:.1em}
+.nt-body{display:flex;gap:16px;margin-top:14px;align-items:stretch}
+.nt-img{flex:none;width:42%;max-width:260px;aspect-ratio:3/2;object-fit:cover;border-radius:2px;background:#eee6d6}
+.nt-txt{min-width:0;display:flex;flex-direction:column}
+.nt-rub{font:600 12.5px/1 "Source Serif 4",Georgia,serif;font-variant-caps:all-small-caps;letter-spacing:.1em;color:#a2345c}
+.nt-h{margin-top:6px;font:700 clamp(19px,4.2vw,24px)/1.15 "Playfair Display",Georgia,serif;text-wrap:balance}
+.nt-ru{margin-top:6px;font:italic 400 14.5px/1.4 "Source Serif 4",Georgia,serif;color:#4a463f}
+.nt-more{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:4px;font-size:13.5px;color:#6f695e}.nt-more b{color:#1c1b19}.nt-more svg{width:16px;height:16px}
+@media (max-width:520px){.nt{padding:10px 14px 14px}.nt-body{flex-direction:column;gap:10px}.nt-img{width:100%;max-width:none}.nw-w{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.nw-w span{grid-column:1}.nw-w .nw-add{grid-column:2;grid-row:1/3}.nw-th{width:84px;min-height:84px}.nw-hero{padding:14px;gap:12px}.nw-hero img{width:64px;height:64px}.nw-lv small{font-size:10.5px}#app .nw-text.gcard{font-size:17.5px;text-align:left}}
 @media (prefers-reduced-motion:reduce){.nw-card,.nw-o,.nw-lv,.nw-tile{transition:none}}`;
     document.head.append(s);
   }
