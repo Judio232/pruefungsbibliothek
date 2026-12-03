@@ -325,19 +325,47 @@ const VK = (() => {
     <div class="btns">${next ? `<a class="btn primary" href="#vk-${next.key}">${IC.play}${d ? 'Следующий урок' : 'Начать с урока'} ${kLabel(next.key)}</a>` : has.length ? `<a class="btn primary" href="#vk-${lv}-final">Итоговый тест уровня</a>` : ''}</div>
 </div>
     <a class="item vk-wlv" href="#vk-w-${WOF[lv]}-go" style="margin-top:12px"><img class="ic" src="img/ic_pipdict.webp" alt=""><div class="grow"><div class="t">Слова уровня ${WOF[lv]}: карточки</div><div class="s">Все слова уровня из видео-тренажёра автора, с повтором по дням</div></div><div class="r">${IC.chev}</div></a>
-    ${blocks.map((b, bi) => {
+    <div class="vk-road" style="--c:${(LVC[lv] || LVC.A1)[0]}"><svg class="vk-rd" aria-hidden="true"><path class="b"/><path class="p"/><path class="m"/></svg>${blocks.map((b, bi) => {
       const bh = b.filter(L => L.has).length, bp = pr('vb' + lv + '_' + (bi + 1)), bd = b.filter(L => passed(L.key)).length, cur = next && b.includes(next) ? next : null;
       const [c1, c2] = LVC[lv] || LVC.A1, last = b[b.length - 1], topic = islTopic(b);
       const dim = !bd && !cur && b.every(L => !L.has || lockOf(L));
       const chest = bh >= 2 ? islTest(`#vk-${lv}-b${bi + 1}`, `Контрольная по блоку ${bi + 1}`, bp && bp.done, false) : '';
-      return `<details class="vk-isl${dim ? ' dim' : ''}${bi % 2 ? ' rev' : ''}${bi < blocks.length - 1 ? ' snk' : ''}" style="--c:${c1};--d:${c2}"><summary><div class="h"><b>Уроки ${b[0].no}–${last.no}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}
+      return `<details class="vk-isl${dim ? ' dim' : ''}${bi % 2 ? ' rev' : ''}" style="--c:${c1};--d:${c2}"><summary><div class="h"><b>Уроки ${b[0].no}–${last.no}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}
       <div class="dots">${b.map(L => islCoin(L, next)).join('')}${chest}</div>${cur ? `<div class="cn"><b>Урок ${cur.no}.</b> ${esc(cur.title)}</div>` : ''}<div class="tg">Список уроков</div></summary>
       <div class="list">${b.map(L => lessonRow(L)).join('')}</div></details>`
-    }).join('')}
+    }).join('')}</div>
     ${grSec(lv)}
     ${has.length >= 5 ? `<div class="sec-title">Итог</div><a class="item vk-blk vk-fin${fin && fin.done ? ' done' : ''}" href="#vk-${lv}-final"><img class="ic" src="img/ui_win.webp" alt=""><div class="grow"><div class="t">Итоговый тест уровня ${lv}</div><div class="s">30 вопросов по всему уровню, сначала из твоих ошибок · зачёт 75 %</div></div><div class="r">${fin && fin.t ? `<span class="chip ${fin.done ? 'ok' : 'bad'}">${pct(fin.s, fin.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}`;
+    roadInit();
     scrollTo(0, 0);
   }
+  /* 03.12: змейка уроков. Одна дорога через все кружки уровня: ряд слева направо, поворот по краю вниз, ряд справа налево. Пройденная часть цветом уровня */
+  function roadPath(P, r) {
+    const f = v => Math.round(v * 10) / 10; let d = `M${f(P[0][0])},${f(P[0][1])}`;
+    for (let i = 1; i < P.length - 1; i++) {
+      const [ax, ay] = P[i - 1], [bx, by] = P[i], [cx, cy] = P[i + 1], l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(cx - bx, cy - by);
+      if (!l1 || !l2) continue; const k = Math.min(r, l1 / 2, l2 / 2);
+      d += ` L${f(bx - (bx - ax) / l1 * k)},${f(by - (by - ay) / l1 * k)} Q${f(bx)},${f(by)} ${f(bx + (cx - bx) / l2 * k)},${f(by + (cy - by) / l2 * k)}` }
+    const z = P[P.length - 1]; return d + ` L${f(z[0])},${f(z[1])}` }
+  function roadDraw(box) {
+    const svg = $('.vk-rd', box); if (!svg || !box.isConnected) return;
+    const B = box.getBoundingClientRect(), W = B.width, S = [15, W - 15];
+    const rows = $$('.vk-isl .dots', box).map(d => [...d.children].map(e => { const r = e.getBoundingClientRect(); return { x: r.left - B.left + r.width / 2, y: r.top - B.top + r.height / 2 - 2, cur: e.classList.contains('cur'), ok: e.classList.contains('ok') } })).filter(r => r.length);
+    if (!rows.length) return;
+    const P = [], Q = []; let dir = 1, cut = null;
+    rows.forEach((row, i) => {
+      const a = row[0], z = row[row.length - 1], turn = [];
+      if (P.length) { const x = dir > 0 ? S[1] : S[0], y0 = P[P.length - 1][1]; turn.push([x, y0], [x, a.y]) }
+      P.push(...turn, [a.x, a.y], [z.x, z.y]);
+      if (cut === null) { const c = row.find(e => e.cur); if (c) { Q.push(...turn, [a.x, a.y], [c.x, c.y]); cut = 1 } else Q.push(...turn, [a.x, a.y], [z.x, z.y]) }
+      dir = row.length > 1 ? Math.sign(z.x - a.x) || 1 : -dir });
+    if (cut === null) { const L = rows[rows.length - 1]; if (!L.some(e => e.ok)) Q.length = 0 }
+    svg.setAttribute('width', W); svg.setAttribute('height', B.height); svg.setAttribute('viewBox', `0 0 ${W} ${B.height}`);
+    const d = roadPath(P, 26), [pb, pp, pm] = svg.children;
+    pb.setAttribute('d', d); pm.setAttribute('d', d); pp.setAttribute('d', Q.length > 1 ? roadPath(Q, 26) : '') }
+  function roadInit() {
+    const box = $('#app .vk-road'); if (!box) return; const go = () => roadDraw(box); go();
+    if (window.ResizeObserver) new ResizeObserver(go).observe(box); else addEventListener('resize', go) }
   const SND = (() => {
     let ac = null, last = 0, mute = 0;
     const on = () => { try { return localStorage.getItem('dv_snd') !== '0' } catch (e) { return true } };
@@ -3135,12 +3163,23 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 /* 03.12: плашка «2000 самых частых слов» пока скрыта; у кнопки «Начать» первого экрана нет рамки фокуса при открытии */#app .vk-top{display:none!important}#vk-ob .ob-next:focus:not(:focus-visible){outline:none}
 /* 03.12: «Слушать в дороге» пока скрыто */#app a.item[href="#vk-w-radio"]{display:none!important}
 /* 03.12: уроки уровня змейкой: блоки по очереди слева направо и справа налево, дорожка за кружками и переход между блоками; на закрытых уроках номер вместо замка */
-#app details.vk-isl{position:relative}#app details.vk-isl.snk{margin-bottom:28px!important}
+#app .vk-road{position:relative;margin-top:22px}
+#app .vk-rd{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:0}
+#app .vk-rd path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#app .vk-rd .b{stroke:#e8e1d1;stroke-width:20}
+#app .vk-rd .p{stroke:var(--c);stroke-width:20;opacity:.55}
+#app .vk-rd .m{stroke:#fffdf8;stroke-width:2.5;stroke-dasharray:2 10}
+#app details.vk-isl{position:relative;z-index:1;margin:0!important;padding:0!important;border-radius:0;background:none!important;box-shadow:none!important}
+#app details.vk-isl+details.vk-isl{margin-top:30px!important}
 #app .vk-isl.rev .dots{flex-direction:row-reverse}
-#app .vk-isl .dots{position:relative}#app .vk-isl .dots>*{position:relative;z-index:1}
-#app .vk-isl .dots::before{content:"";position:absolute;left:24px;right:24px;top:20px;height:5px;border-radius:3px;background:repeating-linear-gradient(90deg,#ddd4c2 0 9px,transparent 9px 16px);z-index:0}
-#app .vk-isl.snk::after{content:"";position:absolute;bottom:-30px;right:36px;width:6px;height:32px;border-radius:3px;background:repeating-linear-gradient(180deg,#ddd4c2 0 9px,transparent 9px 16px)}
-#app .vk-isl.snk.rev::after{right:auto;left:36px}
+#app .vk-isl .dots{margin-top:14px;padding:4px 34px 8px}
+#app .vk-isl .h,#app .vk-isl .tp,#app .vk-isl .cn,#app .vk-isl .tg{margin-left:40px;margin-right:40px}#app .vk-isl>.list{margin-left:34px;margin-right:34px}
+#app .vk-isl .h b{font-size:16px}
+#app .vk-isl .cn{margin-top:10px}
+#app .vk-road .vk-isl.dim .vk-mc,#app .vk-road .vk-mch.off{opacity:1}
+#app .vk-road .vk-mch.off{filter:grayscale(.5)}
+#app .vk-road .vk-mc.lk,#app .vk-road .vk-mc.na{background:#fff;box-shadow:inset 0 0 0 2px #e4dccb,0 5px 0 #d9d0bd}
+#app .vk-road .vk-mc.lk b,#app .vk-road .vk-mc.na b{color:#aaa190}
 #app .vk-mc.lk b{color:#a9a294}
 /* 03.12: кнопка времени в конспекте не липнет к тексту и краю */
 #app .vk-notes section>.row{gap:14px!important;margin-bottom:10px}#app .vk-notes section>.row .vk-t{margin:0 4px 0 0}
