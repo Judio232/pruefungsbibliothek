@@ -1911,7 +1911,7 @@ const VK = (() => {
   /* ---------- styles ---------- */
   const css = `
 @media(max-width:640px){#app .vk-bn:not(.vk-grb){display:flex;flex-direction:column;justify-content:flex-start;gap:4px;min-height:0;padding:0 18px 18px;background:#1c1b19}
-#app .vk-bn:not(.vk-grb) img{position:relative;order:-1;display:block;top:auto;right:auto;bottom:auto;width:calc(100% + 36px);max-width:none;height:auto;aspect-ratio:728/520;object-fit:cover;background:url(img/vk_bn_bg.webp) center/cover no-repeat;margin:0 -18px 12px;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent);mask-image:linear-gradient(180deg,#000 84%,transparent)}
+#app .vk-bn:not(.vk-grb) img{position:relative;order:-1;display:block;top:auto;right:auto;bottom:auto;width:calc(100% + 36px);max-width:none;height:auto;aspect-ratio:auto;height:clamp(150px,46vw,200px);object-fit:cover;object-position:50% 45%;background:url(img/vk_bn_bg.webp) 50% 45%/cover no-repeat;margin:0 -18px 12px;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent);mask-image:linear-gradient(180deg,#000 84%,transparent)}
 #app .vk-bn:not(.vk-grb) .t{font-size:clamp(24px,7vw,30px);min-height:0}
 #app .vk-bn:not(.vk-grb) .k{font-size:11px;letter-spacing:.08em}
 #app .vk-bn:not(.vk-grb) .s{font-size:14px;-webkit-line-clamp:3}
