@@ -3041,6 +3041,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 @media(min-width:401px){#app .lvl:not(.wide) img:not(.vk-lc){height:auto;width:min(46%,108px);max-height:108px}}
 #app .vk-hd .vk-hfl{height:48px;padding:0 14px 0 10px;border-radius:14px;background:#fff;box-shadow:0 3px 0 #e3ddd0;margin-right:auto}
 #app .vk-hd .vk-hfl.off img{filter:grayscale(1);opacity:.45}#app .vk-hd .vk-hfl i{font-style:normal;font-size:13.5px;font-weight:800;color:#77746b;margin-left:2px}
+#app .lvl .meta>.tiny{display:none!important}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
