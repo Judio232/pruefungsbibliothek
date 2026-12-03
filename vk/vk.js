@@ -310,14 +310,26 @@ const VK = (() => {
     <p class="tiny muted">Урок засчитан, когда мини-тест сдан на 70 % и выше. После каждых ${BLOCK} уроков будет контрольная по блоку. Смотрел уроки раньше? Открой свой урок: Пип даст быстрый тест и откроет его.</p></div>
     <a class="item vk-wlv" href="#vk-w-${WOF[lv]}-go" style="margin-top:12px"><img class="ic" src="img/ic_pipdict.webp" alt=""><div class="grow"><div class="t">Слова уровня ${WOF[lv]}: карточки</div><div class="s">Все слова уровня из видео-тренажёра автора, с повтором по дням</div></div><div class="r">${IC.chev}</div></a>
     ${blocks.map((b, bi) => {
-      const bh = b.filter(L => L.has).length, bp = pr('vb' + lv + '_' + (bi + 1));
-      return `<div class="sec-title">Блок ${bi + 1} · уроки ${b[0].no}–${b[b.length - 1].no}</div><div class="list">${b.map(L => lessonRow(L)).join('')}
-      ${bh >= 2 ? `<a class="item vk-blk${bp && bp.done ? ' done' : ''}" href="#vk-${lv}-b${bi + 1}"><img class="ic" src="img/vk_test.webp" alt=""><div class="grow"><div class="t">Контрольная по блоку ${bi + 1}</div><div class="s">15 вопросов по урокам ${b[0].no}–${b[b.length - 1].no}${bh < b.length ? ` (готовы ${bh})` : ''}</div></div><div class="r">${bp && bp.t ? `<span class="chip ${bp.done ? 'ok' : 'bad'}">${pct(bp.s, bp.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}</div>`
+      const bh = b.filter(L => L.has).length, bp = pr('vb' + lv + '_' + (bi + 1)), bd = b.filter(L => passed(L.key)).length, cur = next && b.includes(next) ? next : null;
+      const [c1, c2] = LVC[lv] || LVC.A1, last = b[b.length - 1];
+      const tc = {}; b.forEach(L => (L.tags || []).slice(0, 2).forEach(t => tc[t] = (tc[t] || 0) + 1));
+      const topic = Object.keys(tc).sort((x, y) => tc[y] - tc[x]).slice(0, 2).map(t => IX.tags[t] ? IX.tags[t][1] : t).join(', ');
+      const dim = !bd && !cur && b.every(L => !L.has || lockOf(L));
+      const chest = bh >= 2 ? `<a class="vk-mch${bp && bp.done ? ' ok' : ''}${bd < bh ? ' off' : ''}" href="#vk-${lv}-b${bi + 1}" aria-label="Контрольная по блоку ${bi + 1}" title="Контрольная по блоку ${bi + 1}"><i></i></a>` : '';
+      return `<details class="vk-isl${dim ? ' dim' : ''}" style="--c:${c1};--d:${c2}"><summary><div class="h"><b>Уроки ${b[0].no}–${last.no}</b><span>${bd} / ${b.length}</span></div>${topic ? `<div class="tp">${esc(topic)}</div>` : ''}
+      <div class="dots">${b.map(L => islCoin(L, next)).join('')}${chest}</div>${cur ? `<div class="cn"><b>Урок ${cur.no}.</b> ${esc(cur.title)}</div>` : ''}<div class="tg">Список уроков</div></summary>
+      <div class="list">${b.map(L => lessonRow(L)).join('')}</div></details>`
     }).join('')}
     ${grSec(lv)}
     ${has.length >= 5 ? `<div class="sec-title">Итог</div><a class="item vk-blk${fin && fin.done ? ' done' : ''}" href="#vk-${lv}-final"><img class="ic" src="img/ui_win.webp" alt=""><div class="grow"><div class="t">Итоговый тест уровня ${lv}</div><div class="s">30 вопросов по всему уровню, сначала из твоих ошибок · зачёт 75 %</div></div><div class="r">${fin && fin.t ? `<span class="chip ${fin.done ? 'ok' : 'bad'}">${pct(fin.s, fin.t)}%</span>` : ''}${IC.chev}</div></a>` : ''}`;
     scrollTo(0, 0);
   }
+  const LVC = { A00: ['#22a88f', '#17806c'], A0: ['#3fae39', '#2e8729'], A1: ['#6fa312', '#55800a'], A2: ['#e0a414', '#b5820c'], B1: ['#2a93c8', '#1f73a0'], B2: ['#4a6fe6', '#3654bb'], C1: ['#7c57e0', '#5f40b5'], GR: ['#ee8420', '#c36a12'] };
+  const SV_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', SV_LK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>', SV_GO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z" fill="#fff" stroke="none"/></svg>';
+  function islCoin(L, next) {
+    const ok = passed(L.key), cur = L === next, lk = !ok && !cur && L.has && lockOf(L), na = !L.has;
+    const st = ok ? 'ok' : cur ? 'cur' : lk ? 'lk' : na ? 'na' : 'op', t = `Урок ${L.no}${L.has ? ': ' + L.title : ''}`;
+    return `<a class="vk-mc ${st}" href="#vk-${L.key}" title="${esc(t)}" aria-label="${esc(t)}">${ok ? SV_OK : cur ? SV_GO : lk ? SV_LK : `<b>${L.no}</b>`}</a>` }
   function lessonRow(L, n) {
     if (!n && L.lv === 'GR' && L.glv) n = grOf(L.glv).indexOf(L) + 1;
     const q = quizP(L.key), w = watched(L.key), g = L.has ? gamesDone(L.key) : 0;
@@ -1562,10 +1574,38 @@ const VK = (() => {
     $('[data-again]', ov).onclick = () => { done = false; ov.hidden = true; seekTo(fr.a); play() };
     ui();
   }
+  const EXAMS = ['Goethe A1', 'Goethe A2', 'Goethe B1', 'Goethe B2', 'Goethe C1', 'telc A1', 'telc A2', 'telc B1', 'telc B2', 'telc C1', 'DTZ A2–B1', 'telc B1·B2 Beruf', 'ÖSD B1', 'ÖSD B2', 'Einbürgerungstest'];
+  const EXK = () => 'dvexam:' + nkey(NICK);
+  const exGet = () => { try { return JSON.parse(LS.get(EXK()) || 'null') } catch (e) { return null } };
+  const dayOfTs = ts => Math.floor((ts - new Date(ts).getTimezoneOffset() * 6e4) / 864e5);
+  function p2Render(wl, l) {
+    const hero = $('#app > .hero'); if (location.hash !== '#me' || !hero || $('#app .vk-p2')) return;
+    const sync = $('.sync', hero), lvl = (() => { try { return wcLast() || '' } catch (e) { return '' } })();
+    const td = today(), g = goalGet(), st = g.last >= td - 1 ? g.st || 0 : 0, act = new Set();
+    Object.values(P).forEach(v => { if (v && v.ts) act.add(dayOfTs(v.ts)) }); if (g.last) act.add(g.last);
+    const wd = (new Date().getDay() + 6) % 7, mon = td - wd, MN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const days = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = mon + i, on = act.has(d); return `<div class="dd${on ? ' on' : ''}${d === td ? ' td' : ''}${d > td ? ' fu' : ''}" title="${on ? 'Занимался' : ''}"></div>` }).join('');
+    let ex = 0; Object.entries(P).forEach(([id, v]) => { if (v && v.done && /^\d+$/.test(id)) ex++ });
+    const aw = [[st >= 7, 'ui_flame', 'Неделя подряд', `${Math.min(st, 7)} / 7`], [l > 0, 'ui_win', 'Первый урок', l ? 'сдан' : 'впереди'], [ex >= 100, 'ui_star', '100 заданий', `${Math.min(ex, 100)} / 100`]];
+    const exH = () => { const e = exGet(); if (!e || !e.n) return `<button class="vk-p2x empty" type="button" id="p2ex"><img src="img/ui_win.webp" alt=""><div class="grow"><b>Мой экзамен</b><span>Выбери экзамен и дату, Пип посчитает дни</span></div><span class="go">Выбрать</span></button>`;
+      const dt = e.d ? new Date(e.d + 'T12:00') : null, left = dt ? Math.ceil((dt - Date.now()) / 864e5) : null, lc = (e.n.match(/[ABC][12]/) || [''])[0];
+      return `<button class="vk-p2x" type="button" id="p2ex">${lc ? `<img src="img/lc_${lc.toLowerCase()}.webp" alt="${lc}">` : '<img src="img/ui_win.webp" alt="">'}<div class="grow"><b>${esc(e.n)}</b><span>${dt ? `Экзамен ${dt.getDate()} ${MN[dt.getMonth()]}` : 'Дата не выбрана'}</span></div>${left != null && left >= 0 ? `<div class="d">${left}<small>${ru(left, 'день', 'дня', 'дней')}</small></div>` : ''}</button>` };
+    const box = mkEl(`<div class="vk-p2wrap"><div class="vk-p2"><div class="av"><img src="img/pip_happy.webp" alt=""></div><div class="grow"><b>${esc(NICK)}</b><span>${sync ? esc(sync.textContent) : ''}</span><div class="ch">${lvl ? `<i>${lvl}</i>` : ''}${wl ? `<i>${nf(wl)} ${ru(wl, 'слово', 'слова', 'слов')}</i>` : ''}${st ? `<i>${st} ${ru(st, 'день', 'дня', 'дней')} подряд</i>` : ''}</div></div></div>
+      <div id="p2exw">${exH()}</div>
+      <div class="vk-p2c"><div class="h"><b>Эта неделя</b><span><img src="img/ui_flame.webp" alt="">${st} ${ru(st, 'день', 'дня', 'дней')}</span></div><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>${days}</div></div>
+      <div class="sec-title">Награды</div><div class="vk-p2a">${aw.map(([on, ic, t, s2]) => `<div class="${on ? '' : 'off'}"><img src="img/${ic}.webp" alt=""><b>${t}</b><span>${s2}</span></div>`).join('')}</div></div>`);
+    hero.replaceWith(box);
+    const bind = () => { const b = $('#p2ex'); if (b) b.onclick = () => { const e = exGet() || {}, w = $('#p2exw');
+      w.innerHTML = `<div class="vk-p2f"><label>Экзамен<select id="p2n">${EXAMS.map(n => `<option${n === e.n ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label>Дата<input type="date" id="p2d" value="${e.d || ''}"></label><div class="btns"><button class="btn primary" type="button" id="p2s">Сохранить</button>${e.n ? '<button class="btn" type="button" id="p2r">Убрать</button>' : ''}<button class="btn" type="button" id="p2c">Отмена</button></div></div>`;
+      $('#p2s').onclick = () => { LS.set(EXK(), JSON.stringify({ n: $('#p2n').value, d: $('#p2d').value })); w.innerHTML = exH(); bind() };
+      $('#p2c').onclick = () => { w.innerHTML = exH(); bind() }; const r = $('#p2r'); if (r) r.onclick = () => { LS.del(EXK()); w.innerHTML = exH(); bind() } } };
+    bind();
+  }
   function profileStats() {
     const ent = Object.entries(P).filter(([id]) => id[0] === 'v');
     const wl = ent.filter(([id, v]) => id.startsWith('vc') && v.done && v.s >= LEARNED).length;
     const l = ent.filter(([id, v]) => id.startsWith('vq') && v.done).length, w = ent.filter(([id, v]) => id.startsWith('vw') && v.done).length, e = ent.filter(([id, v]) => id.startsWith('vx') && !v.done && v.s).length;
+    queueMicrotask(() => { try { p2Render(wl, l) } catch (e) { } });
     if (!l && !w && !wl) return '';
     return `<div class="sec-title">Видеокурс</div><div class="stats"><div><b>${nf(w)}</b><span>видео просмотрено</span></div><div><b>${nf(l)}</b><span>уроков сдано</span></div><div><b>${nf(e)}</b><span>ошибок в повторе</span></div>${wl ? `<div><b>${nf(wl)}</b><span>слов выучено</span></div>` : ''}</div>`;
   }
@@ -2839,6 +2879,47 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-avf img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 1.5px 0 rgba(0,0,0,.12))}
 .vk-avf b{position:relative;margin-top:11px;color:#7a3000;font-size:13px;font-weight:900;line-height:1}
 .vk-nav .vk-nfi{display:none!important}
+.vk-isl{margin-top:12px;padding:14px;border-radius:22px;background:#fff;box-shadow:0 3px 0 #e6e1d5}
+.vk-isl>summary{list-style:none;cursor:pointer}.vk-isl>summary::-webkit-details-marker{display:none}
+.vk-isl .h{display:flex;align-items:center;justify-content:space-between;gap:8px}.vk-isl .h b{font-size:17px;font-weight:900}.vk-isl .h span{font-size:13px;font-weight:800;color:#8a877e;font-variant-numeric:tabular-nums}
+.vk-isl .tp{margin-top:2px;font-size:13.5px;color:#77746b}
+.vk-isl .dots{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:14px;padding:4px 4px 8px}
+.vk-mc{flex:none;display:grid;place-items:center;width:42px;height:38px;border-radius:50%;background:var(--c);box-shadow:0 5px 0 var(--d);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.vk-mc svg{width:20px;height:20px;stroke:#fff;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.vk-mc b{font-size:16px;font-weight:900;color:var(--c)}
+.vk-mc.op{background:#fff;box-shadow:inset 0 0 0 3px var(--c),0 5px 0 var(--d)}
+.vk-mc.cur{width:48px;height:42px;outline:3px solid #ffd25a;outline-offset:3px}
+.vk-mc.lk{background:#ece8dc;box-shadow:0 5px 0 #d8d2c2}.vk-mc.lk svg{stroke:#b3ab98}
+.vk-mc.na{background:#f4f1ea;box-shadow:0 5px 0 #e3ddd0}.vk-mc.na b{color:#b3ab98}
+.vk-mc:active{transform:translateY(3px);box-shadow:0 2px 0 var(--d)}
+.vk-mc:focus-visible,.vk-mch:focus-visible{outline:2.5px solid #2f6fdf;outline-offset:3px}
+.vk-mch{flex:none;position:relative;display:grid;place-items:center;width:42px;height:38px;border-radius:12px;background:#f5d35c;box-shadow:0 5px 0 #d4a72c}
+.vk-mch::before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;background:#d4a72c}
+.vk-mch i{position:relative;width:11px;height:13px;border-radius:4px;background:#8a5a12}
+.vk-mch.off{filter:grayscale(1);opacity:.5}.vk-mch.ok{background:#8fd36a;box-shadow:0 5px 0 #5fa83c}.vk-mch.ok::before{background:#5fa83c}
+.vk-isl .cn{margin-top:12px;font-size:14px;line-height:1.35;color:#55544e}.vk-isl .cn b{color:#1e1e1e}
+.vk-isl .tg{margin-top:10px;font-size:13px;font-weight:800;color:#2f6fdf}.vk-isl .tg::after{content:" ▾"}.vk-isl[open] .tg::after{content:" ▴"}
+.vk-isl>.list{margin-top:12px}
+.vk-isl.dim{opacity:.62}
+.vk-p2{display:flex;align-items:center;gap:14px;padding:16px;border-radius:24px;background:#3b6fd8;color:#fff}
+.vk-p2 .av{flex:none;width:84px;height:84px;border-radius:22px;background:#f5d35c;display:grid;place-items:end center;overflow:hidden}
+.vk-p2 .av img{width:88px;height:88px;object-fit:contain;margin-bottom:-8px}
+.vk-p2 b{display:block;font-size:23px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}.vk-p2>.grow>span{display:block;font-size:13.5px;opacity:.88;margin-top:2px}
+.vk-p2 .ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.vk-p2 .ch i{font-style:normal;font-size:12.5px;font-weight:900;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.2)}
+.vk-p2x{width:100%;margin-top:12px;display:flex;align-items:center;gap:12px;padding:14px 16px;border:0;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px #ece8dc;font:inherit;text-align:left;color:inherit;cursor:pointer}
+.vk-p2x img{width:48px;height:48px;object-fit:contain;flex:none}.vk-p2x b{display:block;font-size:17px;font-weight:900}.vk-p2x span{display:block;font-size:13.5px;color:#77746b}
+.vk-p2x .d{margin-left:auto;text-align:center;font-weight:900;font-size:24px;line-height:1;color:#d9601a;font-variant-numeric:tabular-nums}.vk-p2x .d small{display:block;font-size:11px;color:#77746b;font-weight:800;margin-top:2px}
+.vk-p2x .go{margin-left:auto;font-weight:900;font-size:14px;color:#2f6fdf}
+.vk-p2f{margin-top:12px;padding:14px 16px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px #ece8dc;display:grid;gap:10px}
+.vk-p2f label{display:grid;gap:4px;font-size:13px;font-weight:800;color:#55544e}.vk-p2f select,.vk-p2f input{height:44px;padding:0 12px;border-radius:12px;border:2px solid #ece8dc;font:inherit;font-size:16px;background:#fff}
+.vk-p2c{margin-top:12px;padding:14px 16px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px #ece8dc}
+.vk-p2c .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.vk-p2c .h b{font-size:16px;font-weight:900}.vk-p2c .h span{display:flex;align-items:center;gap:4px;font-weight:900;color:#d9601a}.vk-p2c .h img{width:22px;height:22px;object-fit:contain}
+.vk-p2c .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:11px;font-weight:800;color:#9a978e}
+.vk-p2c .dd{aspect-ratio:1;border-radius:10px;background:#f1eee6}.vk-p2c .dd.on{background:#ff9a3d}.vk-p2c .dd.td{box-shadow:inset 0 0 0 3px #ff9a3d}.vk-p2c .dd.td:not(.on){background:#fff}.vk-p2c .dd.fu{opacity:.5}
+.vk-p2a{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vk-p2a>div{padding:12px 6px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 2px #ece8dc;text-align:center}
+.vk-p2a img{width:44px;height:44px;object-fit:contain;margin:0 auto 6px;display:block}.vk-p2a b{display:block;font-size:13px;font-weight:900;line-height:1.15}.vk-p2a span{font-size:11.5px;color:#8a877e}
+.vk-p2a .off img{filter:grayscale(1);opacity:.4}
 .vk-cont .t{font-weight:780}
 #app .vk-int{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 16px 16px;text-align:center;animation:fcIn .22s ease-out}
 #app .vk-int{position:relative}
