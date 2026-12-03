@@ -107,7 +107,7 @@ window.VKNEWS = (() => {
         ${lvBar(lv, 'mini')}
         <h1 class="nw-h" lang="de">${E(L.t)}</h1>
         <div class="nw-sub">${E(it.ru)}</div>
-        ${it.img ? `<figure class="nw-fig"><img src="${E(it.img)}" alt="${E(it.alt || '')}"><figcaption>Иллюстрация, создана ИИ</figcaption></figure>` : ''}
+        ${it.img ? `<figure class="nw-fig"><img src="${E(it.img)}" alt="${E(it.alt || '')}"></figure>` : ''}
         <div class="nw-acts"><button type="button" class="btn small nw-say">${I.play}Слушать</button><button type="button" class="btn small nw-slow">${I.snd}Медленно</button></div>
         <div class="gcard nw-text" lang="de">${L.x.map(p => `<p>${E(p)}</p>`).join('')}</div>
         <div class="nw-tip"><img src="img/ic_pipdict.webp" alt="">Выдели незнакомое слово, и Пип переведёт его и сохранит в твой словарь.</div>
@@ -118,6 +118,7 @@ window.VKNEWS = (() => {
         <div class="nw-res" ${r0 ? '' : 'hidden'}>${r0 ? resHtml(r0) : ''}</div>
         <div class="nw-src">Факты: <a href="${E(it.src.url)}" target="_blank" rel="noopener">${E(it.src.name)} ${I.ext}</a><span>Текст написан для учеников, оригинал на другом языке или сложнее.</span></div>
         <div class="nw-nav">${nx ? `<a class="btn primary" href="#vk-news-${d}-${nx.id}">Следующая новость ${I.next}</a>` : `<a class="btn primary" href="#vk-news${d ? '-' + d : ''}">Все новости выпуска</a>`}</div>
+        ${it.img ? `<p class="nw-ai">Иллюстрация создана ИИ</p>` : ''}
       </div>`;
     const root = app();
     onLv(root, () => viewItem(d, id));
@@ -203,7 +204,7 @@ window.VKNEWS = (() => {
 .nw-th{flex:none;align-self:stretch;width:112px;min-height:84px;border-radius:14px;object-fit:cover;background:var(--panel-2)}
 .nw-fig{margin:16px 0 0}
 .nw-fig img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:22px;background:var(--panel-2)}
-.nw-fig figcaption{margin-top:6px;font-size:12px;color:var(--muted)}
+.nw-ai{margin:22px 0 0;font-size:11.5px;line-height:1.3;color:var(--muted);opacity:.8;text-align:center}
 .nw-h{margin:12px 0 0;font:800 clamp(26px,5.2vw,38px)/1.06 Nunito,system-ui,sans-serif;letter-spacing:-.03em;text-wrap:balance}
 .nw-sub{margin-top:6px;font-size:15px;line-height:1.4;color:var(--muted)}
 .nw-acts{display:flex;gap:8px;margin-top:14px}
