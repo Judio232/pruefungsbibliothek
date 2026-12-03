@@ -471,7 +471,7 @@ const VK = (() => {
   const BK = { db: null, t: 0 };
   const bkOpen = () => new Promise((res, rej) => { try { const r = indexedDB.open('dv_backup', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) } catch (e) { rej(e) } });
   const bkDo = async (mode, fn) => { const db = BK.db || (BK.db = await bkOpen()); return new Promise((res, rej) => { const tx = db.transaction('kv', mode), rq = fn(tx.objectStore('kv')); tx.oncomplete = () => res(rq && rq.result); tx.onerror = tx.onabort = () => rej(tx.error) }) };
-  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vkart:|dv_wcdir$|vksub$)/;
+  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vkart:|dv_wcdir$|vksub$|dv_goal$|dv_wctype$|dv_swh$)/;
   const bkNow = async () => { try { const o = {}; for (const k of Object.keys(localStorage)) if (BK_RE.test(k)) { o[k] = localStorage.getItem(k); if (/^dvp:/.test(k)) { try { JSON.parse(o[k]) } catch (er) { return } } } await bkDo('readwrite', st => st.put({ at: Date.now(), o }, 'ls')) } catch (e) { } };
   const bkSave = () => { clearTimeout(BK.t); BK.t = setTimeout(bkNow, 3000) };
   async function bkRestore() {
@@ -1571,7 +1571,8 @@ const VK = (() => {
   const wDe = de => { const a = artOf(de); return a ? `<span style="color:${ART_C[a]}">${a}</span> ${esc(de.slice(a.length + 1))}` : esc(de) };
   const wMeta = w => [w.pos === 'n' ? (w.pl === 'Pl.' ? 'только мн. ч.' : w.pl && w.pl !== '-' ? 'мн. ' + w.pl : w.pl === '-' ? 'без мн. ч.' : '') : '', w.forms].filter(Boolean).join(' · ');
   const ytAt = (lv, t) => WCI && WCI[lv] && WCI[lv].yt ? `https://www.youtube.com/watch?v=${WCI[lv].yt}&t=${Math.max(0, (t | 0) - 2)}s` : '';
-  const wcDir = () => LS.get('dv_wcdir') === 'ru' ? 'ru' : 'de';
+  const wcMode = () => { const v = LS.get('dv_wcdir'); return v === 'de' || v === 'ru' ? v : 'mix' };
+  const wcDir = () => wcMode() === 'ru' ? 'ru' : 'de';
   async function allDecks() { await wcIdx(); const out = {}; for (const lv of WLV) if (WCI[lv]) out[lv] = await wcDeck(lv); return out }
   async function wcDueTotal() { try { const ds = await allDecks(); return Object.values(ds).reduce((a, d) => a + wStats(d).due, 0) } catch (e) { return 0 } }
 
@@ -1580,8 +1581,12 @@ const VK = (() => {
     if (location.hash !== '#vk-w') return;
     const st = Object.fromEntries(Object.entries(ds).map(([lv, d]) => [lv, wStats(d)]));
     const due = Object.values(st).reduce((a, s) => a + s.due, 0), ln = Object.values(st).reduce((a, s) => a + s.ln, 0), all = Object.values(st).reduce((a, s) => a + s.all, 0);
+    const g = goalGet(), lern = Object.values(st).reduce((a, s) => a + s.seen - s.ln, 0), lastLv = LS.get('vkwclv:' + nkey(NICK)), goHref = due ? '#vk-w-all-go' : '#vk-w-' + (st[lastLv] ? lastLv : WLV.find(l => st[l] && st[l].fresh) || 'A1') + '-go';
     $('#app').innerHTML = topbar('', 'Карточки слов') + `
-    <div class="hero"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>Выбери уровень</h1><div class="say" style="margin-top:8px">Незнакомое слово возвращается в том же круге, пока не ответишь верно два раза подряд. Потом повтор завтра, через 3 дня, неделю и дальше.</div></div></div>
+    <div class="vk-goal"><div class="vk-gf${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%"><img src="img/pip_fire.webp" alt=""></div><div class="grow"><div class="t">${g.n >= GOAL ? 'Цель на сегодня выполнена' : 'Цель на сегодня'}</div><div class="s"><b>${Math.min(g.n, GOAL)} / ${GOAL}</b> верных карточек${g.st ? ` · ${g.st} ${ru(g.st, 'день', 'дня', 'дней')} подряд` : ''}</div></div></div>
+    <div class="vk-gst"><div class="a"><b>${nf(due)}</b><span>повторить</span></div><div class="b"><b>${nf(lern)}</b><span>учу</span></div><div class="c"><b>${nf(ln)}</b><span>выучено</span></div></div>
+    <a class="btn primary block vk-gogo" href="${goHref}">${due ? 'Начать повтор' : 'Учить новые слова'}</a>
+    <div class="hero" style="margin-top:18px"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>Выбери уровень</h1><div class="say" style="margin-top:8px">Незнакомое слово возвращается в том же круге, пока не ответишь верно два раза подряд. Потом повтор завтра, через 3 дня, неделю и дальше.</div></div></div>
     ${due ? `<a class="item vk-cont" href="#vk-w-all-go" style="margin-top:12px"><img class="ic" src="img/ui_review.webp" alt=""><div class="grow"><div class="t">Повторить сегодня</div><div class="s">${nf(due)} ${ru(due, 'слово ждёт', 'слова ждут', 'слов ждут')} повтора во всех уровнях</div></div><span class="chip bad">${nf(due)}</span></a>` : ''}
     <a class="item" href="#dict" style="margin-top:12px"><img class="ic" src="img/ic_notiz.webp" alt=""><div class="grow"><div class="t">Мои слова</div><div class="s">Слова, которые ты сохранил сам</div></div><div class="r">${IC.chev}</div></a>
     <div class="sec-title">Уровни</div>
@@ -1625,47 +1630,116 @@ const VK = (() => {
   const wImg = w => { const [src, e] = wSrc(w); if (!src) return '';
     return `<div class="fc-img vk-wim${e ? ' emo' : ''}"><img src="${src}" alt="" decoding="sync" onerror="this.parentNode.remove()"></div>` };
   const wPre = ws => ws.map(w => { const u = wSrc(w)[0]; if (!u) return null; const im = new Image(); im.decoding = 'async'; im.src = u; return im });
-  /* колода карточек (02.12): круг идёт, пока каждое слово не выучено.
+  /* ---------- карточки 03.12 (по образцу разбора Duocards): направление вперемешку, слово выделено в примере,
+     подсказка со стрелками на обороте, ввод ответа с клавиатуры, сопоставление пар между карточками, дневная цель ---------- */
+  const hlFold = s => String(s || '').toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss').replace(/ё/g, 'е');
+  /* основы слова для поиска в примере: у глагола без -en/-n, у остального без последней буквы; короткие только целиком */
+  const stemsOf = (txt, ru) => { const out = [];
+    for (let t of String(txt || '').replace(/\(.*?\)/g, ' ').split(/[\s,;\/]+/)) { t = hlFold(t).replace(ru ? /[^а-я]/g : /[^a-z]/g, '');
+      if (!t || /^(der|die|das|den|dem|des|ein|eine|sich|etw|jdn|jdm|zu|и|в|на|с|о|по|к|у|за)$/.test(t)) continue;
+      if (t.length <= 3) { out.push({ s: t, x: 1 }); continue }
+      const s = !ru && /en$/.test(t) && t.length > 4 ? t.slice(0, -2) : !ru && /[en]$/.test(t) ? t.slice(0, -1) : ru ? t.slice(0, Math.max(3, t.length - 2)) : t.slice(0, Math.max(3, t.length - 1));
+      out.push({ s, x: 0 }) }
+    return out };
+  const exHl = (ex, keys) => { if (!keys.length) return esc(ex); const parts = String(ex || '').split(/([A-Za-zÄÖÜäöüßА-Яа-яЁё]+)/);
+    return parts.map((p, i) => { if (i % 2 === 0) return esc(p); const f = hlFold(p); return keys.some(k => k.x ? f === k.s : f.startsWith(k.s)) ? `<b class="vk-hl">${esc(p)}</b>` : esc(p) }).join('') };
+  const exDe = w => exHl(noDot(w.ex), stemsOf(w.de + ' ' + (w.forms || ''), false));
+  const exRu = w => exHl(noDot(w.exru), stemsOf(String(w.ru || '').split(/[;,]/)[0], true));
+  /* проверка набранного ответа: без артикля, умлауты можно писать a/o/u, одна опечатка прощается */
+  const tFold = s => hlFold(s).replace(/\(.*?\)/g, ' ').replace(/^\s*(der|die|das|sich)\s+/, '').replace(/[^a-zа-я0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const levD = (a, b) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; let p = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c } return p[n] };
+  const typOk = (ans, w, dir) => { const a = tFold(ans); if (!a) return false;
+    const T = dir === 'de' ? String(w.ru || '').split(/[,;\/]| или /) : [w.de].concat(String(w.de).split(/\s*[,\/]\s*/));
+    return T.some(t => { const b = tFold(t); return b && (a === b || (b.length >= 5 && levD(a, b) <= 1) || (b.length >= 10 && levD(a, b) <= 2)) }) };
+  /* дневная цель: 10 верных карточек в день, огонёк и дни подряд. dv_goal = {d: день, n: верных, st: дней подряд, last: последний день с целью} */
+  const GOAL = 10;
+  const goalGet = () => { let g = {}; try { g = JSON.parse(LS.get('dv_goal') || '{}') || {} } catch (e) { } const td = today();
+    if (g.d !== td) { g = { d: td, n: 0, st: g.last >= td - 1 ? g.st || 0 : 0, last: g.last || 0 } } return g };
+  const goalAdd = () => { const g = goalGet(); g.n++; if (g.n === GOAL) { g.st = (g.last === g.d - 1 ? g.st || 0 : 0) + 1; g.last = g.d } LS.set('dv_goal', JSON.stringify(g)); return g };
+  const flameHtml = g => `<span class="vk-fl${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%" title="Дневная цель: ${GOAL} верных карточек"><img src="img/pip_fire.webp" alt=""><b>${Math.min(g.n, GOAL)}/${GOAL}</b></span>`;
+  const ARR_L = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg>';
+  const ARR_R = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg>';
+  const IC_BOOK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c3-1.3 6-1.3 9 .8 3-2.1 6-2.1 9-.8V19c-3-1.3-6-1.3-9 .8-3-2.1-6-2.1-9-.8z"/><path d="M12 6.3V19.8"/></svg>';
+  const IC_KB = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7.5 14h9"/></svg>';
+  /* «О слове»: всё, что сайт знает о слове, без ИИ (на GitHub-хостинге его нет) */
+  function wordSheet(w) {
+    const m = wMeta(w), yt = w.lv && w.t != null ? ytAt(w.lv, w.t) : '';
+    const ov = mkEl(`<div class="vk-ws" role="dialog" aria-modal="true"><div class="vk-wsb"><button class="iconbtn vk-wsx" type="button" aria-label="Закрыть">✕</button>
+      ${wImg(w)}<div class="fc-w" lang="de">${wDe(w.de)} <button class="vk-say sm" type="button" data-sw aria-label="Озвучить"><img src="img/ui_say.webp" alt=""></button></div>
+      <div class="vk-wst">${esc(w.ru)}</div>
+      <div class="vk-wsm">${[POSN[w.pos], m].filter(Boolean).map(esc).join(' · ')}</div>
+      ${w.ex ? `<div class="vk-wse"><div lang="de">${exDe(w)} <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${exRu(w)}</div></div>` : ''}
+      ${w.les && w.les.length ? `<div class="vk-wsl"><b>В видеоуроках:</b> ${w.les.slice(0, 8).map(k => `<a href="#vk-${k}">${kLabel(k)}</a>`).join(', ')}</div>` : ''}
+      ${yt ? `<a class="btn small" href="${yt}" target="_blank" rel="noopener">Слово в видео на YouTube</a>` : ''}</div></div>`);
+    const close = () => { ov.remove(); document.removeEventListener('keydown', esc_) }, esc_ = e => { if (e.key === 'Escape') { e.stopPropagation(); close() } };
+    ov.onclick = e => { if (e.target === ov || e.target.closest('.vk-wsx') || e.target.closest('a')) close() };
+    $$('[data-sw]', ov).forEach(b => b.onclick = () => sayWord(w.de)); $$('[data-sx]', ov).forEach(b => b.onclick = () => sayWord(w.ex));
+    document.addEventListener('keydown', esc_, true); document.body.append(ov) }
+
+  /* колода карточек (02.12, 03.12): круг идёт, пока каждое слово не выучено.
      Методика: активное припоминание + повтор внутри круга с растущим шагом + узнавание как ступенька.
      «Не знаю» → карточка «Запомни» → через 3 карточки выбор из 4 вариантов → ещё через 5 снова карточка.
      Слово уходит из круга после 2 верных ответов подряд; ошибка начинает его заново.
+     Направление: вперемешку (новое слово в первый раз всегда немецким), или одно из двух.
+     Каждые 7 ответов, если в круге уже есть 4 знакомых слова, — сопоставление пар.
      o.rate(w, r): r = 'ok' (знал сразу) | 'fail' (первая ошибка) | 'grad' (выучил после ошибок) → функция отмены или null.
      o.pool: слова для неверных вариантов. o.end(okL, hardL, againFn) → элемент конца круга */
-  const FC_GAP_NO = 3, FC_GAP_OK = 5;
+  const FC_GAP_NO = 3, FC_GAP_OK = 5, FC_PAIRS = 7, SWH_N = 40;
+  const DIRS = [['mix', 'Вперемешку', 'то немецкое слово, то перевод'], ['de', 'Немецкий → русский', 'видишь слово, вспоминаешь перевод'], ['ru', 'Русский → немецкий', 'видишь перевод, вспоминаешь слово']];
+  const IC_GEAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>', IC_CHK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function fcDeck(host, round, o) {
     const hover = matchMedia('(hover:hover)').matches, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    host.innerHTML = `<div class="fc"><div class="fc-top"><span class="fc-cnt no"><b>0</b>Учу</span><span class="fc-pos"></span><span class="fc-cnt ok">Готово<b>0</b></span></div><div class="bar thin"><i style="width:0%"></i></div>
-    <div class="vk-wdir tabs"><button data-d="de" class="${wcDir() === 'de' ? 'on' : ''}">Немецкий<svg class="vk-arr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg>русский</button><button data-d="ru" class="${wcDir() === 'ru' ? 'on' : ''}">Русский<svg class="vk-arr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg>немецкий</button></div>
-    <div class="fc-stage"></div><p class="fc-hint">${hover ? 'Пробел или клик переворачивает карточку. Стрелка вправо: знаю, влево: не знаю' : 'Нажми на карточку, чтобы перевернуть. Смахни вправо, если знаешь, или влево, если нет'}</p><div class="fc-ctl"><button class="btn fc-no" type="button">Не знаю</button><button class="iconbtn fc-undo" type="button" aria-label="Вернуть прошлую карточку" disabled>${IC.undo}</button><button class="btn go fc-ok" type="button">Знаю</button></div></div>`;
-    const box = $('.fc', host), stage = $('.fc-stage', box), pos = $('.fc-pos', box), barI = $('.bar>i', box), cNo = $('.fc-cnt.no b', box), cOk = $('.fc-cnt.ok b', box), hint = $('.fc-hint', box), ctl = $('.fc-ctl', box), bUndo = $('.fc-undo', box);
+    host.innerHTML = `<div class="fc"><div class="fc-top"><span class="fc-cnt no"><b>0</b>Учу</span><span class="vk-mid"><span class="fc-pos"></span><span class="vk-set"><button class="vk-gear" type="button" aria-label="Настройки карточек" aria-expanded="false" aria-haspopup="true">${IC_GEAR}</button><div class="vk-dmenu" hidden><div class="vk-dmh">Какой стороной показывать</div>${DIRS.map(([k, t, d]) => `<button type="button" data-d="${k}" role="menuitemradio" aria-checked="${wcMode() === k}" class="${wcMode() === k ? 'on' : ''}"><span><b>${t}</b><small>${d}</small></span><i>${IC_CHK}</i></button>`).join('')}</div></span></span><span class="fc-cnt ok">Готово<b>0</b></span></div><div class="bar thin"><i style="width:0%"></i></div>
+    <div class="fc-stage"></div><p class="fc-hint">${hover ? 'Пробел или клик переворачивает карточку. Стрелка вправо: знаю, влево: не знаю' : 'Нажми на карточку, чтобы перевернуть. Смахни вправо, если знаешь, или влево, если нет'}</p><div class="fc-ctl"><button class="btn fc-no" type="button">Не знаю</button><button class="iconbtn fc-undo" type="button" aria-label="Вернуть прошлую карточку" disabled>${IC.undo}</button><button class="btn go fc-ok" type="button">Знаю</button></div>
+    <div class="vk-fcx"><button class="vk-kb${LS.get('dv_wctype') === '1' ? ' on' : ''}" type="button" aria-pressed="${LS.get('dv_wctype') === '1'}">${IC_KB}<span>Писать ответ</span></button></div></div>`;
+    const box = $('.fc', host), stage = $('.fc-stage', box), pos = $('.fc-pos', box), barI = $('.bar>i', box), cNo = $('.fc-cnt.no b', box), cOk = $('.fc-cnt.ok b', box), hint = $('.fc-hint', box), ctl = $('.fc-ctl', box), bUndo = $('.fc-undo', box), bKb = $('.vk-kb', box);
     const pool = (o.pool && o.pool.length >= 4 ? o.pool : round);
     const mk = (w, seen) => ({ w, need: 1, f: 0, mc: false, seen: !!seen });
-    let q = round.map(w => mk(w)), N = q.length, doneL = [], hist = [], card = null, busy = false, drag = null;
+    let q = round.map(w => mk(w)), N = q.length, doneL = [], hist = [], card = null, busy = false, drag = null, since = 0, lastDir = '', pairs = false;
+    const typing = () => LS.get('dv_wctype') === '1';
+    /* направление карточки: вперемешку без трёх одинаковых подряд, новое слово в первый раз немецким */
+    let streak = 0;
+    const pickDir = it => { const m = wcMode(); if (m !== 'mix') return m; if (!it.seen) return 'de';
+      let d = Math.random() < .5 ? 'de' : 'ru'; if (d === lastDir && streak >= 2) d = d === 'de' ? 'ru' : 'de'; return d };
     const deSide = w => { const m = wMeta(w); return `<div class="fc-w" lang="de">${wDe(w.de)}</div>${m ? `<div class="fc-q" lang="de">${esc(m)}</div>` : ''}<button class="spk vk-spk" type="button" data-sw><img src="img/ui_say.webp" alt="">Озвучить</button>` };
-    const face = w => { const ex = w.ex ? `<div class="vk-fex"><div lang="de">${esc(noDot(w.ex))} <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${esc(noDot(w.exru))}</div></div>` : '';
+    const swh = () => { const n = +LS.get('dv_swh') || 0; return n >= SWH_N ? '' : `<div class="vk-swh" aria-hidden="true"><div class="l">${ARR_L}<span>Если не знал</span><b>${hover ? 'нажми ←' : 'смахни влево'}</b></div><div class="r">${ARR_R}<span>Если знал</span><b>${hover ? 'нажми →' : 'смахни вправо'}</b></div></div>` };
+    const tools = `<div class="vk-ftools"><button class="vk-ftb" type="button" data-book aria-label="О слове">${IC_BOOK}<span>О слове</span></button></div>`;
+    const face = (w, dir) => { const ex = w.ex ? `<div class="vk-fex"><div lang="de"><span>${exDe(w)}</span> <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${exRu(w)}</div></div>` : '';
       /* пример на лицевой стороне: немецкий при «немецкий → русский», русский при обратном направлении */
-      const exF = wcDir() === 'ru' ? (w.exru ? `<div class="vk-fex vk-fexf"><div class="muted">${esc(noDot(w.exru))}</div></div>` : '') : (w.ex ? `<div class="vk-fex vk-fexf"><div lang="de">${esc(noDot(w.ex))}</div></div>` : '');
-      return wcDir() === 'ru' ? { f: `${POSN[w.pos] ? `<div class="fc-q">${esc(POSN[w.pos])}</div>` : ''}${wImg(w)}<div class="fc-r">${esc(w.ru)}</div>${exF}<div class="fc-q">Как по-немецки?</div>`, b: `${deSide(w)}<div class="fc-r" style="font-size:19px">${esc(w.ru)}</div>${ex}` }
-        : { f: `${wImg(w)}${deSide(w)}${exF}<div class="fc-q">Что это значит?</div>`, b: `${wImg(w)}<div class="fc-w" lang="de" style="font-size:24px">${wDe(w.de)}</div><div class="fc-r">${esc(w.ru)}</div>${ex}` } };
-    const upd = () => { const learn = q.filter(x => x.f).length; cNo.textContent = learn; cOk.textContent = doneL.length; pos.textContent = q.length ? `осталось ${q.length}` : ''; barI.style.width = (doneL.length / Math.max(1, N) * 100) + '%'; bUndo.disabled = !hist.length };
+      const exF = dir === 'ru' ? (w.exru ? `<div class="vk-fex vk-fexf"><div class="muted">${exRu(w)}</div></div>` : '') : (w.ex ? `<div class="vk-fex vk-fexf"><div lang="de">${exDe(w)}</div></div>` : '');
+      const typ = typing() ? `<form class="vk-typ" autocomplete="off"><input class="field" type="text" lang="${dir === 'ru' ? 'de' : 'ru'}" placeholder="${dir === 'ru' ? 'Напиши по-немецки' : 'Напиши перевод'}" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="btn small primary" type="submit">Проверить</button></form>` : '';
+      return dir === 'ru' ? { f: `${POSN[w.pos] ? `<div class="fc-q">${esc(POSN[w.pos])}</div>` : ''}${wImg(w)}<div class="fc-r">${esc(w.ru)}</div>${exF}${typ || '<div class="fc-q">Как по-немецки?</div>'}`, b: `${swh()}<div class="vk-verd"></div>${deSide(w)}<div class="fc-r" style="font-size:19px">${esc(w.ru)}</div>${ex}${tools}` }
+        : { f: `${wImg(w)}${deSide(w)}${exF}${typ || '<div class="fc-q">Что это значит?</div>'}`, b: `${swh()}<div class="vk-verd"></div>${wImg(w)}<div class="fc-w" lang="de" style="font-size:24px">${wDe(w.de)}</div><div class="fc-r">${esc(w.ru)}</div>${ex}${tools}` } };
+    const upd = () => { const learn = q.filter(x => x.f).length; cNo.textContent = learn; cOk.textContent = doneL.length; pos.innerHTML = flameHtml(goalGet()); barI.style.width = (doneL.length / Math.max(1, N) * 100) + '%'; bUndo.disabled = !hist.length };
     const hint0 = hint.textContent;
     const repTag = it => it.f ? `<div class="vk-rep">${it.need > 1 ? 'Трудное слово: ещё 2 раза' : 'Трудное слово: последний раз'}</div>` : '';
     function clearStage() { [...stage.children].forEach(c => { if (!c.classList.contains('out')) c.remove() }) }
-    function show(bk) { upd(); box.classList.remove('rev', 'mcq'); $('.fc-no', box).textContent = 'Не знаю'; hint.textContent = hint0; clearStage();
+    function show(bk) { upd(); box.classList.remove('rev', 'mcq', 'prs'); $('.fc-no', box).textContent = 'Не знаю'; hint.textContent = hint0; clearStage();
       if (!q.length) { finish(); return }
+      if (pairs) { pairs = false; if (showPairs()) return }
       const it = q[0]; host._pre = wPre(q.slice(1, 4).map(x => x.w));
+      const dir = pickDir(it); streak = dir === lastDir ? streak + 1 : 1; lastDir = dir; it.dir = dir;
       if (it.mc && showMC(it)) return;
-      ctl.hidden = hint.hidden = false; const w = it.w, f = face(w);
+      ctl.hidden = hint.hidden = false; const w = it.w, f = face(w, dir);
       card = mkEl(`<div class="fc-card${bk ? ' back-in' : ''}" tabindex="0" role="button" aria-label="Карточка. Нажми, чтобы перевернуть">${repTag(it)}<div class="fc-in"><div class="fc-face fc-f">${f.f}</div><div class="fc-face fc-b">${f.b}</div></div><div class="fc-tag" aria-hidden="true"></div></div>`);
-      stage.prepend(card); const cd = card;
-      cd.flip = () => { cd.classList.toggle('flip') };
+      stage.prepend(card); const cd = card; cd._dir = dir;
+      cd.flip = () => { if (!cd.classList.contains('flip')) LS.set('dv_swh', String((+LS.get('dv_swh') || 0) + 1)); cd.classList.toggle('flip') };
       $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
       $$('[data-sx]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.ex) });
+      $$('[data-book]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); wordSheet(w) });
       $$('a', cd).forEach(a => a.onclick = e => e.stopPropagation());
+      const fm = $('.vk-typ', cd);
+      if (fm) { const inp = $('input', fm); inp.addEventListener('keydown', e => e.stopPropagation()); inp.addEventListener('pointerdown', e => e.stopPropagation());
+        fm.onsubmit = e => { e.preventDefault(); e.stopPropagation(); if (busy || cd !== card) return; const v = inp.value.trim(); if (!v) { inp.focus(); return }
+          const ok = typOk(v, w, dir), vd = $('.vk-verd', cd); inp.blur();
+          vd.className = 'vk-verd ' + (ok ? 'ok' : 'bad'); vd.innerHTML = ok ? 'Верно!' : `Ты написал: <s>${esc(v)}</s>`;
+          if (ok) { cd.flip(); busy = true; setTimeout(() => { busy = false; if (cd === card) answer(true) }, 1100) } else answer(false) };
+        if (hover) setTimeout(() => { if (cd === card && !cd.classList.contains('flip')) inp.focus({ preventScroll: true }) }, 60) }
       bind(cd) }
     /* выбор из вариантов: узнать слово легче, чем вспомнить, поэтому трудное слово сначала возвращается так */
     function showMC(it) {
-      const w = it.w, de = wcDir() === 'de', key = x => String((de ? x.ru : x.de) || '').trim(), right = key(w);
+      const w = it.w, de = it.dir === 'de', key = x => String((de ? x.ru : x.de) || '').trim(), right = key(w);
       const toks = t => new Set(String(t).toLowerCase().replace(/^(der|die|das|sich)\s+/, '').split(/[^a-zа-яёäöüß]+/).filter(x => x.length > 1)), rt = toks(right), near = t => [...toks(t)].some(x => rt.has(x));
       const cand = pool.filter(x => x !== w && key(x) && key(x) !== right && !near(key(x))), same = cand.filter(x => w.pos && x.pos === w.pos), seen = new Set([right]), opts = [];
       for (const x of shuf(same).concat(shuf(cand))) { const k = key(x); if (seen.has(k)) continue; seen.add(k); opts.push(k); if (opts.length === 3) break }
@@ -1673,12 +1747,30 @@ const VK = (() => {
       const all = shuf(opts.concat([right]));
       ctl.hidden = true; hint.hidden = false; hint.textContent = de ? 'Выбери перевод. Клавиши 1–4.' : 'Выбери немецкое слово. Клавиши 1–4.'; box.classList.add('mcq');
       card = mkEl(`<div class="fc-card mc">${repTag(it)}<div class="fc-in"><div class="fc-face fc-f">${de ? `${wImg(w)}<div class="fc-w" lang="de">${wDe(w.de)}</div><button class="spk vk-spk" type="button" data-sw><img src="img/ui_say.webp" alt="">Озвучить</button>` : `<div class="fc-r">${esc(w.ru)}</div>`}<div class="fc-q">${de ? 'Что это значит?' : 'Как по-немецки?'}</div>
-        <div class="vk-mco">${all.map((t, k) => `<button class="opt" type="button" data-k="${k}"${de ? '' : ' lang="de"'}><kbd>${k + 1}</kbd>${de ? esc(t) : wDe(t)}</button>`).join('')}</div></div></div></div>`);
+        <div class="vk-mco">${all.map((t, k) => `<button class="opt" type="button" data-art="no" data-k="${k}"${de ? '' : ' lang="de"'}><kbd>${k + 1}</kbd>${de ? esc(t) : wDe(t)}</button>`).join('')}</div></div></div></div>`);
       stage.prepend(card); const cd = card; cd.mcPick = k => { if (busy || cd !== card) return; const ok = all[k] === right; busy = true;
         $$('.opt', cd).forEach((b, j) => { b.classList.add('locked'); if (all[j] === right) b.classList.add('right'); else if (j === k) b.classList.add('wrong') });
         setTimeout(() => { busy = false; if (cd !== card) return; grade(ok, true); card = null; show() }, ok ? 650 : 1500) };
       $$('.opt', cd).forEach(b => b.onclick = e => { e.stopPropagation(); cd.mcPick(+b.dataset.k) });
       $$('[data-sw]', cd).forEach(b => b.onclick = e => { e.stopPropagation(); sayWord(w.de) });
+      return true }
+    /* сопоставление пар: 4 уже встречавшихся слова круга, немецкие слева, переводы справа */
+    function showPairs() {
+      const seenW = []; const add = w => { if (w && !seenW.includes(w) && w.ru) seenW.push(w) };
+      doneL.slice().reverse().forEach(x => add(x.w)); q.filter(x => x.seen).forEach(x => add(x.w));
+      const P4 = shuf(seenW.slice(0, 8)).filter((w, i, a) => a.findIndex(x => x.ru === w.ru || x.de === w.de) === i).slice(0, 4);
+      if (P4.length < 4) return false;
+      const L = shuf(P4), R = shuf(P4);
+      ctl.hidden = true; hint.hidden = false; hint.textContent = 'Найди пары: нажми слово слева, потом его перевод справа'; box.classList.add('prs');
+      card = mkEl(`<div class="vk-prs"><div class="vk-prt">Найди пары</div><div class="vk-prg">${L.map((w, i) => `<button class="opt" type="button" data-art="no" data-l="${i}" lang="de"><span>${wDe(w.de)}</span></button><button class="opt" type="button" data-art="no" data-r="${i}"><span>${esc(R[i].ru)}</span></button>`).join('')}</div><button class="vk-prskip" type="button">Пропустить</button></div>`);
+      stage.prepend(card); const cd = card; cd.mcPick = () => { }; let sel = null, left = 4, miss = 0;
+      const next = () => { if (cd !== card) return; card = null; logE('pairs', { miss }); show() };
+      cd.onclick = e => { const b = e.target.closest('.opt'); if (e.target.closest('.vk-prskip')) { next(); return } if (!b || b.disabled || busy) return;
+        if (b.dataset.l != null) { $$('[data-l]', cd).forEach(x => x.classList.toggle('sel', x === b)); sel = b; sayWord(L[+b.dataset.l].de); return }
+        if (!sel) { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 450); return }
+        const wl = L[+sel.dataset.l], wr = R[+b.dataset.r];
+        if (wl === wr) { [sel, b].forEach(x => { x.classList.remove('sel'); x.classList.add('right', 'locked'); x.disabled = true }); sel = null; if (!--left) { goalAdd(); upd(); setTimeout(next, 550) } }
+        else { miss++; const s0 = sel; [s0, b].forEach(x => x.classList.add('wrong')); setTimeout(() => [s0, b].forEach(x => x.classList.remove('wrong')), 500) } };
       return true }
     /* ответ по слову: обновить очередь круга и прогресс */
     function grade(ok, wasMc) {
@@ -1690,41 +1782,87 @@ const VK = (() => {
       if (ok && it.need <= 0) doneL.push(it);
       else { if (ok) it.mc = false; q.splice(Math.min(q.length, ok ? FC_GAP_OK : FC_GAP_NO), 0, it) }
       const undo = r && o.rate ? o.rate(it.w, r) : null; hist.push({ snap, undo });
-      logE('card', { w: it.w.lv ? it.w.lv + '.' + it.w.n : String(it.w.de).slice(0, 40), ok: ok ? 1 : 0, mc: wasMc ? 1 : 0, f: it.f });
+      if (ok) goalAdd();
+      if (++since >= FC_PAIRS && q.length > 1) { since = 0; pairs = true }
+      logE('card', { w: it.w.lv ? it.w.lv + '.' + it.w.n : String(it.w.de).slice(0, 40), ok: ok ? 1 : 0, mc: wasMc ? 1 : 0, f: it.f, d: it.dir });
     }
     function lean(cd, dx) { cd.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`; const t = $('.fc-tag', cd); cd.classList.toggle('lean-ok', dx > 24 && !cd._rev); cd.classList.toggle('lean-no', dx < -24 || (!!cd._rev && dx > 24)); t.textContent = cd._rev ? 'Дальше' : dx > 0 ? 'Знаю' : 'Не знаю'; t.style.opacity = Math.min(1, Math.max(0, (Math.abs(dx) - 24) / 70)) }
     function settle(cd) { cd.classList.remove('drag', 'lean-ok', 'lean-no'); cd.style.transform = ''; $('.fc-tag', cd).style.opacity = 0 }
     function bind(cd) {
-      cd.addEventListener('pointerdown', e => { if (busy || cd !== card || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('a')) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, px: e.clientX, pt: e.timeStamp, v: 0, raf: 0 } });
+      cd.addEventListener('pointerdown', e => { if (busy || cd !== card || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('a,input,form')) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, px: e.clientX, pt: e.timeStamp, v: 0, raf: 0 } });
       cd.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const d = drag, dx = e.clientX - d.x, dy = e.clientY - d.y;
         if (!d.on) { if (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx) * 1.2) { drag = null; return } if (Math.abs(dx) < 7) return; d.on = true; cd.classList.add('drag'); try { cd.setPointerCapture(e.pointerId) } catch (er) { } }
         const dt = e.timeStamp - d.pt; if (dt > 0) { d.v = d.v * .55 + (e.clientX - d.px) / dt * .45; d.px = e.clientX; d.pt = e.timeStamp }
         d.dx = dx; if (!d.raf) d.raf = requestAnimationFrame(() => { d.raf = 0; if (drag === d) lean(cd, d.dx) }) });
       const up = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (d.raf) cancelAnimationFrame(d.raf);
-        if (!d.on) { if (e.type === 'pointerup' && !e.target.closest('button')) cd.flip(); return }
+        if (!d.on) { if (e.type === 'pointerup' && !e.target.closest('button,input,form')) cd.flip(); return }
         const far = Math.abs(d.dx) > Math.min(88, cd.offsetWidth * .24), flick = Math.abs(d.v) > .45 && Math.abs(d.dx) > 34 && d.v * d.dx > 0;
         if (e.type === 'pointerup' && (far || flick)) answer(d.dx > 0, d.dx); else settle(cd) };
       cd.addEventListener('pointerup', up); cd.addEventListener('pointercancel', up);
       cd.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cd.flip() } }) }
     function answer(ok, from) { if (busy || !card || card.mcPick || !q.length) return;
       if (card._rev) ok = false;
-      else if (!ok && !card.classList.contains('flip')) { const c0 = card; c0._rev = true; settle(c0); c0.dataset.dir = wcDir(); c0.classList.add('flip', 'rv'); box.classList.add('rev'); $('.fc-no', box).textContent = 'Дальше'; hint.textContent = 'Запомни перевод. Слово вернётся через пару карточек.'; return }
+      else if (!ok && !card.classList.contains('flip')) { const c0 = card; c0._rev = true; settle(c0); c0.dataset.dir = c0._dir || 'de'; c0.classList.add('flip', 'rv'); box.classList.add('rev'); $('.fc-no', box).textContent = 'Дальше'; hint.textContent = 'Запомни перевод. Слово вернётся через пару карточек.'; return }
       busy = true; const cd = card; grade(ok, false);
       cd.classList.remove('drag', 'lean-ok', 'lean-no'); cd.classList.add('out', ok ? 'lean-ok' : 'lean-no'); const t = $('.fc-tag', cd); t.textContent = ok ? 'Знаю' : cd._rev ? 'Дальше' : 'Не знаю'; t.style.opacity = 1;
       const dir = cd._rev && from ? Math.sign(from) : ok ? 1 : -1; cd.style.transform = `translateX(${dir * (innerWidth + 160)}px) rotate(${dir * 16}deg)`; card = null; setTimeout(() => cd.remove(), reduce ? 0 : 260); show(); setTimeout(() => { busy = false }, reduce ? 0 : 110) }
-    function undo() { if (busy || !hist.length) return; stage.innerHTML = ''; card = null; const h = hist.pop(); if (h.undo) h.undo(); q = h.snap.q; doneL = h.snap.done; show(true) }
+    function undo() { if (busy || !hist.length) return; stage.innerHTML = ''; card = null; pairs = false; const h = hist.pop(); if (h.undo) h.undo(); q = h.snap.q; doneL = h.snap.done;
+      const g = goalGet(); if (g.n > 0) { g.n--; LS.set('dv_goal', JSON.stringify(g)) } show(true) }
     function finish() { card = null; ctl.hidden = hint.hidden = true;
       const okL = doneL.filter(x => !x.f).map(x => x.w), hard = doneL.filter(x => x.f).sort((a, b) => b.f - a.f), hardL = hard.map(x => x.w);
       const end = o.end(okL, hardL, () => { q = shuf(hardL).map(w => mk(w, true)); N = q.length; doneL = []; hist = []; show() }); stage.innerHTML = ''; stage.append(end) }
-    $('.vk-wdir', box).onclick = e => { const b = e.target.closest('[data-d]'); if (!b || b.dataset.d === wcDir()) return; LS.set('dv_wcdir', b.dataset.d); $$('.vk-wdir button', box).forEach(x => x.classList.toggle('on', x === b)); if (card && !busy) show() };
+    { const gear = $('.vk-gear', box), menu = $('.vk-dmenu', box);
+      const close = () => { menu.hidden = true; gear.setAttribute('aria-expanded', 'false'); gear.classList.remove('on') };
+      gear.onclick = e => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; gear.setAttribute('aria-expanded', String(open)); gear.classList.toggle('on', open) };
+      menu.onclick = e => { e.stopPropagation(); const b = e.target.closest('[data-d]'); if (!b) return; close(); if (b.dataset.d === wcMode()) return; LS.set('dv_wcdir', b.dataset.d); $$('[data-d]', menu).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)) }); if (card && !busy && !card.mcPick) show() };
+      const out = e => { if (!box.isConnected) { document.removeEventListener('pointerdown', out, true); removeEventListener('keydown', esc1); return } if (!menu.hidden && !e.target.closest('.vk-set')) close() };
+      const esc1 = e => { if (e.key === 'Escape' && !menu.hidden) close() };
+      document.addEventListener('pointerdown', out, true); addEventListener('keydown', esc1) }
+    bKb.onclick = () => { const on = !typing(); LS.set('dv_wctype', on ? '1' : '0'); bKb.classList.toggle('on', on); bKb.setAttribute('aria-pressed', on); if (card && !busy && !card.mcPick && !card.classList.contains('flip')) show() };
     $('.fc-no', box).onclick = () => answer(false); $('.fc-ok', box).onclick = () => answer(true); bUndo.onclick = () => undo();
     document.onkeydown = e => { if (!box.isConnected || e.target.closest('input,textarea') || e.metaKey || e.ctrlKey || e.altKey || !card) return;
-      if (card.mcPick) { if (/^[1-4]$/.test(e.key) && $$('.opt', card)[+e.key - 1]) { e.preventDefault(); card.mcPick(+e.key - 1) } return }
+      if (card.mcPick) { if (/^[1-4]$/.test(e.key) && $$('.vk-mco .opt', card)[+e.key - 1]) { e.preventDefault(); card.mcPick(+e.key - 1) } return }
       if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); if (e.key === ' ' && document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); card.flip() }
       else if (e.key === 'ArrowRight' || e.key === '2') { e.preventDefault(); answer(true) } else if (e.key === 'ArrowLeft' || e.key === '1') { e.preventDefault(); answer(false) }
       else if (e.key === 'Backspace' || e.key === 'z') { e.preventDefault(); undo() } };
     show();
   }
+
+  /* сортировка перед новым набором (03.12): новое слово тянешь вверх — «Учить», вниз — «Уже знаю».
+     «Уже знаю» ставит слово на проверку через 2 недели. done(learnL) получает слова, выбранные учить */
+  function wcPick(host, cand, need, done) {
+    let i = 0, hist = [], learn = [], drag = null; const hover = matchMedia('(hover:hover)').matches;
+    host.innerHTML = `<div class="vk-pk"><div class="vk-pkh"><b>Выбери новые слова</b><span class="muted small">Знакомые сразу убирай, чтобы не тратить на них время</span></div>
+      <button class="vk-pkz up" type="button"><span>${ARR_L.replace('M20 12H5M11 5.5 4.5 12l6.5 6.5', 'M12 20V5M5.5 11 12 4.5l6.5 6.5')}Учить</span><b class="n">0 из ${need}</b></button>
+      <div class="vk-pks"></div>
+      <button class="vk-pkz dn" type="button"><span>${ARR_L.replace('M20 12H5M11 5.5 4.5 12l6.5 6.5', 'M12 4v15M5.5 13 12 19.5l6.5-6.5')}Уже знаю</span><b class="n">0</b></button>
+      <p class="fc-hint">${hover ? 'Стрелка вверх: учить, вниз: уже знаю. Можно нажать на зону' : 'Смахни карточку вверх, чтобы учить, или вниз, если слово уже знаешь'}</p>
+      <div class="btns" style="justify-content:center"><button class="iconbtn vk-pku" type="button" aria-label="Вернуть прошлую карточку" disabled>${IC.undo}</button><button class="btn small vk-pkskip" type="button">Пропустить выбор</button></div></div>`;
+    const S = $('.vk-pks', host), zU = $('.vk-pkz.up', host), zD = $('.vk-pkz.dn', host), bU = $('.vk-pku', host); let known = 0;
+    const upd = () => { $('.n', zU).textContent = `${learn.length} из ${need}`; $('.n', zD).textContent = known; bU.disabled = !hist.length };
+    const end = () => { document.removeEventListener('keydown', kd); done(learn) };
+    function draw() { upd(); if (learn.length >= need || i >= cand.length) { end(); return }
+      const w = cand[i]; wPre(cand.slice(i + 1, i + 3));
+      S.innerHTML = `<div class="vk-pkc" tabindex="0">${wImg(w)}<div class="fc-w" lang="de">${wDe(w.de)} <button class="vk-say sm" type="button" data-sw aria-label="Озвучить"><img src="img/ui_say.webp" alt=""></button></div><div class="fc-r">${esc(w.ru)}</div>${w.ex ? `<div class="vk-fex"><div lang="de">${exDe(w)}</div></div>` : ''}<div class="fc-tag" aria-hidden="true"></div></div>`;
+      const c = $('.vk-pkc', S); $('[data-sw]', c).onclick = e => { e.stopPropagation(); sayWord(w.de) };
+      c.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { id: e.pointerId, y: e.clientY, dy: 0 }; try { c.setPointerCapture(e.pointerId) } catch (er) { } c.classList.add('drag') });
+      c.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; drag.dy = e.clientY - drag.y; c.style.transform = `translateY(${drag.dy}px)`; const t = $('.fc-tag', c);
+        c.classList.toggle('lean-ok', drag.dy < -24); c.classList.toggle('lean-no', drag.dy > 24); t.textContent = drag.dy < 0 ? 'Учить' : 'Уже знаю'; t.style.opacity = Math.min(1, Math.max(0, (Math.abs(drag.dy) - 24) / 60)) });
+      const up = e => { if (!drag || drag.id !== e.pointerId) return; const dy = drag.dy; drag = null; c.classList.remove('drag');
+        if (Math.abs(dy) > Math.min(80, c.offsetHeight * .3)) put(dy < 0); else { c.style.transform = ''; c.classList.remove('lean-ok', 'lean-no'); $('.fc-tag', c).style.opacity = 0 } };
+      c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up) }
+    function put(toLearn) { if (i >= cand.length) return; const w = cand[i], id = wid(w), prev = P[id] ? Object.assign({}, P[id]) : null;
+      if (toLearn) learn.push(w); else { known++; save(id, { done: 1, s: ivBox(14), t: today() + 14, iv: 14, e: 2.5, lp: 0, k: 1 }) }
+      hist.push({ toLearn, id, prev }); logE('pick', { w: w.lv + '.' + w.n, l: toLearn ? 1 : 0 });
+      const c = $('.vk-pkc', S); if (c) { c.classList.add('out', toLearn ? 'lean-ok' : 'lean-no'); c.style.transform = `translateY(${toLearn ? -260 : 260}px) scale(.6)` }
+      i++; setTimeout(draw, 180) }
+    function undoPk() { if (!hist.length) return; const h = hist.pop(); i--; if (h.toLearn) learn.pop(); else { known--; if (h.prev) P[h.id] = Object.assign(h.prev, { ts: Date.now() }); else P[h.id] = { done: 0, s: 0, t: 0, ts: Date.now() }; store.set(P); cloudDirty(h.id) } draw() }
+    const kd = e => { if (!host.isConnected) { document.removeEventListener('keydown', kd); return } if (e.target.closest('input,textarea')) return;
+      if (e.key === 'ArrowUp') { e.preventDefault(); put(true) } else if (e.key === 'ArrowDown') { e.preventDefault(); put(false) } else if (e.key === 'Backspace' || e.key === 'z') { e.preventDefault(); undoPk() } };
+    document.addEventListener('keydown', kd);
+    zU.onclick = () => put(true); zD.onclick = () => put(false); bU.onclick = undoPk;
+    $('.vk-pkskip', host).onclick = () => { while (learn.length < need && i < cand.length) { learn.push(cand[i]); i++ } end() };
+    draw() }
   /* список трудных слов на экране конца круга */
   const hardHtml = L => L.length ? `<div class="vk-hard"><div class="t">Трудные слова этого круга</div>${L.slice(0, 8).map(w => `<div class="r"><span lang="de">${wDe(w.de)}</span><span class="muted">${esc(w.ru)}</span></div>`).join('')}${L.length > 8 ? `<div class="tiny muted">и ещё ${L.length - 8}</div>` : ''}</div>` : '';
   /* интервальный повтор по SM-2: у слова свой интервал iv (дни) и лёгкость e; знал сразу → iv × e, ошибся → завтра и e меньше */
@@ -1736,12 +1874,15 @@ const VK = (() => {
     const all = Object.values(ds).flat(), back = 'vk-w'; if (lv) LS.set('vkwclv:' + nkey(NICK), lv);
     const due = all.filter(isDue).sort((a, b) => wst(a).t - wst(b).t || wst(a).s - wst(b).s);
     let round = due.slice(0, WC_N);
-    if (lv && round.length < WC_N) round = round.concat(all.filter(w => !wst(w)).slice(0, Math.min(WC_NEW, WC_N - round.length)));
-    if (!round.length && lv) round = shuf(all).slice(0, WC_N);
-    round = shuf(round); auWarm(round.slice(0, 6).map(w => w.de));
+    const nNew = lv && round.length < WC_N ? Math.min(WC_NEW, WC_N - round.length) : 0, cand = nNew ? all.filter(w => !wst(w)).slice(0, nNew * 4) : [];
     const head = topbar(back, lv ? lv + ' · карточки' : 'Повтор слов', lv ? `<a class="btn small vk-wlist" href="#vk-w-${lv}">Список</a>` : '');
-    if (!round.length) { $('#app').innerHTML = head + `<div class="start done"><img src="img/pip_fire.webp" alt=""><h2>Повторять нечего</h2><p class="muted">Все слова на сегодня повторены. Возьми новые в любом уровне.</p><div class="btns"><a class="btn primary" href="#vk-w">К уровням</a></div></div>`; return }
+    const empty = () => { $('#app').innerHTML = head + `<div class="start done"><img src="img/pip_fire.webp" alt=""><h2>Повторять нечего</h2><p class="muted">Все слова на сегодня повторены. Возьми новые в любом уровне.</p><div class="btns"><a class="btn primary" href="#vk-w">К уровням</a></div></div>` };
+    if (!round.length && !cand.length && lv) round = shuf(all).slice(0, WC_N);
+    if (!round.length && !cand.length) return empty();
     $('#app').innerHTML = head + '<div id="vkfc"></div>'; scrollTo(0, 0);
+    if (cand.length) { auWarm(cand.slice(0, 4).map(w => w.de)); await new Promise(res => wcPick($('#vkfc'), cand, nNew, L => { round = round.concat(L); res() }));
+      if (location.hash !== hash) return; if (!round.length) return empty(); scrollTo(0, 0) }
+    round = shuf(round); auWarm(round.slice(0, 6).map(w => w.de));
     const rate = (w, r) => { const id = wid(w), prev = P[id] ? Object.assign({}, P[id]) : null, p = wst(w), td = today();
       let e = p && p.e || 2.5, iv = p ? (p.iv != null ? p.iv : IV[p.s] || 0) : 0, lp = p && p.lp || 0, t;
       if (r === 'ok') { iv = p ? Math.min(365, Math.max(iv + 1, Math.round(Math.max(iv, 1) * e))) : 4; e = Math.min(3, e + .05); t = td + iv }
@@ -1759,6 +1900,73 @@ const VK = (() => {
 
   /* ---------- styles ---------- */
   const css = `
+#app .vk-mid{display:inline-flex;align-items:center;gap:8px}
+#app .vk-set{position:relative;display:inline-flex}
+#app .vk-gear{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:var(--panel);color:var(--muted);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;padding:0;transition:color .15s}
+#app .vk-gear:hover,#app .vk-gear.on{color:var(--text,#1c1b19)}#app .vk-gear svg{transition:transform .3s ease}#app .vk-gear.on svg{transform:rotate(60deg)}
+#app .vk-dmenu{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);z-index:20;width:min(300px,86vw);background:var(--panel);border-radius:18px;box-shadow:inset 0 0 0 2px var(--line),0 12px 32px rgba(40,30,10,.16);padding:8px;display:flex;flex-direction:column;gap:2px;animation:fcIn .16s ease-out}
+#app .vk-dmenu[hidden]{display:none}
+#app .vk-dmh{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);padding:8px 10px 6px;text-align:left}
+#app .vk-dmenu button{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;border-radius:12px;padding:10px;text-align:left;font:inherit;cursor:pointer;color:inherit}
+#app .vk-dmenu button:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
+#app .vk-dmenu button span{display:flex;flex-direction:column;gap:1px}#app .vk-dmenu b{font-size:16px;font-weight:800}#app .vk-dmenu small{font-size:13px;color:var(--muted)}
+#app .vk-dmenu i{display:grid;place-items:center;color:var(--ok-text);opacity:0}#app .vk-dmenu button.on i{opacity:1}#app .vk-dmenu button.on{background:var(--ok-bg)}
+/* 03.12 карточки по образцу Duocards: стрелки-подсказки, выделенное слово, ввод ответа, пары, сортировка, дневная цель */
+.vk-ws .vk-hl,#app .vk-hl{font-weight:850;color:var(--brand-text);background:color-mix(in srgb,var(--brand-bg) 70%,transparent);border-radius:5px;padding:0 2px}
+#app .vk-fexf .muted .vk-hl,#app .vk-fex .muted .vk-hl{color:inherit;background:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+#app .vk-swh{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:space-between;padding:0 16px;pointer-events:none}
+#app .vk-swh>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;line-height:1.25;width:46%}
+#app .vk-swh svg{margin-bottom:4px}#app .vk-swh b{font-weight:850}
+#app .vk-swh .l{color:#d9726a}#app .vk-swh .r{color:#5fa86b}
+#app .fc-card .fc-b:has(.vk-swh){padding-top:96px}
+#app .fc-card.rv .vk-swh{display:none}
+#app .vk-verd:empty{display:none}#app .vk-verd{font-weight:850;font-size:15px;padding:4px 12px;border-radius:999px}
+#app .vk-verd.ok{background:var(--ok-bg);color:var(--ok-text)}#app .vk-verd.bad{background:var(--warn-bg);color:var(--warn)}#app .vk-verd s{opacity:.8}
+#app .fc-card.rv .vk-verd.bad{position:absolute;top:50px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:3}
+#app .fc-card.rv:has(.vk-verd.bad) .fc-b{padding-top:96px}
+#app .vk-ftools{display:flex;gap:10px;justify-content:center;margin-top:4px}
+#app .vk-ftb{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--blue-bg);color:var(--blue-text);font:inherit;font-size:14px;font-weight:800;padding:7px 14px 6px;border-radius:999px;cursor:pointer}
+#app .vk-typ{display:flex;gap:8px;width:100%;max-width:420px;margin-top:4px}#app .vk-typ .field{flex:1 1 auto;min-width:0;font-size:17px;text-align:center}#app .vk-typ .btn{flex:none}
+#app .vk-fcx{display:flex;justify-content:center;margin-top:12px}
+#app .vk-kb{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);color:var(--muted);font:inherit;font-size:14px;font-weight:800;padding:8px 14px;border-radius:999px;cursor:pointer}
+#app .vk-kb.on{background:var(--blue-bg);color:var(--blue-text);box-shadow:inset 0 0 0 2px var(--blue-text)}
+#app .fc-pos{display:inline-flex;align-items:center;gap:8px}
+#app .vk-fl{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 3px;border-radius:999px;font-size:13px;font-weight:850;color:#b4570f;background:conic-gradient(#ffd7ae var(--p),#f3efe8 0)}
+#app .vk-fl img{width:22px;height:22px;object-fit:contain;filter:grayscale(.6);opacity:.75}#app .vk-fl.on img{filter:none;opacity:1}#app .vk-fl b{font-variant-numeric:tabular-nums}
+#app .fc.prs .fc-ctl{display:none}
+#app .vk-prs{background:var(--panel);border-radius:24px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);padding:18px 14px 16px;text-align:center;animation:fcIn .22s ease-out}
+#app .vk-prt{font-weight:850;font-size:18px;margin-bottom:12px}
+#app .vk-prg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:1fr;gap:10px 10px}
+#app .vk-prg .opt{box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);display:flex;align-items:center;justify-content:center;min-height:58px;height:100%;padding:10px 10px 11px;font-size:16px;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:normal;hyphens:auto}
+#app .vk-prg .opt[data-l]{font-size:18px;font-weight:800}
+#app .vk-prg .opt.sel{box-shadow:inset 0 0 0 3px var(--blue-text),0 4px 0 var(--line)}
+#app .vk-prg .opt.right{opacity:.4;box-shadow:inset 0 0 0 2px var(--ok),0 4px 0 var(--ok-edge)}#app .vk-prg .opt.wrong{box-shadow:inset 0 0 0 3px var(--warn-edge),0 4px 0 var(--warn-edge);background:var(--warn-bg)}
+#app .vk-prskip{margin-top:14px;border:0;background:none;font:inherit;font-size:15px;font-weight:800;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}
+#app .vk-pk{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+#app .vk-pkh{display:flex;flex-direction:column;gap:2px;text-align:center}#app .vk-pkh b{font-size:19px}
+#app .vk-pkz{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-radius:18px;padding:16px 18px;font:inherit;font-weight:850;font-size:17px;cursor:pointer}
+#app .vk-pkz span{display:inline-flex;align-items:center;gap:8px}
+#app .vk-pkz.up{background:#dff1e2;color:#2f7a3d;box-shadow:inset 0 0 0 2px #9fd0a8}#app .vk-pkz.dn{background:#ecebe8;color:#6b6760;box-shadow:inset 0 0 0 2px #d5d2cc}
+#app .vk-pkz .n{font-variant-numeric:tabular-nums;font-size:15px}
+#app .vk-pks{position:relative;min-height:250px}
+#app .vk-pkc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:250px;padding:18px 16px;text-align:center;border-radius:24px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .2s;animation:fcIn .2s ease-out}
+#app .vk-pkc.drag{transition:none;cursor:grabbing}#app .vk-pkc.out{opacity:0;pointer-events:none}
+#app .vk-pkc .vk-wim{width:min(110px,32%)}#app .vk-pkc .vk-wim img{max-height:100px}#app .vk-pkc .fc-w{font-size:26px}
+#app .vk-pkc.lean-ok{box-shadow:inset 0 0 0 3px var(--ok),0 4px 0 var(--ok-edge)}#app .vk-pkc.lean-no{box-shadow:inset 0 0 0 3px #bdb9b2,0 4px 0 #bdb9b2}
+#app .vk-pkc.lean-ok .fc-tag{background:var(--ok-bg);color:var(--ok-text)}#app .vk-pkc.lean-no .fc-tag{background:#ecebe8;color:#6b6760}
+#app .vk-goal{display:flex;align-items:center;gap:14px;margin-top:6px;padding:14px 16px;border-radius:20px;background:#fff4e6;box-shadow:inset 0 0 0 2px #f6d7b0}
+#app .vk-gf{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#f08a24 var(--p),#f3e3cf 0)}
+#app .vk-gf img{width:52px;height:52px;border-radius:50%;background:#fff4e6;object-fit:contain;padding:4px;box-sizing:border-box;filter:grayscale(.55)}#app .vk-gf.on img{filter:none}
+#app .vk-goal .t{font-weight:850;font-size:17px}#app .vk-goal .s{font-size:15px;color:var(--muted);margin-top:2px}#app .vk-goal .s b{color:#b4570f}
+#app .vk-gst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}
+#app .vk-gst>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px}#app .vk-gst>div+div{border-left:2px solid var(--line)}
+#app .vk-gst b{font-size:22px;font-weight:850;font-variant-numeric:tabular-nums}#app .vk-gst span{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+#app .vk-gst .a{color:var(--blue-text)}#app .vk-gst .b{color:var(--ok-text)}#app .vk-gst .c{color:#b4570f}
+#app .vk-gogo{margin-top:12px;width:100%}
+.vk-ws{position:fixed;inset:0;z-index:60;background:rgba(20,18,15,.45);display:grid;place-items:center;padding:16px}
+.vk-wsb{position:relative;width:min(460px,100%);max-height:86vh;overflow:auto;background:var(--panel,#fff);border-radius:22px;padding:22px 18px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.vk-wsx{position:absolute;top:10px;right:10px}.vk-wsb .vk-wim{width:min(120px,36%)}.vk-wsb .fc-w{font-size:26px;display:flex;align-items:center;gap:8px}
+.vk-wst{font-size:19px;font-weight:800}.vk-wsm{font-size:14px;color:var(--muted)}.vk-wse{font-size:15px;line-height:1.45;border-top:1px dotted var(--line);padding-top:10px;width:100%}.vk-wsl{font-size:14px}
 #app .vk-fexf{margin-top:2px;max-width:100%}#app .vk-fexf div{font-size:16px;line-height:1.35}
 #app .gopts .opt .g-ru{display:block;margin-top:6px;font-size:14px;font-weight:600;line-height:1.35;opacity:.8}#app .g-ruw{text-align:center;margin:-4px 0 8px;font-size:17px;font-weight:700;color:var(--muted)}
 /* 02.12 карточки: выбор из вариантов, метка трудного слова, трудные слова в конце круга */
