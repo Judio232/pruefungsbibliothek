@@ -349,30 +349,29 @@ const VK = (() => {
     return d }
   function roadDraw(box) {
     const svg = $('.vk-rd', box); if (!svg || !box.isConnected) return;
-    const f = v => Math.round(v * 10) / 10, pt = p => `${f(p[0])},${f(p[1])}`, isl = $$('.vk-isl', box);
-    /* ровная S-волна в каждом ряду, через ряд зеркально */
+    const isl = $$('.vk-isl', box);
+    /* в ряду одна мягкая дуга, через ряд в другую сторону */
     isl.forEach((el, bi) => { const cs = $$('.dots>.vk-mc', el), n = cs.length;
-      cs.forEach((e, i) => { const t = n > 2 ? Math.round(15 * Math.sin(2 * Math.PI * i / (n - 1)) * (bi % 2 ? -1 : 1)) : 0; if (e.style.top !== t + 'px') e.style.top = t + 'px' }) });
+      cs.forEach((e, i) => { const t = n > 2 ? Math.round(13 * Math.sin(Math.PI * i / (n - 1)) * (bi % 2 ? -1 : 1)) : 0; if (e.style.top !== t + 'px') e.style.top = t + 'px' }) });
     const B = box.getBoundingClientRect(), W = B.width;
     const pos = e => { const r = e.getBoundingClientRect(); return [r.left - B.left + r.width / 2, r.top - B.top + r.height / 2 - 3] };
     const rows = isl.map(el => ({ cs: $$('.dots>.vk-mc', el), ch: $('.dots>.vk-mch', el), rev: el.classList.contains('rev') })).filter(r => r.cs.length);
     if (!rows.length) return;
-    /* сундук контрольной стоит на петле поворота, чуть ниже своего ряда */
     rows.forEach((r, i) => { if (!r.ch) return; const nx = rows[i + 1], y0 = pos(r.cs[r.cs.length - 1])[1], D = r.ch.parentElement.getBoundingClientRect();
       const yc = nx ? (y0 + pos(nx.cs[0])[1]) / 2 : y0 + 70, t = Math.round(yc + B.top - D.top - r.ch.offsetHeight / 2 + 3);
       if (r.ch.style.top !== t + 'px') r.ch.style.top = t + 'px' });
-    let d = '', pd = null; const k = .55, tail = s => s.replace(/^M[^ ]+/, '');
+    /* одна плавная кривая: кружки ряда + точки полуэллипса на повороте (вершина — контрольная) */
+    const P = []; let ci = -1;
     rows.forEach((r, i) => {
-      const P = r.cs.map(pos), ci = r.cs.findIndex(e => e.classList.contains('cur')), prev = d;
-      d = d ? d + tail(roadPath(P)) : roadPath(P);
-      if (pd === null && ci >= 0) pd = ci > 0 ? (prev ? prev + tail(roadPath(P, ci)) : roadPath(P, ci)) : prev;
+      r.cs.forEach(e => { if (ci < 0 && e.classList.contains('cur')) ci = P.length; P.push(pos(e)) });
       const a = P[P.length - 1], nx = rows[i + 1];
-      if (!nx) { if (r.ch) { const c = pos(r.ch); d += ` C${pt([a[0] + k * (c[0] - a[0]), a[1]])} ${pt([c[0], c[1] - k * (c[1] - a[1])])} ${pt(c)}` } return }
-      const b = pos(nx.cs[0]), c = r.ch ? pos(r.ch) : [r.rev ? 26 : W - 26, (a[1] + b[1]) / 2];
-      d += ` C${pt([a[0] + k * (c[0] - a[0]), a[1]])} ${pt([c[0], c[1] - k * (c[1] - a[1])])} ${pt(c)} C${pt([c[0], c[1] + k * (b[1] - c[1])])} ${pt([b[0] + k * (c[0] - b[0]), b[1]])} ${pt(b)}` });
-    if (pd === null) { const L = rows[rows.length - 1].cs; pd = L[L.length - 1].classList.contains('ok') ? d : '' }
-    svg.setAttribute('width', W); svg.setAttribute('height', B.height); svg.setAttribute('viewBox', `0 0 ${f(W)} ${f(B.height)}`);
-    const [pb, pp, pm] = svg.children; pb.setAttribute('d', d); pm.setAttribute('d', d); pp.setAttribute('d', pd) }
+      if (nx) { const b = pos(nx.cs[0]), ex = (a[0] + b[0]) / 2, ey = (a[1] + b[1]) / 2, side = r.ch ? pos(r.ch)[0] : (r.rev ? 24 : W - 24), rx = side - ex, ry = (b[1] - a[1]) / 2;
+        for (let g = -60; g <= 60; g += 30) { const t = g * Math.PI / 180; P.push([ex + rx * Math.cos(t), ey + ry * Math.sin(t)]) } }
+      else if (r.ch) { const c = pos(r.ch), rx = c[0] - a[0], ry = c[1] - a[1];
+        for (let g = -60; g <= 0; g += 30) { const t = g * Math.PI / 180; P.push([a[0] + rx * Math.cos(t), c[1] + ry * Math.sin(t)]) } } });
+    const last = rows[rows.length - 1].cs, end = ci >= 0 ? ci : last[last.length - 1].classList.contains('ok') ? P.length - 1 : 0;
+    svg.setAttribute('width', W); svg.setAttribute('height', B.height); svg.setAttribute('viewBox', `0 0 ${Math.round(W)} ${Math.round(B.height)}`);
+    const d = roadPath(P), [pb, pp, pm] = svg.children; pb.setAttribute('d', d); pm.setAttribute('d', d); pp.setAttribute('d', end > 0 ? roadPath(P, end) : '') }
   /* список уроков блока открывается шторкой снизу: змейка не разъезжается */
   function lsClose() { const o = $('#vk-ls'); if (!o) return; o.classList.add('out'); document.body.classList.remove('vk-ls-on'); setTimeout(() => o.remove(), 180) }
   function lsOpen(det) {
