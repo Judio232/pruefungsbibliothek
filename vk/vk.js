@@ -77,7 +77,9 @@ const VK = (() => {
   const auKey = s => String(s || '').replace(/\s+/g, ' ').trim();
   const auIdx = () => AU.p || (AU.p = Promise.all([gz('vk/au.wasm').catch(() => ({})), fetch('vk/au_ids.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))]).then(([j, ids]) => { AU.ids = ids || {}; return AU.idx = j || {} }));
   const b64buf = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer };
-  const auMp3 = g => fetch('vk/au/' + g + '.mp3', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer() });
+  /* 03.12: размер пачки из индекса идёт в адрес, иначе кэш картинок/звука (sw.js) отдаёт старую пачку к новому индексу и слово молчит */
+  const auSz = g => { if (!AU.sz && AU.idx) { AU.sz = {}; for (const k in AU.idx || {}) { const r = AU.idx[k], e = r[1] + r[2]; if (!(AU.sz[r[0]] >= e)) AU.sz[r[0]] = e } } return (AU.sz || {})[g] || 0 };
+  const auMp3 = g => fetch('vk/au/' + g + '.mp3?s=' + auSz(g), { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer() });
   const auPack = g => AU.packs[g] || (AU.packs[g] = (AU.ids[g]
     ? fetch('/_blob/' + AU.ids[g]).then(r => { if (!r.ok) throw 0; return r.text() }).then(t => b64buf(t.trim().replace(/^"|"$/g, ''))).catch(() => auMp3(g))
     : auMp3(g)).catch(e => { delete AU.packs[g]; throw e }));
