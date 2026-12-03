@@ -1740,7 +1740,7 @@ const VK = (() => {
     const typing = () => LS.get('dv_wctype') === '1', autoSay = () => LS.get('dv_wcau') !== '0', prStrict = () => LS.get('dv_wcprs') !== '0';
     /* направление карточки: вперемешку без трёх одинаковых подряд, новое слово в первый раз немецким */
     let streak = 0;
-    const pickDir = it => { const m = wcMode(); if (m !== 'mix') return m; if (!it.seen) return 'de';
+    const pickDir = it => { const m = wcMode(); if (m !== 'mix') return m; if (!it.seen && !it.fr) return 'de';  /* 03.12: слово после знакомства уже видели, можно и «рус → нем» с вводом */
       let d = Math.random() < .5 ? 'de' : 'ru'; if (d === lastDir && streak >= 2) d = d === 'de' ? 'ru' : 'de'; return d };
     const deSide = w => { const m = wMeta(w); return `<div class="fc-w" lang="de">${wDe(w.de)} <button class="vk-say sm" type="button" data-sw aria-label="Озвучить"><img src="img/ui_say.webp" alt=""></button></div>${m ? `<div class="fc-q" lang="de">${esc(m)}</div>` : ''}` };  /* 03.12: озвучка значком рядом со словом, как у примера */
     const swh = () => '';
