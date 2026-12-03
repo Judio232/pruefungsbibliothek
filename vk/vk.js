@@ -2168,10 +2168,10 @@ const VK = (() => {
 #app .vk-gf{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#f08a24 var(--p),#f3e3cf 0)}
 #app .vk-gf img{width:52px;height:52px;border-radius:50%;background:#fff4e6;object-fit:contain;padding:4px;box-sizing:border-box;filter:grayscale(.55)}#app .vk-gf.on img{filter:none}
 #app .vk-goal .t{font-weight:850;font-size:17px}#app .vk-goal .s{font-size:15px;color:var(--muted);margin-top:2px}#app .vk-goal .s b{color:#b4570f}
-#app .vk-gst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}
-#app .vk-gst>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px}#app .vk-gst>div+div{border-left:2px solid var(--line)}
-#app .vk-gst b{font-size:22px;font-weight:850;font-variant-numeric:tabular-nums}#app .vk-gst span{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
-#app .vk-gst .a{color:var(--blue-text)}#app .vk-gst .b{color:var(--ok-text)}#app .vk-gst .c{color:#b4570f}
+#app .vk-gst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#app .vk-gst>div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 6px 11px;border-radius:18px;background:var(--gt);box-shadow:inset 0 0 0 2px var(--ge),0 3px 0 var(--ge)}
+#app .vk-gst b{font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}#app .vk-gst span{font-size:14px;font-weight:750;opacity:.85}
+#app .vk-gst .a{--gt:#eaf0fd;--ge:#d3dff8;color:var(--blue-text)}#app .vk-gst .b{--gt:#e6f4ea;--ge:#c9e6d2;color:var(--ok-text)}#app .vk-gst .c{--gt:#fdf0e2;--ge:#f2d8bb;color:#b4570f}
 #app .vk-gogo{margin-top:12px;width:100%}
 .vk-ws{position:fixed;inset:0;z-index:60;background:rgba(20,18,15,.45);display:grid;place-items:center;padding:16px}
 .vk-wsb{position:relative;width:min(460px,100%);max-height:86vh;overflow:auto;background:var(--panel,#fff);border-radius:22px;padding:22px 18px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
