@@ -251,6 +251,7 @@ const VK = (() => {
   function route(h) {
     if (/^vk-news/.test(h)) return window.VKNEWS ? VKNEWS.route(h) : null;
     if (h === 'vk-games') return viewGames();
+    if (h === 'vk-verb' || h === 'vk-verb-go' || h === 'vk-verb-list') { auInstall(); document.onkeydown = null; $('#app').onclick = null; return h === 'vk-verb' ? viewVerb() : h === 'vk-verb-go' ? runVerb() : viewVerbList() }
     auInstall();
     document.onkeydown = null; YT.key = null; $('#app').onclick = null;
     let m;
@@ -1108,6 +1109,98 @@ const VK = (() => {
   addEventListener('hashchange', () => { if (/^#g-artikel/.test(location.hash)) { ART_ENTRY = true; artCount() } });
   if (/^#g-artikel/.test(location.hash)) ART_ENTRY = true;
 
+  /* 04.12: игра «Неправильные глаголы» (#vk-verb). Данные: vk/verben.json (course/verben/build_verben.py).
+     Карточка глагола: сначала Präteritum (3 варианта), потом Perfekt с hat или ist (4 варианта).
+     Повтор по интервалам: P['iv'+глагол] = {b: ступень 0–5, d: день следующего показа}; выучен = ступень 3 и выше. */
+  let VBL = null;
+  const vbData = () => VBL || (VBL = fetch('vk/verben.json?v=1204').then(r => r.json()).catch(e => { VBL = null; throw e }));
+  const VB_INT = [0, 1, 3, 7, 16, 35], VB_LVS = ['A1', 'A2', 'B1', 'B2'];
+  const vbSt = v => pr('iv' + v.v);
+  const vbLearned = v => { const q = vbSt(v); return !!(q && q.b >= 3) };
+  const vbLv = () => { const x = LS.get('vkverblv') || ''; return VB_LVS.includes(x) ? x : '' };
+  const vbPool = L => { const lv = vbLv(); return lv ? L.filter(v => v.lv === lv) : L };
+  const VB_NOTE = {
+    hs: 'Движение — с ist. С прямым дополнением — с hat: <span lang="de">Ich habe das Auto gefahren.</span>',
+    stehen: 'На юге Германии и в Австрии говорят <span lang="de">ist gestanden</span>, на экзамене — <span lang="de">hat gestanden</span>.',
+    sitzen: 'На юге Германии и в Австрии говорят <span lang="de">ist gesessen</span>, на экзамене — <span lang="de">hat gesessen</span>.',
+    liegen: 'На юге Германии и в Австрии говорят <span lang="de">ist gelegen</span>, на экзамене — <span lang="de">hat gelegen</span>.' };
+  const vbPerf = v => (v.a === 's' ? 'ist ' : v.a === 'h' ? 'hat ' : 'ist ') + v.pp;
+  const vbSay = v => { try { sayWord(`${v.v}, ${v.p}, ${vbPerf(v)}`) } catch (e) { } };
+  async function viewVerb() {
+    let L; try { L = await vbData() } catch (e) { return fail() }
+    if (location.hash !== '#vk-verb') return;
+    const lv = vbLv(), pool = vbPool(L), t = today();
+    const learned = pool.filter(vbLearned).length, due = pool.filter(v => { const q = vbSt(v); return q && q.d <= t }).length, fresh = pool.filter(v => !vbSt(v)).length;
+    const chip = (k, n) => `<button class="vb-lv${lv === k ? ' on' : ''}" data-lv="${k}">${k || 'Все'} <span>${n}</span></button>`;
+    $('#app').innerHTML = topbar('vk-games', 'Неправильные глаголы') + `
+    <div class="vb-intro"><img src="img/g_verben.webp" alt=""><div><p>Три формы, которые надо знать наизусть: <b lang="de">gehen — ging — ist gegangen</b>.</p><p class="muted">В карточке сначала выбираешь Präteritum, потом Perfekt с hat или ist. Ошибки вернутся в конце раунда, выученные глаголы — через несколько дней.</p></div></div>
+    <div class="vb-lvs">${chip('', L.length)}${VB_LVS.map(k => chip(k, L.filter(v => v.lv === k).length)).join('')}</div>
+    <div class="vb-stat"><div><b>${learned}</b><span>выучено из ${pool.length}</span></div><div><b>${due}</b><span>повторить сегодня</span></div><div><b>${fresh}</b><span>новых</span></div></div>
+    <div class="btns vb-btns"><a class="btn primary" href="#vk-verb-go">${due ? 'Повторить и учить дальше' : fresh ? 'Учить 10 глаголов' : 'Повторить ещё раз'}${IC.chev}</a><a class="btn" href="#vk-verb-list">Таблица глаголов</a></div>`;
+    $$('.vb-lv').forEach(b => b.onclick = () => { LS.set('vkverblv', b.dataset.lv); viewVerb() });
+    scrollTo(0, 0);
+  }
+  function vbRound(L) {
+    const pool = vbPool(L), t = today();
+    const due = pool.filter(v => { const q = vbSt(v); return q && q.d <= t }).sort((a, b) => vbSt(a).d - vbSt(b).d);
+    const fresh = pool.filter(v => !vbSt(v));
+    let list = due.slice(0, 10); if (list.length < 10) list = list.concat(fresh.slice(0, 10 - list.length));
+    if (list.length < 10) list = list.concat(pool.filter(v => !list.includes(v)).sort((a, b) => (vbSt(a) || {}).d - (vbSt(b) || {}).d).slice(0, 10 - list.length));
+    return shuf(list);
+  }
+  async function runVerb() {
+    let L; try { L = await vbData() } catch (e) { return fail() }
+    if (location.hash !== '#vk-verb-go') return;
+    const list = vbRound(L), n0 = list.length, miss = new Set(); let i = 0, ok = 0;
+    const head = () => topbar('vk-verb', 'Неправильные глаголы');
+    const finish = () => {
+      const pool = vbPool(L), learned = pool.filter(vbLearned).length;
+      $('#app').innerHTML = head() + `<div class="start done"><img src="img/${ok >= n0 - 1 ? 'pip_fire' : 'pip_happy'}.webp" alt=""><h2>Раунд готов</h2><p class="muted">С первого раза верно ${ok} из ${n0}. Выучено ${learned} из ${pool.length}.</p><div class="btns"><a class="btn primary" href="#vk-verb-go" id="vb-more">Ещё 10 глаголов</a><a class="btn" href="#vk-verb-list">Таблица глаголов</a><a class="btn" href="#vk-games">Все игры</a></div></div>`;
+      $('#vb-more').onclick = e => { e.preventDefault(); runVerb() }; scrollTo(0, 0) };
+    const show = () => {
+      if (location.hash !== '#vk-verb-go') return; if (i >= list.length) return finish();
+      const v = list[i], po = shuf(v.po.map((o, k) => [o, k])), fo = shuf(v.fo.map((o, k) => [o, k]));
+      const opts = (a, st) => a.map(([o, k], j) => `<button class="opt" data-st="${st}" data-k="${k}" lang="de"><kbd>${j + 1}</kbd>${esc(o)}</button>`).join('');
+      $('#app').innerHTML = head() + `<div class="row between tiny muted" style="margin:2px 2px 6px"><span>${Math.min(i + 1, n0)} / ${n0}${i >= n0 ? ' · повтор' : ''}</span><span>верно ${ok}</span></div><div class="bar thin"><i style="width:${Math.round(Math.min(i, n0) / n0 * 100)}%"></i></div>
+      <div class="gcard"><div class="gword" lang="de">${esc(v.v)} <button class="vk-say sm" type="button" aria-label="Озвучить" id="vb-say"><img src="img/ui_say.webp" alt=""></button></div><div class="aerr-ru">${esc(v.ru)}</div>
+      <div class="vb-step" id="vb-s1"><div class="gp">Präteritum · <span lang="de">gestern er/sie …</span></div><div class="gopts vb-o">${opts(po, 1)}</div></div>
+      <div class="vb-step" id="vb-s2" hidden><div class="gp">Perfekt · <span lang="de">er/sie …</span></div><div class="gopts vb-o">${opts(fo, 2)}</div></div><div id="gfb"></div></div>
+      <div class="actions"><a class="btn side" href="#vk-verb">Выйти</a><button class="btn primary" id="gnext" disabled>Дальше${IC.chev}</button></div>`;
+      $('#vb-say').onclick = e => { e.preventDefault(); try { sayWord(v.v) } catch (x) { } };
+      let step = 1, good = true;
+      const pick = b => {
+        const st = +b.dataset.st; if (st !== step) return;
+        const k = +b.dataset.k, right = st === 1 ? k === 0 : v.fc.includes(k);
+        $$(`.opt[data-st="${st}"]`).forEach(x => { x.classList.add('locked'); const kk = +x.dataset.k; if (st === 1 ? kk === 0 : v.fc.includes(kk)) x.classList.add('right'); else if (x === b) x.classList.add('wrong') });
+        if (!right) good = false;
+        if (st === 1) { step = 2; $('#vb-s2').hidden = false; return }
+        step = 3;
+        const q = vbSt(v) || { b: 0 }, first = !miss.has(v.v), t = today();
+        if (good) { const nb = Math.min((q.b || 0) + 1, 5); save('iv' + v.v, { b: nb, d: t + VB_INT[nb] }); if (first) ok++ }
+        else { save('iv' + v.v, { b: 0, d: t }); if (first) { miss.add(v.v); list.push(v) } }
+        const note = VB_NOTE[v.a === 'hs' ? 'hs' : v.v] || '';
+        $('#gfb').innerHTML = `<div class="gfb ${good ? 'ok' : 'no'}"><img src="img/${good ? 'pip_happy' : 'pip_sad'}.webp" alt=""><div><b>${good ? 'Верно!' : 'Запомни:'}</b> <span lang="de">${esc(v.v)} — ${esc(v.p)} — ${esc(vbPerf(v))}</span>${note ? `<div class="e">${note}</div>` : ''}${good ? '' : '<div class="e">Глагол вернётся в конце раунда.</div>'}</div></div>`;
+        vbSay(v);
+        const n = $('#gnext'); n.disabled = false; n.focus({ preventScroll: true });
+        const fb = $('#gfb'); if (fb && fb.getBoundingClientRect().bottom > innerHeight - 90) scrollBy({ top: fb.getBoundingClientRect().bottom - innerHeight + 110, behavior: 'smooth' });
+      };
+      $$('.vb-o .opt').forEach(b => b.onclick = () => pick(b));
+      $('#gnext').onclick = () => { i++; show() };
+      document.onkeydown = e => { if (e.target.closest && e.target.closest('input,textarea')) return;
+        const d = '1234'.indexOf(e.key); if (d >= 0 && step < 3) { const b = $$(`.opt[data-st="${step}"]`)[d]; if (b) b.click() } else if (e.key === 'Enter' && step === 3) $('#gnext').click() };
+      scrollTo(0, 0) };
+    show();
+  }
+  async function viewVerbList() {
+    let L; try { L = await vbData() } catch (e) { return fail() }
+    if (location.hash !== '#vk-verb-list') return;
+    $('#app').innerHTML = topbar('vk-verb', 'Таблица глаголов') + `<p class="muted" style="margin:2px 0 12px">Нажми на строку, чтобы послушать. Зелёная точка — глагол выучен.</p>` +
+      VB_LVS.map(k => `<div class="vk-sec"><h2>${k}</h2></div><div class="vb-tab">${L.filter(v => v.lv === k).map(v => `<button class="vb-r${vbLearned(v) ? ' ok' : ''}" data-v="${esc(v.v)}" type="button"><span class="f" lang="de"><b>${esc(v.v)}</b> · ${esc(v.p)} · ${esc(vbPerf(v))}${v.a === 'hs' ? ' / hat' : ''}</span><span class="r">${esc(v.ru)}</span></button>`).join('')}</div>`).join('') +
+      `<div class="btns vb-btns"><a class="btn primary" href="#vk-verb-go">Учить глаголы${IC.chev}</a></div>`;
+    $$('.vb-r').forEach(b => b.onclick = () => { const v = L.find(x => x.v === b.dataset.v); if (v) vbSay(v) });
+    scrollTo(0, 0);
+  }
+
   /* lesson */
   async function viewLesson(key, tab, at) {
     const L = BYKEY[key]; if (!L) return viewCourse();
@@ -1565,7 +1658,7 @@ const VK = (() => {
     { const wl = wcLast(), wb = mkEl(`<a class="vk-wcb" href="${wcHref()}"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Популярные слова</div><div class="s"><span data-n>Слова от A0 до C1</span></div></div><span class="btn small go">${wl ? 'Продолжить ' + wl : 'Начать'}</span></a>`);
       hd.after(wb); prgTile(wb); wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0), el = $('[data-n]', wb); if (n && el) el.textContent = `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')} от A0 до C1` }).catch(() => { }) }
     { const st = $$('#app > .sec-title').find(x => x.textContent.trim() === 'Игры'), g = st && st.nextElementSibling && st.nextElementSibling.matches('.gtiles') ? st.nextElementSibling : null;
-      if (st && g) { const ims = $$('a.gtile img', g).slice(0, 3).map(i => i.getAttribute('src')), n = $$('a.gtile', g).length;
+      if (st && g) { const ims = $$('a.gtile img', g).slice(0, 3).map(i => i.getAttribute('src')), n = $$('a.gtile', g).length + 1;
         const bn = mkEl(`<a class="vk-gmb" href="#vk-games"><div class="grow"><div class="k">${n} ${ru(n, 'игра', 'игры', 'игр')}</div><div class="t">Игры</div><div class="s">Артикли, слова и слух за пару минут</div><span class="go">Играть${IC.chev}</span></div><div class="ims" aria-hidden="true">${ims.map(x => `<span><img src="${esc(x)}" alt=""></span>`).join('')}</div></a>`);
         st.replaceWith(bn); g.remove() } }
     const SEC = { 'Уровень': ['Готовлюсь к экзамену', 'Задания как на настоящем экзамене. Выбери свой уровень.'], 'Игры': ['Игры', 'Артикли, слова и слух за пару минут'] };
@@ -1579,12 +1672,13 @@ const VK = (() => {
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || !exDirty() || a.getAttribute('href') === location.hash) return;
     if (!confirm('Выйти из задания? Отмеченные ответы не сохранятся. Текст письма сохраняется сам.')) { e.preventDefault(); e.stopPropagation() } }, true);
   /* страница игр: берём сетку игр, которую строит главная index.html, и показываем её отдельно */
+  const VB_TILE = () => `<a class="gtile wide" href="#vk-verb"><span class="ib" style="background:#fff1dc"><img src="img/g_verben.webp" alt=""></span><div class="tx"><div class="n">Неправильные глаголы</div><div class="s">gehen — ging — ist gegangen</div></div></a>`;
   function viewGames() {
     if (typeof viewHome !== 'function') return;
     viewHome();
     const st = $$('#app > .sec-title').find(x => x.textContent.trim() === 'Игры'), g = st && st.nextElementSibling && st.nextElementSibling.matches('.gtiles') ? st.nextElementSibling : null;
     const n = g ? $$('a.gtile', g).length : 0;
-    $('#app').innerHTML = topbar('', 'Игры') + `<p class="muted" style="margin:2px 0 14px">Артикли, слова и слух за пару минут${n ? ` · ${n} ${ru(n, 'игра', 'игры', 'игр')}` : ''}</p>` + (g ? g.outerHTML : '<p class="muted">Игры скоро появятся.</p>');
+    $('#app').innerHTML = topbar('', 'Игры') + `<p class="muted" style="margin:2px 0 14px">Артикли, слова и слух за пару минут${n ? ` · ${n + 1} ${ru(n + 1, 'игра', 'игры', 'игр')}` : ''}</p>` + (g ? g.outerHTML.replace(/(<a class="gtile wide"[\s\S]*?<\/a>)/, '$1' + VB_TILE()) : '<p class="muted">Игры скоро появятся.</p>');
     scrollTo(0, 0);
   }
   function homeTile() {
@@ -3187,6 +3281,12 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 /* 03.12: «Слушать в дороге» пока скрыто */#app a.item[href="#vk-w-radio"]{display:none!important}
 /* 03.12: уроки уровня змейкой: блоки по очереди слева направо и справа налево, дорожка за кружками и переход между блоками; на закрытых уроках номер вместо замка */
 #app .aerr-ru{margin:-4px 0 10px;text-align:center;font-size:15px;color:#8a8170}
+/* 04.12: игра «Неправильные глаголы» */
+#app .vb-intro{display:flex;gap:14px;align-items:center;background:var(--panel);border-radius:20px;box-shadow:inset 0 0 0 2px var(--line);padding:14px 16px}#app .vb-intro img{width:76px;height:76px;flex:none}#app .vb-intro p{margin:0 0 6px;line-height:1.4}#app .vb-intro p:last-child{margin:0;font-size:14px}
+#app .vb-lvs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0 12px}#app .vb-lv{border:0;border-radius:999px;padding:8px 4px;font:inherit;font-weight:750;font-size:14px;white-space:nowrap;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);color:inherit;cursor:pointer}#app .vb-lv span{color:var(--muted);font-weight:600;margin-left:2px}#app .vb-lv.on{background:var(--text);color:var(--panel);box-shadow:none}#app .vb-lv.on span{color:inherit;opacity:.7}
+#app .vb-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#app .vb-stat div{background:var(--panel);border-radius:16px;box-shadow:inset 0 0 0 2px var(--line);padding:10px 12px;display:flex;flex-direction:column}#app .vb-stat b{font-size:24px;font-variant-numeric:tabular-nums}#app .vb-stat span{font-size:13px;color:var(--muted);line-height:1.25}
+#app .vb-btns{margin-top:14px;display:flex;flex-direction:column;gap:10px}#app .vb-btns .btn{width:100%;justify-content:center}#app .vb-step+.vb-step{margin-top:4px}#app .vb-step .gp{margin-bottom:8px}#app .vb-o{grid-template-columns:1fr;gap:8px}#app .vb-o .opt{font-size:17px;text-align:left;padding-left:56px;min-height:48px}@media (min-width:640px){#app .vb-o{grid-template-columns:1fr 1fr}}
+#app .vb-tab{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}#app .vb-r{display:flex;flex-direction:column;gap:2px;text-align:left;border:0;border-radius:14px;padding:10px 14px 10px 30px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);font:inherit;color:inherit;cursor:pointer;position:relative}#app .vb-r::before{content:"";position:absolute;left:12px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--line)}#app .vb-r.ok::before{background:var(--ok)}#app .vb-r .f{font-size:16px}#app .vb-r .r{font-size:13px;color:var(--muted)}
 /* длинный текст на карточке: картинка уменьшается, а не наезжает на слова */
 #app .fc-card .fc-face>.vk-wim{flex:0 1 auto;min-height:56px;display:flex;justify-content:center;overflow:hidden}#app .fc-card .fc-face>.vk-wim img{height:100%;width:auto;max-width:100%;object-fit:contain}
 #app .vk-road{position:relative;margin-top:22px}
