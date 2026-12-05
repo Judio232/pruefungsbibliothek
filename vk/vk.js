@@ -3429,9 +3429,12 @@ body.vk-ls-on{overflow:hidden}
     }
     return ch;
   }
-  async function accPull(n) { const t = accTok(n); if (!t) return -1; const r = await accRpc('nick_load', { p_nick: n, p_token: t }); if (r.error === 'auth') { LS.del(accTokK(n)); return -1 } if (r.error) return 0;
+  async function accPull(n) { const t = accTok(n); if (!t) return -1; const r = await accRpc('nick_load', { p_nick: n, p_token: t }); if (r.error === 'auth') { LS.del(accTokK(n)); return -1 } if (r.error) { ACC.bad = n; return 0 } if (ACC.bad === n) ACC.bad = '';
     const ch = accMerge(n, r.data && r.data.keys); if (n === NICK) { P = store.get(); W = wstore.get() } return ch }
-  async function accPush(keep) { if (!ACC.on || !NICK) return; const t = accTok(NICK); if (!t) return; if (ACC.busy) { ACC.again = true; return } ACC.busy = true;
+  async function accPush(keep) { if (!ACC.on || !NICK) return; const t = accTok(NICK); if (!t) return;
+    /* 05.12: сервер ещё не прочитан (не было связи): сначала читаем и сливаем, иначе пустой профиль затрёт сохранённый */
+    if (ACC.bad === NICK) { if (keep) return; const n0 = NICK; await accPull(n0); if (NICK !== n0) return; if (ACC.bad === n0) { clearTimeout(ACC.t); ACC.t = setTimeout(accPush, 20000); return } }
+    if (ACC.busy) { ACC.again = true; return } ACC.busy = true;
     try { const body = { p_nick: NICK, p_token: t, p_data: { v: 1, at: Date.now(), keys: accCollect(NICK) } }; if (keep && new Blob([JSON.stringify(body)]).size > 60000) keep = false;
       const r = await accRpc('nick_save', body, keep); if (r.error === 'auth') LS.del(accTokK(NICK)); else if (r.error && !keep) { clearTimeout(ACC.t); ACC.t = setTimeout(accPush, 20000) } } finally { ACC.busy = false; if (ACC.again) { ACC.again = false; accSoon() } } }
   const accSoon = () => { clearTimeout(ACC.t); ACC.t = setTimeout(accPush, 2500) };
