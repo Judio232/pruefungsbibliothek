@@ -49,12 +49,12 @@ window.VKNEWS = (() => {
   const lvBar = (lv, cls = '') => `<div class="nw-lvs ${cls}" role="radiogroup" aria-label="Уровень">${LVS.map(l => `<button type="button" role="radio" aria-checked="${l === lv}" class="nw-lv${l === lv ? ' on' : ''}" data-lv="${l}" aria-label="${l} · ${LVN[l]}"><span class="nw-lc"><img src="img/lc_${l.toLowerCase()}.webp" alt=""></span><small>${LVN[l]}</small></button>`).join('')}</div>`;
   const onLv = (root, fn) => QQ('.nw-lv', root).forEach(b => b.onclick = () => { if (b.dataset.lv === curLv()) return; setLv(b.dataset.lv); fn() });
   const loading = () => { const a = app(); if (a) a.innerHTML = top('', 'Новости') + `<div class="nw-empty"><img src="img/pip_normal.webp" alt=""><p>Пип несёт свежую газету…</p></div>` };
-  const fail = () => { const a = app(); if (a) a.innerHTML = top('', 'Новости') + `<div class="nw-empty"><img src="img/pip_sad.webp" alt=""><p>Новости не загрузились. Проверь интернет и обнови страницу.</p></div>` };
+  const fail = () => { const a = app(); if (a && /^#vk-news/.test(location.hash)) a.innerHTML = top('', 'Новости') + `<div class="nw-empty"><img src="img/pip_sad.webp" alt=""><p>Новости не загрузились. Проверь интернет и обнови страницу.</p></div>` };
   const fin = () => { scrollTo(0, 0); try { if (typeof mkAfter === 'function') mkAfter(app()) } catch (e) { } };
 
   /* ---------- список новостей дня ---------- */
   async function viewDay(d) {
-    const ix = await idx(); d = d || ix.latest; const J = await day(d); const lv = curLv();
+    const ix = await idx(); d = d || ix.latest; const J = await day(d); if (!/^#vk-news/.test(location.hash)) return; const lv = curLv();
     const days = (ix.days || []).map(x => x.d || x).filter(x => x !== d).slice(0, 7);
         const cards = J.items.map((it, i) => {
       const l = pickLv(it), L = it.lv[l], r = res(d, it.id, l);
@@ -79,7 +79,7 @@ window.VKNEWS = (() => {
     return `<p class="nw-ai nw-cap">Фото: ${E(c.author)} / <a href="${E(c.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>, ${lic}</p>`;
   }
   async function viewItem(d, id) {
-    const J = await day(d); const i = J.items.findIndex(x => x.id === id); if (i < 0) return viewDay(d);
+    const J = await day(d); if (!/^#vk-news/.test(location.hash)) return; const i = J.items.findIndex(x => x.id === id); if (i < 0) return viewDay(d);
     const it = J.items[i], lv = pickLv(it), L = it.lv[lv], nx = J.items[i + 1];
     const qs = L.q.map((q, n) => {
       if (q.k === 'rf') return `<div class="nw-q" data-n="${n}"><div class="nw-qs" lang="de"><span class="nw-qn">${n + 1}</span>${E(q.s)}</div><div class="nw-opts two"><button type="button" class="nw-o" data-v="1">Richtig</button><button type="button" class="nw-o" data-v="0">Falsch</button></div></div>`;
@@ -104,7 +104,7 @@ window.VKNEWS = (() => {
         <div class="sec-title">Проверь себя</div>
         <div class="nw-qz">${qs}</div>
         <div class="nw-res" ${r0 ? '' : 'hidden'}>${r0 ? resHtml(r0) : ''}</div>
-        <div class="nw-src">Факты: <a href="${E(it.src.url)}" target="_blank" rel="noopener">${E(it.src.name)} ${I.ext}</a><span>Текст написан для учеников, оригинал на другом языке или сложнее.</span></div>
+        <div class="nw-src">Факты: <a href="${E(/^https?:\/\//i.test(it.src.url) ? it.src.url : '#')}" target="_blank" rel="noopener">${E(it.src.name)} ${I.ext}</a><span>Текст написан для учеников, оригинал на другом языке или сложнее.</span></div>
         <div class="nw-nav">${nx ? `<a class="btn primary" href="#vk-news-${d}-${nx.id}">Следующая новость ${I.next}</a>` : `<a class="btn primary" href="#vk-news${d ? '-' + d : ''}">Все новости выпуска</a>`}</div>
         ${it.img ? (it.credit ? cred(it.credit) : `<p class="nw-ai">Иллюстрация создана ИИ</p>`) : ''}
       </div>`;

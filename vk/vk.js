@@ -119,7 +119,7 @@ const VK = (() => {
   }
   const auInstall = () => { if (typeof window.sayWord === 'function' && !window.sayWord.pip) { const orig = window.sayWord; window.sayWord = Object.assign((t, rate) => pipSay(t, orig, rate), { pip: 1 }); try { window.speak = (text, btn) => pipSay(text, orig) } catch (e) { } } };
   setTimeout(auInstall, 0); document.addEventListener('DOMContentLoaded', auInstall);
-  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-say],.vk-say,.say,.spk,[onclick*="speak"],[onclick*="sayWord"],[aria-label="Озвучить"],[aria-label="Послушать"]')) AU.sayClick = Date.now() }, true);
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-say],.vk-say,.say,.spk,[onclick*="speak"],[onclick*="sayWord"],[aria-label="Озвучить"],[aria-label="Послушать"],.vk-lbtn,#vks2')) AU.sayClick = Date.now() }, true);
   /* ---------- progress ---------- */
   const watched = k => !!(pr('vw' + k) && pr('vw' + k).done);
   const quizP = k => pr('vq' + k);
@@ -255,7 +255,7 @@ const VK = (() => {
     auInstall();
     document.onkeydown = null; YT.key = null; $('#app').onclick = null;
     let m;
-    load().then(() => {
+    load().then(() => { if (location.hash.slice(1) !== h) return;
       if (h === 'vk') return viewCourse();
       if (h === 'vk-err') return viewErrors();
       if (h === 'vk-mist') return viewMist();
@@ -569,6 +569,20 @@ const VK = (() => {
   const NICK_ERR = 'Ник только латиницей: от 2 до 20 символов, буквы a–z, цифры, _ или -';
   /* кэш картинок и озвучки в браузере (sw.js): при повторном заходе картинки берутся сразу из кэша; в артефакте claude.ai не включается */
   try { if ('serviceWorker' in navigator && /github\.io$|^localhost$|^127\./.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { })) } catch (e) { }
+  /* 05.12: установка на телефон («На экран Домой») и значок вкладки: манифест, значки, цвет шапки. index.html не трогаем, теги добавляются здесь */
+  try { if (/github\.io$|^localhost$|^127\./.test(location.hostname)) { const H = document.head, add = (tag, at) => { const el = document.createElement(tag); for (const k in at) el.setAttribute(k, at[k]); H.append(el) };
+    if (!H.querySelector('link[rel="manifest"]')) add('link', { rel: 'manifest', href: 'app.webmanifest' });
+    if (!H.querySelector('link[rel~="icon"]')) add('link', { rel: 'icon', type: 'image/png', href: 'img/app_64.png' });
+    if (!H.querySelector('link[rel="apple-touch-icon"]')) add('link', { rel: 'apple-touch-icon', href: 'img/app_180.png' });
+    [['theme-color', '#faf7f0'], ['apple-mobile-web-app-capable', 'yes'], ['mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-title', 'JudioDeutsch'], ['apple-mobile-web-app-status-bar-style', 'default']].forEach(([n, c]) => { if (!H.querySelector(`meta[name="${n}"]`)) add('meta', { name: n, content: c }) });
+    if (!document.documentElement.lang) document.documentElement.lang = 'ru' } } catch (e) { }
+  /* 05.12: в заданиях экзамена горячие клавиши A–D и Enter не должны срабатывать вместе с Ctrl/Cmd/Alt (Cmd+C менял ответ, Alt+← отменял «назад»)
+     и не должны перехватывать Enter на кнопке или ссылке, где стоит фокус */
+  addEventListener('keydown', e => { if (!location.hash.startsWith('#e-')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return e.stopPropagation();
+    if (e.key === 'Enter' && e.target.closest && e.target.closest('button,a,summary,select,[role=button]')) e.stopPropagation() }, true);
+  /* если при запуске что-то упало и на экране так и остался один значок загрузки, показываем понятное сообщение с кнопкой */
+  addEventListener('unhandledrejection', () => setTimeout(() => { try { const a = document.getElementById('app'); if (a && a.children.length === 1 && a.querySelector('.loading')) a.innerHTML = '<div class="start done"><img src="img/pip_sad.webp" alt=""><h2>Не получилось открыть</h2><p class="muted">Проверь интернет и обнови страницу.</p><div class="btns"><button class="btn primary" onclick="location.reload()">Обновить</button></div></div>' } catch (x) { } }, 8000));
   addEventListener('DOMContentLoaded', () => { try { const LAT = /^[A-Za-z0-9_-]{2,20}$/; NICK_RE.test = n => LAT.test(n) || (typeof nicks === 'function' && nicks().includes(n)) } catch (e) { } const app = document.getElementById('app'); if (!app) return; topGlass(); sepWatch(); newIcons(); noStar(app); const tick = () => { noStar(app); try { sepFix(app) } catch (e) { } addHome(app); dictCards(app); exSay(app); extLinks(app); dashFix(app); artHook(app); $$('.player:not([data-r9])', app).forEach(el => { const a = el._a; if (!a) return; el.dataset.r9 = 1; const S = [.9, .8, 1, 1.2]; let k = 0; a.defaultPlaybackRate = a.playbackRate = S[0]; a.preservesPitch = true; const b = $('.sp', el); if (b) { b.textContent = '0.9×'; b.onclick = e => { k = (k + 1) % S.length; a.playbackRate = S[k]; e.currentTarget.textContent = String(S[k]).replace(/^0?\./, '0.') + '×' } } }); $$('.chip.ok', app).forEach(c => { if (c.textContent.trim() === 'есть ключ') c.remove() }); { const ne = document.getElementById('nkerr'); if (ne && /^От 2 до 20 символов/.test(ne.textContent)) ne.textContent = NICK_ERR; const ni = document.getElementById('nk'); if (ni && !ni.dataset.lat) { ni.dataset.lat = 1; ni.placeholder = 'Латиницей, например: anna_b1'; ni.setAttribute('inputmode', 'latin'); ni.setAttribute('lang', 'en') } } $$('button:not([data-art])', app).forEach(b => { const t = b.textContent.trim().toLowerCase(); if (t === 'der' || t === 'die' || t === 'das') b.dataset.art = t }); $$('.gstat', app).forEach(g => { const sp = g.querySelector('span'), d = String(sp ? sp.textContent : '').trim().length; if (g.dataset.d !== String(d)) g.dataset.d = d }); if (location.hash.length < 2) $$('.tiny.muted', app).forEach(el => { if (el.firstChild && el.firstChild.nodeType === 3 && /vorbereitung\.com/i.test(el.firstChild.nodeValue)) el.firstChild.nodeValue = el.firstChild.nodeValue.replace(/\s*deutsch-?vorbereitung\.com/i, '') }); $$('.chip.gold', app).forEach(c => { if (c.textContent.trim() === 'ответы Claude') c.remove() }); $$('a.xtile[href*="beruf"]:not([data-lv])', app).forEach(t => { t.setAttribute('data-lv', '1'); const m = (t.getAttribute('href') || '').match(/#ex-([abc][12])-/), lg = t.querySelector('.lg'); const im = lg && lg.querySelector('img[src$="lg_beruf.webp"]'); if (m && im) { im.src = 'img/lg_beruf_i.webp'; im.removeAttribute('style'); im.classList.add('vk-xli'); lg.insertAdjacentHTML('beforeend', `<span class="vk-xlv">${m[1].toUpperCase()} Beruf</span>`) } }); $$('a.xtile[href*="pflege"]:not([data-pf])', app).forEach(t => { t.setAttribute('data-pf', '1'); { const lg = t.querySelector('.lg img[src$="lg_telc.webp"]'); if (lg) { lg.src = 'img/lg_telc_s.webp'; lg.style.height = '30px' } } t.insertAdjacentHTML('beforeend', '<img class="vk-pf" src="img/g_pflege.webp" alt="">') }) }; tick(); new MutationObserver(tick).observe(app, { childList: true, subtree: true }) });
   /* словарь + карточки слов: на странице «Мой словарь» сверху карточки по уровням и кнопка «учить мои слова карточками» */
   /* 03.12: в «Моём словаре» пример (предложение из новости или задания) тоже озвучивается; подсказку-инструкцию не показываем */
@@ -650,7 +664,7 @@ const VK = (() => {
     const inside = new RegExp('^#(s|e)-' + to.slice(3) + '(-|$)').test(was);
     HPREV = inside ? '' : to; location.replace(inside ? '#' : to);
   }
-  addEventListener('hashchange', () => setTimeout(soloSkip, 0));
+  addEventListener('hashchange', () => { if (!/^#vk/.test(location.hash)) document.onkeydown = null }); addEventListener('hashchange', () => setTimeout(soloSkip, 0));
   addEventListener('hashchange', () => { setTimeout(retPill, 60); setTimeout(() => { const el = document.getElementById('vkret'); if (el) el.classList.toggle('up', !!document.querySelector('.actions')) }, 900) });
   { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400..1000;1,400..1000&display=swap'; document.head.append(l) }
 
@@ -1066,7 +1080,7 @@ const VK = (() => {
         try { sayWord(art + ' ' + r.t) } catch (e) { }
         const n = $('#gnext'); n.disabled = false; n.focus({ preventScroll: true }) });
       $('#gnext').onclick = () => { i++; show() };
-      document.onkeydown = e => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = '123'.indexOf(e.key); if (k >= 0 && !ans) { const b = $$('.gopts .opt')[k]; if (b) b.click() } else if (e.key === 'Enter' && ans) $('#gnext').click() };
+      document.onkeydown = e => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = '123'.indexOf(e.key); if (k >= 0 && !ans) { const b = $$('.gopts .opt')[k]; if (b) b.click() } else if (e.key === 'Enter' && ans) { const nx = $('#gnext'); if (nx) { e.preventDefault(); nx.click() } } };
       scrollTo(0, 0) };
     show();
   }
@@ -1113,7 +1127,7 @@ const VK = (() => {
      Карточка глагола: сначала Präteritum (3 варианта), потом Perfekt с hat или ist (4 варианта).
      Повтор по интервалам: P['iv'+глагол] = {b: ступень 0–5, d: день следующего показа}; выучен = ступень 3 и выше. */
   let VBL = null;
-  const vbData = () => VBL || (VBL = fetch('vk/verben.json?v=1204').then(r => r.json()).catch(e => { VBL = null; throw e }));
+  const vbData = () => VBL || (VBL = fetch('vk/verben.json?v=1205').then(r => r.json()).catch(e => { VBL = null; throw e }));
   const VB_INT = [0, 1, 3, 7, 16, 35], VB_LVS = ['A1', 'A2', 'B1', 'B2'];
   const vbSt = v => pr('iv' + v.v);
   const vbLearned = v => { const q = vbSt(v); return !!(q && q.b >= 3) };
@@ -1121,6 +1135,16 @@ const VK = (() => {
   const vbPool = L => { const lv = vbLv(); return lv ? L.filter(v => v.lv === lv) : L };
   const VB_NOTE = {
     hs: 'Движение — с ist. С прямым дополнением — с hat: <span lang="de">Ich habe das Auto gefahren.</span>',
+    ziehen: 'Тянуть — с hat: <span lang="de">Er hat den Wagen gezogen.</span> Переехать, двинуться — с ist: <span lang="de">Sie ist nach Köln gezogen.</span>',
+    umziehen: 'Переехать — с ist: <span lang="de">Ich bin umgezogen.</span> Переодеться — с hat: <span lang="de">Ich habe mich umgezogen.</span>',
+    ausziehen: 'Съехать — с ist: <span lang="de">Er ist ausgezogen.</span> Снять одежду — с hat: <span lang="de">Er hat die Jacke ausgezogen.</span>',
+    verderben: 'Испортиться — с ist: <span lang="de">Die Milch ist verdorben.</span> Испортить что-то — с hat: <span lang="de">Er hat mir den Abend verdorben.</span>',
+    reißen: 'Порваться — с ist: <span lang="de">Das Seil ist gerissen.</span> Рвать что-то — с hat: <span lang="de">Er hat das Papier in Stücke gerissen.</span>',
+    stoßen: 'Толкнуть — с hat: <span lang="de">Er hat mich gestoßen.</span> Наткнуться — с ist: <span lang="de">Ich bin auf ein Problem gestoßen.</span>',
+    frieren: 'Мёрзнуть — с hat: <span lang="de">Ich habe gefroren.</span> Замёрзнуть, превратиться в лёд — с ist: <span lang="de">Der See ist gefroren.</span>',
+    brechen: 'Сломаться — с ist: <span lang="de">Der Ast ist gebrochen.</span> Сломать что-то — с hat: <span lang="de">Er hat sich den Arm gebrochen.</span>',
+    treten: 'Шагнуть, войти — с ist: <span lang="de">Er ist ins Zimmer getreten.</span> Ударить ногой — с hat: <span lang="de">Er hat den Ball getreten.</span>',
+    schwimmen: 'Плыть куда-то — с ist: <span lang="de">Ich bin ans Ufer geschwommen.</span> Просто плавать можно и с hat.',
     stehen: 'На юге Германии и в Австрии говорят <span lang="de">ist gestanden</span>, на экзамене — <span lang="de">hat gestanden</span>.',
     sitzen: 'На юге Германии и в Австрии говорят <span lang="de">ist gesessen</span>, на экзамене — <span lang="de">hat gesessen</span>.',
     liegen: 'На юге Германии и в Австрии говорят <span lang="de">ist gelegen</span>, на экзамене — <span lang="de">hat gelegen</span>.' };
@@ -1156,7 +1180,7 @@ const VK = (() => {
     const finish = () => {
       const pool = vbPool(L), learned = pool.filter(vbLearned).length;
       $('#app').innerHTML = head() + `<div class="start done"><img src="img/${ok >= n0 - 1 ? 'pip_fire' : 'pip_happy'}.webp" alt=""><h2>Раунд готов</h2><p class="muted">С первого раза верно ${ok} из ${n0}. Выучено ${learned} из ${pool.length}.</p><div class="btns"><a class="btn primary" href="#vk-verb-go" id="vb-more">Ещё 10 глаголов</a><a class="btn" href="#vk-verb-list">Таблица глаголов</a><a class="btn" href="#vk-games">Все игры</a></div></div>`;
-      $('#vb-more').onclick = e => { e.preventDefault(); runVerb() }; scrollTo(0, 0) };
+      $('#vb-more').onclick = e => { e.preventDefault(); runVerb() }; document.onkeydown = null; scrollTo(0, 0) };
     const show = () => {
       if (location.hash !== '#vk-verb-go') return; if (i >= list.length) return finish();
       const v = list[i], po = shuf(v.po.map((o, k) => [o, k])), fo = shuf(v.fo.map((o, k) => [o, k]));
@@ -1176,9 +1200,9 @@ const VK = (() => {
         if (st === 1) { step = 2; $('#vb-s2').hidden = false; return }
         step = 3;
         const q = vbSt(v) || { b: 0 }, first = !miss.has(v.v), t = today();
-        if (good) { const nb = Math.min((q.b || 0) + 1, 5); save('iv' + v.v, { b: nb, d: t + VB_INT[nb] }); if (first) ok++ }
+        if (good) { const early = q.d > t, nb = early ? q.b : Math.min((q.b || 0) + 1, 5); save('iv' + v.v, { b: nb, d: early ? q.d : t + VB_INT[nb] }); if (first) ok++ }
         else { save('iv' + v.v, { b: 0, d: t }); if (first) { miss.add(v.v); list.push(v) } }
-        const note = VB_NOTE[v.a === 'hs' ? 'hs' : v.v] || '';
+        const note = VB_NOTE[v.v] || (v.a === 'hs' ? VB_NOTE.hs : '') || '';
         $('#gfb').innerHTML = `<div class="gfb ${good ? 'ok' : 'no'}"><img src="img/${good ? 'pip_happy' : 'pip_sad'}.webp" alt=""><div><b>${good ? 'Верно!' : 'Запомни:'}</b> <span lang="de">${esc(v.v)} — ${esc(v.p)} — ${esc(vbPerf(v))}</span>${note ? `<div class="e">${note}</div>` : ''}${good ? '' : '<div class="e">Глагол вернётся в конце раунда.</div>'}</div></div>`;
         vbSay(v);
         const n = $('#gnext'); n.disabled = false; n.focus({ preventScroll: true });
@@ -1187,7 +1211,7 @@ const VK = (() => {
       $$('.vb-o .opt').forEach(b => b.onclick = () => pick(b));
       $('#gnext').onclick = () => { i++; show() };
       document.onkeydown = e => { if (e.target.closest && e.target.closest('input,textarea')) return;
-        const d = '1234'.indexOf(e.key); if (d >= 0 && step < 3) { const b = $$(`.opt[data-st="${step}"]`)[d]; if (b) b.click() } else if (e.key === 'Enter' && step === 3) $('#gnext').click() };
+        const d = '1234'.indexOf(e.key); if (d >= 0 && step < 3) { const b = $$(`.opt[data-st="${step}"]`)[d]; if (b) b.click() } else if (e.key === 'Enter' && step === 3) { const nx = $('#gnext'); if (nx) { e.preventDefault(); nx.click() } } };
       scrollTo(0, 0) };
     show();
   }
@@ -1399,7 +1423,7 @@ const VK = (() => {
     const lvd = await lvLoad(L.lv);
     const nT = loadOf(L.lv).test, nF = j.fix && j.fix.length ? 2 : 0, nQ = Math.ceil((nT - nF) * .6), items = [...pick((j.fix || []).map((_, i) => 'f' + i), nF), ...pick(j.quiz.map((_, i) => 'q' + i), nQ), ...pick(j.gaps.map((_, i) => 'g' + i), nT - nF - nQ)];
     const qs = shuf(items).map(it => itemQ(key, j, it, lvd)).filter(Boolean);
-    runQuiz({ title: 'Тест · урок ' + kLabel(key), back: 'vk-' + key + '~test', qs, pid: 'vq' + key, pass: PASS, onEnd: () => runLessonTest(key) });
+    if (location.hash !== '#vk-' + key + '-test') return; runQuiz({ title: 'Тест · урок ' + kLabel(key), back: 'vk-' + key + '~test', qs, pid: 'vq' + key, pass: PASS, onEnd: () => runLessonTest(key) });
   }
   async function poolFor(keys, n, kinds) {
     const out = [];
@@ -1407,7 +1431,7 @@ const VK = (() => {
     return out;
   }
   async function runBlock(lv, b) {
-    loading('Пип собирает контрольную…');
+    loading('Пип собирает контрольную…'); const h0 = location.hash;
     const GB = lv === 'GR' ? ['грамматика ' + b, grOf(b).map(L => L.key)] : null;
     const ls = GB ? GB[1].filter(k => BYKEY[k] && BYKEY[k].has) : lessonsOf(lv).slice((b - 1) * BLOCK, b * BLOCK).map(L => L.key);
     let pool; try { pool = await poolFor(ls, 15, lv === 'GR' ? 'qgfs' : 'qgvs') } catch (e) { return fail() }
@@ -1416,16 +1440,16 @@ const VK = (() => {
     const keys = Object.keys(by); const per = Math.ceil(15 / Math.max(1, keys.length)); let sel = [];
     keys.forEach(k => { const its = by[k]; const mix = [...pick(its.filter(x => x[0] === 'q' || x[0] === 'g' || x[0] === 'f'), Math.ceil(per * .6)), ...pick(its.filter(x => x[0] === 'v' || x[0] === 's'), per)]; sel.push(...mix.slice(0, per).map(it => [k, it])) });
     sel = shuf(sel).slice(0, 15);
-    runQuiz({ title: GB ? 'Контрольная · ' + GB[0] : `Контрольная · ${lv} блок ${b}`, back: 'vk-' + (GB ? b : lv), qs: sel.map(([k, it]) => itemQ(k, lvd[k], it, lvd)).filter(Boolean), pid: 'vb' + lv + '_' + b, pass: PASS, intro: GB ? `Вопросы по грамматике уровня ${b}: правила, пропуски, «найди ошибку» и сборка предложений.` : `Вопросы по урокам ${(b - 1) * BLOCK + 1}–${b * BLOCK}: тест, пропуски, слова и сборка предложений.`, onEnd: () => runBlock(lv, b) });
+    if (location.hash !== h0) return; runQuiz({ title: GB ? 'Контрольная · ' + GB[0] : `Контрольная · ${lv} блок ${b}`, back: 'vk-' + (GB ? b : lv), qs: sel.map(([k, it]) => itemQ(k, lvd[k], it, lvd)).filter(Boolean), pid: 'vb' + lv + '_' + b, pass: PASS, intro: GB ? `Вопросы по грамматике уровня ${b}: правила, пропуски, «найди ошибку» и сборка предложений.` : `Вопросы по урокам ${(b - 1) * BLOCK + 1}–${b * BLOCK}: тест, пропуски, слова и сборка предложений.`, onEnd: () => runBlock(lv, b) });
   }
   async function runFinal(lv) {
-    loading('Пип собирает итоговый тест…');
+    loading('Пип собирает итоговый тест…'); const h0 = location.hash;
     let lvd; try { lvd = await lvLoad(lv) } catch (e) { return fail() }
     const err = openErr(lv + '_').map(([id]) => { const d = id.indexOf('.'); return [id.slice(0, d), id.slice(d + 1)] }).filter(([k]) => lvd[k]);
     const pool = await poolFor(Object.keys(lvd), 0, lv === 'GR' ? 'qgfs' : 'qgs');
     const sel = [...pick(err, 10)]; const have = new Set(sel.map(x => x.join('.')));
     for (const x of shuf(pool)) { if (sel.length >= 30) break; if (!have.has(x.join('.'))) { sel.push(x); have.add(x.join('.')) } }
-    runQuiz({ title: `Итоговый тест · ${lvName(lv)}`, back: 'vk-' + lv, qs: shuf(sel).map(([k, it]) => itemQ(k, lvd[k], it, lvd)).filter(Boolean), pid: 'vf' + lv, pass: PASS_FINAL, intro: 'Вопросы по всему уровню. Сначала то, где ты ошибался.', onEnd: () => runFinal(lv) });
+    if (location.hash !== h0) return; runQuiz({ title: `Итоговый тест · ${lvName(lv)}`, back: 'vk-' + lv, qs: shuf(sel).map(([k, it]) => itemQ(k, lvd[k], it, lvd)).filter(Boolean), pid: 'vf' + lv, pass: PASS_FINAL, intro: 'Вопросы по всему уровню. Сначала то, где ты ошибался.', onEnd: () => runFinal(lv) });
   }
   async function viewErrors(key) {
     const errs = openErr(key ? key + '.' : '');
@@ -1439,7 +1463,7 @@ const VK = (() => {
   async function runGame(key, gk) {
     const L = BYKEY[key], G = GAMES.find(g => g.k === gk); if (!L || !L.has || !G) return viewLesson(key);
     let j, lvd; try { lvd = await lvLoad(L.lv); j = lvd[key] } catch (e) { return fail() }
-    if (!j || !G.need(j)) return viewLesson(key, 'games');
+    if (location.hash !== '#vk-' + key + '-g-' + gk) return; if (!j || !G.need(j)) return viewLesson(key, 'games');
     document.onkeydown = null;
     const back = 'vk-' + key + '~games';
     $('#app').innerHTML = topbar(back, esc(G.n), `<span class="gstat" title="Серия верных ответов"><img src="img/ui_streak.webp" alt=""><span>${STREAK}</span></span>`) + `<p class="tiny muted" style="margin:0 2px 8px">Урок ${kLabel(key)} · ${esc(L.title)}</p><div id="vkg"></div>`;
@@ -1533,9 +1557,9 @@ const VK = (() => {
   function gSpeed(box, key, j, lvd, end, tick) {
     const V = j.vocab.map((v, i) => [v, i]), others = [...j.vocab, ...Object.values(lvd).flatMap(x => x.vocab || [])];
     let left = 60, s = 0, n = 0, cur = null, timer = 0, best = gameP(key, 'speed');
-    const next = () => { const [v, i] = V[Math.random() * V.length | 0]; const truth = Math.random() < .5; let ruw = v.ru; if (!truth) { const o = decoys(v, j.vocab, others, 3, 'ru'); ruw = o[Math.random() * o.length | 0] || v.ru; if (ruw === v.ru) cur = null } cur = { v, i, truth: ruw === v.ru ? true : truth, ruw }; $('#vkw1', box).textContent = v.de; $('#vkw2', box).textContent = ruw; $('#vkw1', box).parentElement.classList.remove('ok', 'no') };
+    const next = () => { if (!$('#vkw1', box)) return; const [v, i] = V[Math.random() * V.length | 0]; const truth = Math.random() < .5; let ruw = v.ru; if (!truth) { const o = decoys(v, j.vocab, others, 3, 'ru'); ruw = o[Math.random() * o.length | 0] || v.ru; if (ruw === v.ru) cur = null } cur = { v, i, truth: ruw === v.ru ? true : truth, ruw }; $('#vkw1', box).textContent = v.de; $('#vkw2', box).textContent = ruw; $('#vkw1', box).parentElement.classList.remove('ok', 'no') };
     box.innerHTML = `<div class="gcard vk-speed"><div class="row between"><span class="vk-timer" id="vkt1">60</span><span class="tiny muted">${best && best.t ? 'рекорд ' + best.s : 'отвечай быстро'}</span><span class="vk-score" id="vksc">0</span></div><div class="vk-pair"><div class="gword" id="vkw1" lang="de">…</div><div class="vk-eq">=</div><div class="gword sm" id="vkw2">…</div></div><div class="btns"><button class="btn vk-no" id="vkno">${SV_X}Неверно <kbd>←</kbd></button><button class="btn go" id="vkyes">${SV_CHK}Верно <kbd>→</kbd></button></div></div><p class="tiny muted" style="text-align:center;margin-top:10px">Ошибки попадают в повтор. Время пошло сразу.</p>`;
-    const answer = yes => { if (!cur || left <= 0) return; const ok = yes === cur.truth; n++; if (ok) s++; tick(ok); mark(key + '.v' + cur.i, ok); $('#vksc', box).textContent = s; const pe = $('#vkw1', box).parentElement; pe.classList.add(ok ? 'ok' : 'no'); setTimeout(next, ok ? 120 : 650) };
+    const answer = yes => { if (!cur || left <= 0) return; const ok = yes === cur.truth; n++; if (ok) s++; tick(ok); mark(key + '.v' + cur.i, ok); $('#vksc', box).textContent = s; const pe = $('#vkw1', box).parentElement; pe.classList.add(ok ? 'ok' : 'no'); cur = null; setTimeout(next, ok ? 120 : 650) };
     $('#vkyes', box).onclick = () => answer(true); $('#vkno', box).onclick = () => answer(false);
     document.onkeydown = e => { if (e.key === 'ArrowRight') answer(true); else if (e.key === 'ArrowLeft') answer(false) };
     next();
@@ -1849,7 +1873,7 @@ const VK = (() => {
   let WCI = null, WCIP = null; const WCD = {};
   const wcIdx = () => WCIP || (WCIP = gz('vk/wc.wasm').then(j => WCI = j).catch(e => { WCIP = null; throw e }));
   /* 03.12 готовые ассоциации к словам (по уровню), своя важнее */
-  const MNS = {}, mnsLoad = lv => fetch('data/wc_mn_' + lv + '.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => MNS[lv] = j || {});
+  const MNS = {}, mnsLoad = lv => (lv !== 'A0' ? Promise.resolve(null) : fetch('data/wc_mn_' + lv + '.json')).then(r => r && r.ok ? r.json() : {}).catch(() => ({})).then(j => MNS[lv] = j || {});
   const wcDeck = lv => WCD[lv] || (WCD[lv] = Promise.all([gz('vk/wc_' + lv + '.wasm'), MNS[lv] ? 0 : mnsLoad(lv)]).then(([a]) => a.map(r => ({ lv, n: r[0], de: r[1], pl: r[2], pos: r[3], ru: r[4], ex: r[5], exru: r[6], forms: r[7], t: r[8], les: r[9] || [], fr: r[10] || 99999 }))).catch(e => { delete WCD[lv]; throw e }));
   const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
   const wid = w => 'vc' + w.lv + '.' + w.n;
@@ -2160,7 +2184,7 @@ const VK = (() => {
       ${w.ex ? `<div class="vk-wse"><div lang="de">${exDe(w)} <button class="vk-say sm" type="button" data-sx aria-label="Озвучить пример"><img src="img/ui_say.webp" alt=""></button></div><div class="muted">${exRu(w)}</div></div>` : ''}
       ${w.les && w.les.length ? `<div class="vk-wsl"><b>В видеоуроках:</b> ${w.les.slice(0, 8).map(k => `<a href="#vk-${k}">${kLabel(k)}</a>`).join(', ')}</div>` : ''}
       ${yt ? `<a class="btn small" href="${yt}" target="_blank" rel="noopener">Слово в видео на YouTube</a>` : ''}</div></div>`);
-    const close = () => { ov.remove(); document.removeEventListener('keydown', esc_) }, esc_ = e => { if (e.key === 'Escape') { e.stopPropagation(); close() } };
+    const close = () => { ov.remove(); document.removeEventListener('keydown', esc_, true) }, esc_ = e => { if (e.key === 'Escape') { e.stopPropagation(); close() } };
     ov.onclick = e => { if (e.target === ov || e.target.closest('.vk-wsx') || e.target.closest('a')) close() };
     $$('[data-sw]', ov).forEach(b => b.onclick = () => sayWord(w.de)); $$('[data-sx]', ov).forEach(b => b.onclick = () => sayWord(w.ex));
     document.addEventListener('keydown', esc_, true); document.body.append(ov) }
@@ -2298,7 +2322,7 @@ const VK = (() => {
       it.seen = true;
       if (ok && it.need <= 0) doneL.push(it);
       else { if (ok) it.mc = false; q.splice(Math.min(q.length, ok ? FC_GAP_OK : FC_GAP_NO), 0, it) }
-      const undo = r && o.rate ? o.rate(it.w, r) : null; hist.push({ snap, undo });
+      const undo = r && o.rate ? o.rate(it.w, r) : null; hist.push({ snap, undo, ok });
       if (ok) goalAdd();
       if (++since >= FC_PAIRS && q.length > 1) { since = 0; pairs = true }
       logE('card', { w: it.w.lv ? it.w.lv + '.' + it.w.n : String(it.w.de).slice(0, 40), ok: ok ? 1 : 0, mc: wasMc ? 1 : 0, f: it.f, d: it.dir });
@@ -2324,7 +2348,7 @@ const VK = (() => {
       cd.classList.remove('drag', 'lean-ok', 'lean-no'); cd.classList.add('out', ok ? 'lean-ok' : 'lean-no'); const t = $('.fc-tag', cd); t.textContent = ok ? 'Знаю' : cd._rev ? 'Дальше' : 'Не знаю'; t.style.opacity = 1;
       const dir = cd._rev && from ? Math.sign(from) : ok ? 1 : -1; cd.style.transform = `translateX(${dir * (innerWidth + 160)}px) rotate(${dir * 16}deg)`; card = null; setTimeout(() => cd.remove(), reduce ? 0 : 260); show(); setTimeout(() => { busy = false }, reduce ? 0 : 110) }
     function undo() { if (busy || !hist.length) return; stage.innerHTML = ''; card = null; pairs = false; const h = hist.pop(); if (h.undo) h.undo(); q = h.snap.q; doneL = h.snap.done;
-      const g = goalGet(); if (g.n > 0) { g.n--; LS.set('dv_goal', JSON.stringify(g)) } show(true) }
+      const g = goalGet(); if (h.ok && g.n > 0) { g.n--; LS.set('dv_goal', JSON.stringify(g)) } show(true) }
     function finish() { card = null; ctl.hidden = hint.hidden = true;
       const okL = doneL.filter(x => !x.f).map(x => x.w), hard = doneL.filter(x => x.f).sort((a, b) => b.f - a.f), hardL = hard.map(x => x.w);
       const end = o.end(okL, hardL, () => { q = shuf(hardL).map(w => mk(w, true)); N = q.length; doneL = []; hist = []; show() }); stage.innerHTML = ''; stage.append(end) }
@@ -2379,7 +2403,7 @@ const VK = (() => {
       const up = e => { if (!drag || drag.id !== e.pointerId) return; const dy = drag.dy; drag = null; c.classList.remove('drag');
         if (Math.abs(dy) > Math.min(80, c.offsetHeight * .3)) put(dy < 0); else { if (Math.abs(dy) < 8 && e.type === 'pointerup') c.classList.toggle('open'); c.style.transform = ''; c.classList.remove('lean-ok', 'lean-no'); $('.fc-tag', c).style.opacity = 0 } };
       c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up) }
-    function put(toLearn) { if (i >= cand.length) return; const w = cand[i], id = wid(w), prev = P[id] ? Object.assign({}, P[id]) : null;
+    function put(toLearn) { if (i >= cand.length || $('.vk-pkc.out', S)) return; const w = cand[i], id = wid(w), prev = P[id] ? Object.assign({}, P[id]) : null;
       if (toLearn) learn.push(w); else { known++; save(id, { done: 1, s: ivBox(14), t: today() + 14, iv: 14, e: 2.5, lp: 0, k: 1 }) }
       hist.push({ toLearn, id, prev }); logE('pick', { w: w.lv + '.' + w.n, l: toLearn ? 1 : 0 });
       const c = $('.vk-pkc', S); if (c) { c.classList.add('out', toLearn ? 'lean-ok' : 'lean-no'); c.style.transform = `translateY(${toLearn ? -260 : 260}px) scale(.6)` }
@@ -2446,7 +2470,7 @@ const VK = (() => {
         logE('gap', { w: w.lv + '.' + w.n, ok: ok ? 1 : 0 });
         nx.hidden = false; $('button', nx).onclick = next; if (ok) tm = setTimeout(() => { if (location.hash === '#vk-w-gap' && $('.vk-gapw') === box) next() }, 2200) };
       $$('.vk-gopts .opt', box).forEach(b => b.onclick = () => pick(+b.dataset.j));
-      document.onkeydown = e => { if (e.target.closest && e.target.closest('input,textarea')) return; const j = '1234'.indexOf(e.key); if (j >= 0 && j < opts.length) pick(j); else if (e.key === 'Enter' && done) next() };
+      document.onkeydown = e => { if (location.hash !== '#vk-w-gap' || !box.isConnected) { document.onkeydown = null; return } if (e.target.closest && e.target.closest('input,textarea')) return; const j = '1234'.indexOf(e.key); if (j >= 0 && j < opts.length) pick(j); else if (e.key === 'Enter' && done) next() };
       scrollTo(0, 0) };
     const finish = () => { document.onkeydown = null;
       $('#app').innerHTML = head + `<div class="start done"><img src="img/${okN === qs.length ? 'pip_fire' : 'pip_happy'}.webp" alt=""><h2>${okN} из ${qs.length} верно</h2>
@@ -2464,7 +2488,7 @@ const VK = (() => {
   async function runListen() {
     let src; try { await wcIdx(); await wimgLoad(); src = await wcMine() } catch (e) { return fail() }
     const H = '#vk-w-listen'; if (location.hash !== H) return;
-    const L = shuf(src.words.filter(w => w.ex)).slice(0, 20); let k = 0, on = false, run = 0;
+    const L = shuf(src.words.filter(w => w.ex)).slice(0, 20); let k = 0, on = false, run = 0; if (!L.length) { $('#app').innerHTML = topbar('vk-w', 'Слушать') + '<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>Пока мало слов</h2><p class="muted">Пройди пару кругов карточек, и здесь появятся слова с примерами.</p><div class="btns"><a class="btn primary" href="#vk-w">К карточкам</a></div></div>'; return }
     $('#app').innerHTML = topbar('vk-w', 'Слушать') + `<div class="vk-lsw"><div class="vk-gpt"><span class="n"></span><div class="bar thin"><i></i></div></div><div class="vk-lsc"></div>
       <div class="vk-lsk"><button class="iconbtn" type="button" data-p aria-label="Назад">${IC.back}</button><button class="vk-lsp" type="button" data-play aria-label="Слушать"></button><button class="iconbtn vk-lsn" type="button" data-n aria-label="Дальше">${IC.back}</button></div>
       <p class="vk-lsh">${esc(src.label)} · ${L.length} ${ru(L.length, 'слово', 'слова', 'слов')}. Можно убрать телефон и просто слушать.</p></div>`;
@@ -2482,7 +2506,7 @@ const VK = (() => {
     bp.onclick = () => play(!on);
     $('[data-n]', box).onclick = () => { k = (k + 1) % L.length; play(on) };
     $('[data-p]', box).onclick = () => { k = (k - 1 + L.length) % L.length; play(on) };
-    document.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); bp.click() } else if (e.key === 'ArrowRight') $('[data-n]', box).click(); else if (e.key === 'ArrowLeft') $('[data-p]', box).click() };
+    document.onkeydown = e => { if (location.hash !== H || !box.isConnected) { document.onkeydown = null; return } if (e.target.closest && e.target.closest('input,textarea')) return; if (e.key === ' ') { e.preventDefault(); bp.click() } else if (e.key === 'ArrowRight') $('[data-n]', box).click(); else if (e.key === 'ArrowLeft') $('[data-p]', box).click() };
     addEventListener('hashchange', function off() { if (location.hash !== H) { on = false; run++; try { AU.el && AU.el.pause() } catch (e) { } removeEventListener('hashchange', off) } });
     paint(); scrollTo(0, 0);
   }
@@ -3281,6 +3305,8 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 /* 03.12: «Слушать в дороге» пока скрыто */#app a.item[href="#vk-w-radio"]{display:none!important}
 /* 03.12: уроки уровня змейкой: блоки по очереди слева направо и справа налево, дорожка за кружками и переход между блоками; на закрытых уроках номер вместо замка */
 #app .aerr-ru{margin:-4px 0 10px;text-align:center;font-size:15px;color:#8a8170}
+/* 05.12 аудит: зона нажатия у маленьких кнопок, перенос длинных слов */
+#app .vk-say.sm{position:relative}#app .vk-say.sm::after,#app .vk-inf::after{content:"";position:absolute;inset:-6px}#app .vk-rdw,#app .vk-gs{overflow-wrap:anywhere}#app .vk-say.sm{min-width:36px;height:36px}#app .vk-inf{min-width:36px;min-height:36px}#app .pbtn,#app .vk-t{min-height:36px}#app .gtile{overflow-wrap:break-word}@media(max-width:340px){#app .vk-road .vk-mc.vk-mc{width:42px;height:38px;box-shadow:0 5px 0 var(--d)}#app .ttl{font-size:.92em}}body:has(#vkret) #app::after{content:"";display:block;height:64px}
 /* 04.12: игра «Неправильные глаголы» */
 #app .vb-intro{display:flex;gap:14px;align-items:center;background:var(--panel);border-radius:20px;box-shadow:inset 0 0 0 2px var(--line);padding:14px 16px}#app .vb-intro img{width:76px;height:76px;flex:none}#app .vb-intro p{margin:0 0 6px;line-height:1.4}#app .vb-intro p:last-child{margin:0;font-size:14px}
 #app .vb-lvs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0 12px}#app .vb-lv{border:0;border-radius:999px;padding:8px 4px;font:inherit;font-weight:750;font-size:14px;white-space:nowrap;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);color:inherit;cursor:pointer}#app .vb-lv span{color:var(--muted);font-weight:600;margin-left:2px}#app .vb-lv.on{background:var(--text);color:var(--panel);box-shadow:none}#app .vb-lv.on span{color:inherit;opacity:.7}
@@ -3406,8 +3432,8 @@ body.vk-ls-on{overflow:hidden}
   async function accPull(n) { const t = accTok(n); if (!t) return -1; const r = await accRpc('nick_load', { p_nick: n, p_token: t }); if (r.error === 'auth') { LS.del(accTokK(n)); return -1 } if (r.error) return 0;
     const ch = accMerge(n, r.data && r.data.keys); if (n === NICK) { P = store.get(); W = wstore.get() } return ch }
   async function accPush(keep) { if (!ACC.on || !NICK) return; const t = accTok(NICK); if (!t) return; if (ACC.busy) { ACC.again = true; return } ACC.busy = true;
-    try { const body = { p_nick: NICK, p_token: t, p_data: { v: 1, at: Date.now(), keys: accCollect(NICK) } }; if (keep && JSON.stringify(body).length > 60000) keep = false;
-      const r = await accRpc('nick_save', body, keep); if (r.error === 'auth') LS.del(accTokK(NICK)) } finally { ACC.busy = false; if (ACC.again) { ACC.again = false; accSoon() } } }
+    try { const body = { p_nick: NICK, p_token: t, p_data: { v: 1, at: Date.now(), keys: accCollect(NICK) } }; if (keep && new Blob([JSON.stringify(body)]).size > 60000) keep = false;
+      const r = await accRpc('nick_save', body, keep); if (r.error === 'auth') LS.del(accTokK(NICK)); else if (r.error && !keep) { clearTimeout(ACC.t); ACC.t = setTimeout(accPush, 20000) } } finally { ACC.busy = false; if (ACC.again) { ACC.again = false; accSoon() } } }
   const accSoon = () => { clearTimeout(ACC.t); ACC.t = setTimeout(accPush, 2500) };
   const ERRS = { taken: 'Этот ник уже занят. Придумай другой или войди, если он твой.', no_nick: 'Такого ника нет. Нажми «Создать профиль».', wrong: 'Неверный пароль.', locked: 'Слишком много попыток. Подожди 10 минут.', bad_nick: 'Ник только латиницей: от 2 до 20 символов, буквы a–z, цифры, _ или -', bad_pass: 'Пароль: от 4 символов.', net: 'Нет связи с сервером. Проверь интернет и попробуй ещё раз.' };
   async function accEnter(n, pass, create) {
@@ -3436,7 +3462,7 @@ body.vk-ls-on{overflow:hidden}
       const r = await accEnter(inp.value.trim(), pw.value, create); b1.disabled = b2.disabled = false; if (!r.ok) { err.textContent = r.msg; return } err.textContent = ''; location.hash = ''; route() };
     $('#nf').onsubmit = e => { e.preventDefault(); go(!!cl) }; b2.onclick = () => go(!cl);
     $$('.who .btn', $('#app')).forEach(b => b.onclick = async () => { const n = b.dataset.n;
-      if (accTok(n)) { const s = await ACC.signIn0(n); if (s && s.ok === false) { err.textContent = s.msg; return } await accPull(n); P = store.get(); W = wstore.get(); location.hash = ''; route(); return }
+      if (accTok(n)) { const s = await ACC.signIn0(n); if (s && s.ok === false) { err.textContent = s.msg; return } await accPull(n); P = store.get(); W = wstore.get(); location.hash = ''; route(); setTimeout(obMaybe, 400); return }
       ACC.claim = n; accViewNick() });
   }
   /* ---------- первый запуск (03.12): как настройка iPhone. Привет → цель → уровень → слов в день → профиль → короткий тур → готово.
@@ -3447,23 +3473,36 @@ body.vk-ls-on{overflow:hidden}
   const OB_GOALS = [['exam', 'Сдать экзамен', 'telc, Goethe, ÖSD'], ['work', 'Работа', 'Профессия и общение с коллегами'], ['citizen', 'Гражданство', 'Einbürgerungstest'], ['life', 'Жизнь в Германии', 'Магазин, врач, документы'], ['self', 'Для себя', 'Фильмы, поездки, интерес к языку']];
   const OB_LV = [['A0', 'С нуля'], ['A1', 'Начальный'], ['A2', 'Базовый'], ['B1', 'Средний'], ['B2', 'Выше среднего'], ['C1', 'Продвинутый']];
   const OB_N = [[5, 'Спокойно', '5 слов, около 3 минут'], [10, 'Обычно', '10 слов, около 5 минут'], [20, 'Интенсивно', '20 слов, около 10 минут']];
-  const OB_TOUR = [['img/ic_pipdict.webp', 'Слова каждый день', 'Карточки от A0 до C1. Пип сам помнит, какие слова пора повторить'], ['img/lvl_vk.webp', 'Видеоуроки', 'Курс с нуля до C1, после каждого урока короткий тест'], ['img/ui_news.webp', 'Новости на немецком', 'Каждый день свежие новости под твой уровень. Незнакомое слово Пип переведёт и сохранит в «Мои слова»']];
+  const OB_TOUR = [['img/ic_pipdict.webp', 'Слова каждый день', 'Карточки от A0 до C1. Пип сам помнит, какие слова пора повторить'], ['img/lvl_vk.webp', 'Видеоуроки', 'Курс с нуля до C1, после каждого урока короткий тест'], ['img/ui_news.webp', 'Новости на немецком', 'Каждую неделю свежий выпуск под твой уровень. Незнакомое слово Пип переведёт и сохранит в «Мои слова»']];
   const OB_ST = ['hi', 'goal', 'lv', 'n', 'acc', 't0', 't1', 't2', 'done'];
   const OB_CHK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const OB_BACK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-  function obOpen() { OB.i = 0; OB.login = false; document.body.classList.add('vk-ob-on'); obView(1) }
+  function obOpen() { OB.i = 0; OB.login = false; OB.ex = false; document.body.classList.add('vk-ob-on'); obView(1) }
+  const obKey = () => 'dvonb:' + nkey(NICK);
+  function obMaybe() {
+    try {
+      if (!NICK || $('#vk-ob') || location.hash.slice(1) !== '' || LS.get(obKey()) === '1') return;
+      /* проходил до появления отметки: профиль создан через настройку на этом устройстве */
+      if (LS.get('dv_onb') === '1' && LS.get('dv_goaln') && nicks().length <= 1) { LS.set(obKey(), '1'); return }
+      const lv = LS.get('vkwclv:' + nkey(NICK)) || ''; OB.lv = OB_LV.some(x => x[0] === lv) ? lv : ''; OB.n = GOAL || 10; OB.goal = '';
+      OB.ex = true; OB.login = false; OB.i = OB_ST.indexOf('goal'); document.body.classList.add('vk-ob-on'); obView(1);
+    } catch (e) { }
+  }
   function obGo(d) {
     let i = OB.i + d;
     if (d > 0 && OB_ST[OB.i] === 'hi' && OB.login) i = OB_ST.indexOf('acc');
     if (d < 0 && OB_ST[OB.i] === 'acc' && OB.login) i = 0;
+    if (OB.ex && d > 0 && OB_ST[OB.i] === 'n') { obApply(); i = OB_ST.indexOf('t0') }
+    if (OB.ex && d < 0 && OB_ST[OB.i] === 'goal') return;
     OB.i = Math.max(0, Math.min(OB_ST.length - 1, i)); obView(d);
   }
   function obDone() {
     LS.set('dv_onb', '1'); clearInterval(OB.hi); document.body.classList.remove('vk-ob-on'); const ob = $('#vk-ob'); if (ob) ob.remove();
-    location.hash = ''; route();
+    OB.ex = false; location.hash = ''; route(); setTimeout(obMaybe, 400);
   }
   function obApply() {
     if (!NICK) return;
+    LS.set(obKey(), '1');
     if (OB.lv) LS.set('vkwclv:' + nkey(NICK), OB.lv);
     LS.set('dv_goaln', String(OB.n)); try { GOAL = OB.n } catch (e) { }
     try { logE('onb', { goal: OB.goal, lv: OB.lv, n: OB.n }) } catch (e) { }
@@ -3475,7 +3514,7 @@ body.vk-ls-on{overflow:hidden}
     const k = OB_ST[OB.i]; clearInterval(OB.hi);
     let ob = $('#vk-ob'); if (!ob) { ob = mkEl('<div id="vk-ob" role="dialog" aria-modal="true" aria-label="Настройка"></div>'); document.body.append(ob) }
     const setup = ['goal', 'lv', 'n', 'acc'].indexOf(k), tour = ['t0', 't1', 't2'].indexOf(k);
-    const top = `<div class="ob-top">${OB.i > 0 && k !== 'done' && !(tour >= 0 && OB.i === OB_ST.indexOf('t0')) ? `<button class="ob-back" type="button" aria-label="Назад">${OB_BACK}</button>` : '<span></span>'}${setup >= 0 && !OB.login ? `<div class="ob-bar" aria-hidden="true">${[0, 1, 2, 3].map(j => `<i class="${j <= setup ? 'on' : ''}"></i>`).join('')}</div>` : tour >= 0 ? `<div class="ob-dots" aria-hidden="true">${[0, 1, 2].map(j => `<i class="${j === tour ? 'on' : ''}"></i>`).join('')}</div>` : '<span></span>'}${tour >= 0 ? '<button class="ob-skip" type="button">Пропустить</button>' : '<span></span>'}</div>`;
+    const top = `<div class="ob-top">${OB.i > (OB.ex ? 1 : 0) && k !== 'done' && !(tour >= 0 && OB.i === OB_ST.indexOf('t0')) ? `<button class="ob-back" type="button" aria-label="Назад">${OB_BACK}</button>` : '<span></span>'}${setup >= 0 && !OB.login ? `<div class="ob-bar" aria-hidden="true">${(OB.ex ? [0, 1, 2] : [0, 1, 2, 3]).map(j => `<i class="${j <= setup ? 'on' : ''}"></i>`).join('')}</div>` : tour >= 0 ? `<div class="ob-dots" aria-hidden="true">${[0, 1, 2].map(j => `<i class="${j === tour ? 'on' : ''}"></i>`).join('')}</div>` : '<span></span>'}${tour >= 0 ? '<button class="ob-skip" type="button">Пропустить</button>' : '<span></span>'}</div>`;
     let body = '', next = 'Продолжить', alt = '', ok = true;
     if (k === 'hi') {
       body = `<div class="ob-hi"><img class="ob-pip" src="img/pip_happy.webp" alt=""><div class="ob-hello" aria-live="off"><span>${OB_HI[0]}</span></div><p class="ob-sub">Немецкий с Пипом: слова, уроки и подготовка к экзамену</p></div>`;
@@ -3532,6 +3571,8 @@ body.vk-ls-on{overflow:hidden}
   addEventListener('DOMContentLoaded', () => setTimeout(() => {
     const v0 = window.viewNick; window.viewNick = () => obNeed() ? obOpen() : v0();
     if (obNeed() && !$('#vk-ob')) obOpen();
+    else if (NICK && !(ACC.on && accTok(NICK))) obMaybe();
+    addEventListener('hashchange', () => setTimeout(obMaybe, 300));
   }, 0));
   /* ---------- игры «Значение слова», «Pflege», «Идиомы» (02.12): после ответа под каждым вариантом его перевод, под словом перевод слова.
      Переводы: data/g/<игра>_ru.json {i: {w, o: [...]}} ---------- */
@@ -3591,8 +3632,8 @@ body.vk-ls-on{overflow:hidden}
   function adEvData(k, d) { if (!d) return '';
     if (k === 'err') return `<div class="vk-ad-err">${esc(d.m || '')}${d.at ? ` <span class="muted">${esc(d.at)}</span>` : ''}${d.st ? `<pre>${esc(d.st)}</pre>` : ''}</div>`;
     if (k === 'card') return `${esc(d.w || '')} · ${d.ok ? 'знал' : 'не знал'}${d.mc ? ' (выбор)' : ''}`;
-    if (k === 'open' || k === 'reload') return d.again ? 'новая сессия после паузы' : `${d.w}×${d.h}${d.pwa ? ' · как приложение' : ''}${d.ref ? ' · с ' + esc(d.ref) : ''}`;
-    if (k === 'ex') return `верно ${d.r || 0}, ошибок ${d.w || 0}`;
+    if (k === 'open' || k === 'reload') return d.again ? 'новая сессия после паузы' : `${+d.w || 0}×${+d.h || 0}${d.pwa ? ' · как приложение' : ''}${d.ref ? ' · с ' + esc(d.ref) : ''}`;
+    if (k === 'ex') return `верно ${+d.r || 0}, ошибок ${+d.w || 0}`;
     if (k === 'login') return d.create ? 'создал профиль' : 'вошёл по паролю';
     return esc(JSON.stringify(d)).slice(0, 200) }
   async function viewAdmin() {
@@ -3646,7 +3687,7 @@ body.vk-ls-on{overflow:hidden}
     addEventListener('pagehide', () => { if (ACC.t) { clearTimeout(ACC.t); ACC.t = 0; accPush(true) } });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && ACC.t) { clearTimeout(ACC.t); ACC.t = 0; accPush(true) } });
     if (NICK && !accTok(NICK)) { ACC.claim = NICK; NICK = ''; LS.del('dv_nick'); P = {}; W = {}; if ($('#app') && $('#app').children.length) route() }   /* старый профиль без пароля: сначала пароль */
-    else if (NICK) accPull(NICK).then(ch => { if (ch > 0 && /^(|me|vk|lv-[a-z0-9]+)$/.test(location.hash.slice(1))) route() });
+    else if (NICK) accPull(NICK).then(ch => { if (ch > 0 && /^(|me|vk|lv-[a-z0-9]+)$/.test(location.hash.slice(1))) route() }).catch(() => 0).then(() => setTimeout(obMaybe, 300));
   });
 
   return { route, homeTile, afterEx, profileStats, load };
