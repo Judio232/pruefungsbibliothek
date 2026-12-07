@@ -1,0 +1,1554 @@
+{
+ "date": "2026-12-07",
+ "items": [
+  {
+   "id": "esa",
+   "topic": "Wissenschaft",
+   "ru": "ЕКА хочет к 2036 году впервые отправлять астронавтов в космос своими силами",
+   "img": "data/news/img/2026-12-07-esa.webp",
+   "alt": "Weiße Raumkapsel in einer Montagehalle, daneben Ingenieure in Schutzkleidung",
+   "src": {
+    "name": "Der Tagesspiegel",
+    "url": "https://www.tagesspiegel.de/wissen/dpa-raumfahrt-tor-zum-all-europa-will-bis-2036-selbst-astronauten-fliegen-16373657.html"
+   },
+   "lv": {
+    "A1": {
+     "t": "Europa will eigene Astronauten fliegen",
+     "x": [
+      "Die Esa ist die Raumfahrt-Agentur von Europa. Sie hat einen großen Plan.",
+      "Europa will Astronauten selbst ins All bringen. Das Ziel ist das Jahr 2036.",
+      "Heute fliegen Astronauten aus Europa mit Hilfe von den USA. Europa hat Raketen, aber keine Kapsel für Menschen.",
+      "Das Projekt ist sehr teuer. Es kostet etwa neun Milliarden Euro.",
+      "Im Dezember gibt es ein Treffen in Rom. Dort sprechen die Länder über den Plan."
+     ],
+     "v": [
+      [
+       "die Raumfahrt",
+       "космонавтика"
+      ],
+      [
+       "das All",
+       "космос"
+      ],
+      [
+       "der Plan",
+       "план"
+      ],
+      [
+       "das Ziel",
+       "цель"
+      ],
+      [
+       "die Hilfe",
+       "помощь"
+      ],
+      [
+       "die Kapsel",
+       "капсула"
+      ],
+      [
+       "teuer",
+       "дорогой"
+      ],
+      [
+       "das Treffen",
+       "встреча"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Europa will im Jahr 2036 selbst Astronauten ins All bringen",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Europa hat schon eine Kapsel für Menschen",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Das Treffen im Dezember ist in Paris",
+       "a": false
+      }
+     ]
+    },
+    "A2": {
+     "t": "Esa plant eigene Flüge mit Astronauten",
+     "x": [
+      "Die europäische Raumfahrt-Agentur Esa hat einen neuen Plan vorgestellt. In zehn Jahren will Europa zum ersten Mal selbst Astronauten ins All fliegen.",
+      "Esa-Direktor Daniel Neuenschwander hat gesagt, dass das Ziel 2036 ist. Dann soll ein Europäer oder eine Europäerin von europäischem Boden starten.",
+      "Bis jetzt fliegen europäische Astronauten nur mit Hilfe der NASA aus den USA. Europa hat zwar Raketen wie die Ariane 6, aber sie dürfen keine Menschen transportieren. Außerdem fehlt eine eigene Raumkapsel.",
+      "Das Projekt kostet viel Geld: etwa neun Milliarden Euro. Zuerst will die Esa 260 Millionen Euro aus anderen Projekten nehmen.",
+      "Das Thema ist wichtig, weil es die Raumstation ISS im Jahr 2036 nicht mehr geben soll. Am 15. Dezember treffen sich die Länder in Rom."
+     ],
+     "v": [
+      [
+       "vorstellen",
+       "представлять"
+      ],
+      [
+       "zum ersten Mal",
+       "впервые"
+      ],
+      [
+       "der Boden",
+       "земля, почва"
+      ],
+      [
+       "transportieren",
+       "перевозить"
+      ],
+      [
+       "außerdem",
+       "кроме того"
+      ],
+      [
+       "fehlen",
+       "не хватать"
+      ],
+      [
+       "die Raumstation",
+       "космическая станция"
+      ],
+      [
+       "sich treffen",
+       "встречаться"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Die Esa will in zehn Jahren selbst Astronauten fliegen",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Die Ariane 6 darf schon Menschen ins All bringen",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Das Projekt kostet etwa neun Milliarden Euro",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Die ISS soll es 2036 noch geben",
+       "a": false
+      }
+     ]
+    },
+    "B1": {
+     "t": "Europa will bis 2036 selbst Astronauten ins All schicken",
+     "x": [
+      "Die Europäische Weltraumorganisation Esa will innerhalb von zehn Jahren erstmals eigenständig Astronauten ins All bringen. Esa-Direktor Daniel Neuenschwander nannte als Ziel das Jahr 2036: Dann soll eine Europäerin oder ein Europäer von europäischem Territorium aus starten.",
+      "Bisher werden europäische Astronautinnen und Astronauten nur mit Hilfe der US-Raumfahrtbehörde NASA ins All gebracht. Zwar besitzt Europa einen eigenen Weltraumbahnhof in Kourou in Französisch-Guayana sowie die Raketen Vega C und Ariane 6. Diese sind jedoch nicht für bemannte Flüge zugelassen.",
+      "Was noch fehlt, ist vor allem eine eigene Raumkapsel. Auch die Rakete und die Technik am Boden müssten angepasst werden.",
+      "Nach Angaben der Esa werden dafür bis 2036 rund neun Milliarden Euro benötigt. Zunächst sollen 260 Millionen Euro aus anderen Programmen umverteilt werden. Vorbereitet wird das bei einem Ministertreffen in Rom am 15. Dezember; endgültige Entscheidungen fallen erst in zwei Jahren.",
+      "Der Zeitpunkt ist kein Zufall: Die Internationale Raumstation ISS soll 2036 nicht mehr existieren. Die Esa hat bereits Absichtserklärungen mit Firmen unterzeichnet."
+     ],
+     "v": [
+      [
+       "eigenständig",
+       "самостоятельно"
+      ],
+      [
+       "der Weltraumbahnhof",
+       "космодром"
+      ],
+      [
+       "bemannt",
+       "пилотируемый"
+      ],
+      [
+       "zulassen",
+       "допускать, разрешать"
+      ],
+      [
+       "anpassen",
+       "приспосабливать"
+      ],
+      [
+       "benötigen",
+       "нуждаться"
+      ],
+      [
+       "umverteilen",
+       "перераспределять"
+      ],
+      [
+       "die Entscheidung",
+       "решение"
+      ],
+      [
+       "die Absichtserklärung",
+       "декларация о намерениях"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Warum kann Europa bisher keine Astronauten selbst ins All bringen?",
+       "o": [
+        "Es gibt keinen europäischen Weltraumbahnhof",
+        "Es fehlt vor allem eine eigene Raumkapsel",
+        "Die NASA hat es verboten"
+       ],
+       "c": 1
+      },
+      {
+       "k": "mc",
+       "q": "Was passiert am 15. Dezember in Rom?",
+       "o": [
+        "Die Esa startet die erste Rakete",
+        "Ein Ministertreffen bereitet das Projekt vor",
+        "Die endgültige Entscheidung fällt"
+       ],
+       "c": 1
+      },
+      {
+       "k": "rf",
+       "s": "Der europäische Weltraumbahnhof liegt in Französisch-Guayana",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Die Esa hat noch mit keiner Firma gesprochen",
+       "a": false
+      }
+     ]
+    },
+    "B2": {
+     "t": "Raumfahrt: Europa strebt bis 2036 nach eigenem Zugang zum All für Menschen",
+     "x": [
+      "Die Europäische Weltraumorganisation Esa will ihre Abhängigkeit von amerikanischen Partnern in der bemannten Raumfahrt beenden. Ziel sei es, im Jahr 2036 eine Europäerin oder einen Europäer von europäischem Territorium aus ins All fliegen zu sehen, erklärte Esa-Direktor Daniel Neuenschwander.",
+      "Bislang ist Europa beim Transport seiner Astronautinnen und Astronauten auf die NASA angewiesen. Zwar verfügt der Kontinent mit Kourou in Französisch-Guayana über einen eigenen Weltraumbahnhof und mit Vega C und Ariane 6 über eigene Trägerraketen; für bemannte Flüge sind diese jedoch nicht zugelassen. Es fehlt vor allem an einer Raumkapsel, zudem müssten Rakete und Bodensegment angepasst werden.",
+      "Die Finanzierung stellt eine erhebliche Hürde dar. Nach Esa-Angaben werden für den Raumtransport bis 2036 rund neun Milliarden Euro benötigt. In einem ersten Schritt sollen 260 Millionen Euro aus anderen Töpfen umgewidmet werden. Bei der Ministerratstagung am 15. Dezember in Rom sollen Vorbereitungen getroffen werden, die endgültigen Finanz- und Programmentscheidungen stehen allerdings erst in zwei Jahren an.",
+      "Hinzu kommt ein absehbares Ende: Die Internationale Raumstation ISS soll 2036 nicht mehr existieren. Die Esa hat deshalb bereits Absichtserklärungen mit Unternehmen unterzeichnet.",
+      "Befürworter sehen in dem Vorhaben einen Schritt zu mehr strategischer Unabhängigkeit Europas. Ob die Mitgliedsstaaten bereit sind, die nötigen Milliarden aufzubringen, bleibt jedoch offen – zumal die Mittel teilweise aus bestehenden Programmen stammen sollen."
+     ],
+     "v": [
+      [
+       "die Abhängigkeit",
+       "зависимость"
+      ],
+      [
+       "angewiesen sein auf",
+       "зависеть от"
+      ],
+      [
+       "verfügen über",
+       "располагать"
+      ],
+      [
+       "die Trägerrakete",
+       "ракета-носитель"
+      ],
+      [
+       "die Hürde",
+       "препятствие"
+      ],
+      [
+       "umwidmen",
+       "перенаправлять (средства)"
+      ],
+      [
+       "absehbar",
+       "предсказуемый"
+      ],
+      [
+       "der Befürworter",
+       "сторонник"
+      ],
+      [
+       "aufbringen",
+       "изыскать (деньги)"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Was fehlt Europa laut Text vor allem für bemannte Flüge?",
+       "o": [
+        "Ein Weltraumbahnhof",
+        "Eine eigene Raumkapsel",
+        "Ausgebildete Astronauten"
+       ],
+       "c": 1
+      },
+      {
+       "k": "mc",
+       "q": "Wann sollen die endgültigen Entscheidungen über Geld und Programm fallen?",
+       "o": [
+        "Am 15. Dezember in Rom",
+        "Im Jahr 2036",
+        "In zwei Jahren"
+       ],
+       "c": 2
+      },
+      {
+       "k": "mc",
+       "q": "Warum ist das Jahr 2036 auch wegen der ISS wichtig?",
+       "o": [
+        "Die ISS soll dann nicht mehr existieren",
+        "Die ISS wird dann an die Esa verkauft",
+        "Die ISS wird dann vergrößert"
+       ],
+       "c": 0
+      },
+      {
+       "k": "rf",
+       "s": "Die gesamten neun Milliarden Euro sind bereits beschlossen",
+       "a": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "mercedes",
+   "topic": "Wirtschaft",
+   "ru": "Mercedes-Benz сохранит все заводы в Германии, сотрудники будут работать дольше",
+   "img": "data/news/img/2026-12-07-mercedes-foto.webp",
+   "alt": "Werkshalle von Mercedes-Benz in Sindelfingen mit Straße davor",
+   "credit": {
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz-Werk_Sindelfingen_IMG_3908.jpg"
+   },
+   "src": {
+    "name": "Der Tagesspiegel",
+    "url": "https://www.tagesspiegel.de/wirtschaft/dpa-einigung-nach-arbeitskosten-streit-mercedes-benz-will-alle-werke-in-deutschland-erhalten-16373211.html"
+   },
+   "lv": {
+    "A1": {
+     "t": "Mercedes schließt keine Werke",
+     "x": [
+      "Mercedes-Benz ist eine große Autofirma. Sie hat viele Werke in Deutschland.",
+      "Die Firma verkauft weniger Autos. Sie wollte vielleicht Werke schließen.",
+      "Jetzt gibt es eine Einigung. Alle Werke in Deutschland bleiben.",
+      "Aber die Mitarbeiter arbeiten mehr. Sie arbeiten jede Woche 2,5 Stunden länger. Sie bekommen dafür kein extra Geld.",
+      "Mercedes will über 7 Milliarden Euro in die Werke investieren. Das ist viel Geld."
+     ],
+     "v": [
+      [
+       "die Autofirma",
+       "автомобильная компания"
+      ],
+      [
+       "das Werk",
+       "завод"
+      ],
+      [
+       "verkaufen",
+       "продавать"
+      ],
+      [
+       "schließen",
+       "закрывать"
+      ],
+      [
+       "die Einigung",
+       "соглашение"
+      ],
+      [
+       "bleiben",
+       "оставаться"
+      ],
+      [
+       "der Mitarbeiter",
+       "сотрудник"
+      ],
+      [
+       "länger",
+       "дольше"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Alle Mercedes-Werke in Deutschland bleiben",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Die Mitarbeiter arbeiten jede Woche weniger",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Für die zusätzliche Arbeit gibt es kein extra Geld",
+       "a": true
+      }
+     ]
+    },
+    "A2": {
+     "t": "Einigung bei Mercedes: Werke bleiben, Arbeit wird länger",
+     "x": [
+      "Der Autohersteller Mercedes-Benz hat sich mit dem Betriebsrat und der Gewerkschaft IG Metall geeinigt. Das hat die IG Metall am Samstag mitgeteilt.",
+      "Die gute Nachricht für die Mitarbeiter: Alle Werke in Deutschland bleiben offen. Vorher hat Mercedes gedroht, dass es vielleicht Werke schließt.",
+      "Mercedes will über 7 Milliarden Euro in die deutschen Werke investieren. Dafür müssen die Beschäftigten aber mehr arbeiten: 2,5 Stunden pro Woche, ohne mehr Lohn. Auch ein Teil vom Extra-Geld fällt weg.",
+      "Die Regeln gelten höchstens bis Ende 2031. Die Einigung ist aber noch nicht ganz fertig, weil die Gremien beider Seiten noch zustimmen müssen.",
+      "Mercedes hat in letzter Zeit weniger Autos verkauft und weniger Gewinn gemacht. Deshalb hat die Firma Mitte November alle neuen Investitionen in Deutschland gestoppt."
+     ],
+     "v": [
+      [
+       "der Autohersteller",
+       "автопроизводитель"
+      ],
+      [
+       "die Gewerkschaft",
+       "профсоюз"
+      ],
+      [
+       "mitteilen",
+       "сообщать"
+      ],
+      [
+       "drohen",
+       "угрожать"
+      ],
+      [
+       "der Beschäftigte",
+       "работник"
+      ],
+      [
+       "der Lohn",
+       "зарплата"
+      ],
+      [
+       "zustimmen",
+       "соглашаться, одобрять"
+      ],
+      [
+       "der Gewinn",
+       "прибыль"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Die IG Metall hat die Einigung am Samstag mitgeteilt",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Mercedes schließt ein Werk in Deutschland",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die neuen Regeln gelten für immer",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Mercedes hat zuletzt weniger Gewinn gemacht",
+       "a": true
+      }
+     ]
+    },
+    "B1": {
+     "t": "Mercedes-Benz einigt sich mit Arbeitnehmern – alle Werke bleiben",
+     "x": [
+      "Nach einem Streit über die Arbeitskosten haben sich Mercedes-Benz, der Gesamtbetriebsrat und die IG Metall auf Eckpunkte geeinigt. Das teilte die Gewerkschaft am Samstag mit. Die wichtigste Nachricht: Alle Produktionsstandorte in Deutschland sollen erhalten bleiben, die angedrohte Schließung von Werken ist vom Tisch.",
+      "Im Gegenzug plant der Konzern Investitionen von über sieben Milliarden Euro in seine deutschen Werke. Mitte November hatte Mercedes noch alle weiteren Investitionen in Deutschland gestoppt.",
+      "Die Beschäftigten leisten dafür einen eigenen Beitrag: Sie arbeiten pro Woche 2,5 Stunden mehr, ohne dass sie dafür mehr Geld bekommen. Außerdem soll das tarifliche Zusatzgeld ab dem kommenden Jahr teilweise sinken. Die Regelungen gelten höchstens bis Ende 2031.",
+      "Endgültig beschlossen ist die Einigung noch nicht. Die Gremien beider Seiten müssen erst zustimmen, alle Verhandlungspartner empfehlen aber die Annahme.",
+      "Hintergrund des Streits sind sinkende Verkaufszahlen und stark gesunkene Gewinne des Autobauers aus Stuttgart."
+     ],
+     "v": [
+      [
+       "die Arbeitskosten",
+       "затраты на рабочую силу"
+      ],
+      [
+       "sich einigen auf",
+       "договориться о"
+      ],
+      [
+       "der Standort",
+       "площадка, место производства"
+      ],
+      [
+       "vom Tisch sein",
+       "быть снятым с повестки"
+      ],
+      [
+       "im Gegenzug",
+       "взамен"
+      ],
+      [
+       "der Beitrag",
+       "вклад"
+      ],
+      [
+       "sinken",
+       "снижаться"
+      ],
+      [
+       "empfehlen",
+       "рекомендовать"
+      ],
+      [
+       "die Annahme",
+       "принятие"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Was bekommen die Beschäftigten für die zusätzlichen Stunden?",
+       "o": [
+        "Mehr Lohn",
+        "Kein zusätzliches Geld",
+        "Mehr Urlaub"
+       ],
+       "c": 1
+      },
+      {
+       "k": "mc",
+       "q": "Was hatte Mercedes Mitte November getan?",
+       "o": [
+        "Weitere Investitionen in Deutschland gestoppt",
+        "Ein Werk geschlossen",
+        "Neue Mitarbeiter eingestellt"
+       ],
+       "c": 0
+      },
+      {
+       "k": "rf",
+       "s": "Die Einigung ist schon endgültig beschlossen",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die Regelungen gelten höchstens bis Ende 2031",
+       "a": true
+      }
+     ]
+    },
+    "B2": {
+     "t": "Standortgarantie gegen Mehrarbeit: Mercedes und IG Metall einigen sich",
+     "x": [
+      "Im Streit um die Arbeitskosten haben Mercedes-Benz, der Gesamtbetriebsrat und die IG Metall eine Grundsatzeinigung erzielt. Wie die Gewerkschaft am Samstag mitteilte, sollen sämtliche deutschen Produktionsstandorte des Konzerns erhalten bleiben; die zuvor angedrohte Schließung von Werken entfalle.",
+      "Das Unternehmen stellt Investitionen von mehr als sieben Milliarden Euro in die deutschen Aufbau- und Komponentenwerke in Aussicht. Damit rückt Mercedes von einem Kurs ab, den es erst Mitte November eingeschlagen hatte: Damals hatte der Autobauer sämtliche weiteren Investitionen in hiesige Standorte auf Eis gelegt.",
+      "Der Preis für die Beschäftigten ist allerdings spürbar. Sie sollen wöchentlich zusätzlich 2,5 Stunden arbeiten – ohne Entgeltausgleich. Darüber hinaus soll das tarifliche Zusatzgeld ab dem kommenden Jahr anteilig sinken, der tarifliche Zusatzbetrag entfällt ganz. Die Regelungen sind bis längstens Ende 2031 befristet.",
+      "Noch steht die Vereinbarung unter dem Vorbehalt der Zustimmung der Gremien beider Seiten, wobei sämtliche Verhandlungsparteien deren Annahme empfehlen.",
+      "Hintergrund sind Absatzrückgänge und Gewinneinbrüche bei dem Stuttgarter Konzern. Aus Sicht der Belegschaft sichert die Einigung Arbeitsplätze, kostet aber Freizeit und Geld; aus Unternehmenssicht sinken die Arbeitskosten. Ob dieser Kompromiss ausreicht, um die Werke langfristig wettbewerbsfähig zu machen, wird sich erst in den kommenden Jahren zeigen."
+     ],
+     "v": [
+      [
+       "die Grundsatzeinigung",
+       "принципиальное соглашение"
+      ],
+      [
+       "in Aussicht stellen",
+       "обещать"
+      ],
+      [
+       "auf Eis legen",
+       "заморозить"
+      ],
+      [
+       "spürbar",
+       "ощутимый"
+      ],
+      [
+       "der Entgeltausgleich",
+       "компенсация оплаты"
+      ],
+      [
+       "befristet",
+       "ограниченный по сроку"
+      ],
+      [
+       "unter dem Vorbehalt",
+       "при условии"
+      ],
+      [
+       "der Gewinneinbruch",
+       "обвал прибыли"
+      ],
+      [
+       "wettbewerbsfähig",
+       "конкурентоспособный"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Was hatte Mercedes Mitte November beschlossen?",
+       "o": [
+        "Mehrere Werke sofort zu schließen",
+        "Alle weiteren Investitionen in Deutschland zu stoppen",
+        "Die Löhne zu erhöhen"
+       ],
+       "c": 1
+      },
+      {
+       "k": "mc",
+       "q": "Was gilt für das tarifliche Zusatzgeld?",
+       "o": [
+        "Es soll anteilig sinken",
+        "Es wird verdoppelt",
+        "Es bleibt unverändert"
+       ],
+       "c": 0
+      },
+      {
+       "k": "mc",
+       "q": "Wer muss der Vereinbarung noch zustimmen?",
+       "o": [
+        "Die Bundesregierung",
+        "Die Kunden",
+        "Die Gremien beider Seiten"
+       ],
+       "c": 2
+      },
+      {
+       "k": "rf",
+       "s": "Die Beschäftigten erhalten für die Mehrarbeit einen Entgeltausgleich",
+       "a": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "lichterfahrt",
+   "topic": "Alltag",
+   "ru": "В Бранденбурге тракторы с гирляндами снова ездят в Адвент, теперь без лишних бумаг",
+   "img": "data/news/img/2026-12-07-lichterfahrt-foto.webp",
+   "alt": "Traktoren mit bunten Lichterketten fahren nachts über eine Landstraße",
+   "credit": {
+    "author": "Dietmar Rabich",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_L%C3%BCdinghauser_Stra%C3%9Fe,_Lichterfahrt_--_2023_--_9492.jpg"
+   },
+   "src": {
+    "name": "Der Tagesspiegel",
+    "url": "https://www.tagesspiegel.de/berlin/dpa-beliebte-lichterfahren-warum-traktoren-im-advent-mit-lichterketten-fahren-durfen-16374373.html"
+   },
+   "lv": {
+    "A1": {
+     "t": "Traktoren mit vielen Lichtern",
+     "x": [
+      "Es ist Advent. In Brandenburg fahren Bauern mit Traktoren durch die Nacht.",
+      "Die Traktoren haben viele bunte Lichter. Das sieht sehr schön aus.",
+      "Am Sonntag fahren die Traktoren von Wriezen nach Strausberg. Viele Menschen sehen zu.",
+      "Die Fahrten gibt es seit 2020. Damals war Corona.",
+      "Es gibt Regeln. Die Lichter müssen gut halten. Die Lichter dürfen niemanden blenden. Nach der Fahrt kommen die Lichter weg."
+     ],
+     "v": [
+      [
+       "der Bauer",
+       "фермер"
+      ],
+      [
+       "der Traktor",
+       "трактор"
+      ],
+      [
+       "die Nacht",
+       "ночь"
+      ],
+      [
+       "bunt",
+       "разноцветный"
+      ],
+      [
+       "das Licht",
+       "свет, огонь"
+      ],
+      [
+       "zusehen",
+       "смотреть"
+      ],
+      [
+       "die Regel",
+       "правило"
+      ],
+      [
+       "blenden",
+       "ослеплять"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Die Traktoren haben bunte Lichter",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Die Fahrten gibt es seit 2010",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die Lichter dürfen andere Menschen blenden",
+       "a": false
+      }
+     ]
+    },
+    "A2": {
+     "t": "Leuchtende Traktoren im Advent",
+     "x": [
+      "Am zweiten Advent ist in Brandenburg eine lange Reihe von Traktoren mit Lichterketten von Wriezen nach Strausberg gefahren. Die Fahrt haben die Oderland-Bauern organisiert.",
+      "Solche Lichterfahrten gibt es seit dem Advent 2020. Damals hat es wegen Corona einen Lockdown gegeben, und die Bauern wollten den Menschen eine Freude machen.",
+      "Früher war es kompliziert, weil man für jede Fahrt eine besondere Erlaubnis gebraucht hat. Seit dem letzten Jahr sind die Fahrten in Brandenburg offiziell ein Brauch. Jetzt braucht man keine extra Erlaubnis mehr.",
+      "Es gibt aber Regeln: Die Lichterketten müssen sicher befestigt sein, und sie dürfen niemanden blenden. Jeder Traktor braucht eine Startnummer. Nach der Fahrt muss man die Lichter sofort abmachen.",
+      "Der Verkehrsminister hat gesagt, dass die Fahrten nicht an zu viel Papier scheitern sollen."
+     ],
+     "v": [
+      [
+       "die Lichterkette",
+       "гирлянда"
+      ],
+      [
+       "organisieren",
+       "организовывать"
+      ],
+      [
+       "eine Freude machen",
+       "порадовать"
+      ],
+      [
+       "kompliziert",
+       "сложный"
+      ],
+      [
+       "die Erlaubnis",
+       "разрешение"
+      ],
+      [
+       "der Brauch",
+       "обычай"
+      ],
+      [
+       "befestigen",
+       "закреплять"
+      ],
+      [
+       "scheitern",
+       "провалиться"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Die Fahrt am zweiten Advent ging von Wriezen nach Strausberg",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Die Lichterfahrten haben während Corona angefangen",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Man braucht jetzt für jede Fahrt eine besondere Erlaubnis",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die Lichter dürfen nach der Fahrt noch eine Woche am Traktor bleiben",
+       "a": false
+      }
+     ]
+    },
+    "B1": {
+     "t": "Lichterfahrten in Brandenburg: Weniger Papierkram für leuchtende Traktoren",
+     "x": [
+      "Am zweiten Advent fuhr eine Kolonne beleuchteter Traktoren von Wriezen nach Strausberg im Landkreis Märkisch-Oderland. Organisiert wurde der Korso von den Oderland-Bauern.",
+      "Die sogenannten Lichterfahrten entstanden im Advent 2020 als Reaktion auf den Corona-Lockdown. Seitdem sind sie in vielen Regionen sehr beliebt geworden und locken jedes Jahr viele Zuschauer an.",
+      "Lange Zeit war für solche Fahrten viel Bürokratie nötig. Im vergangenen Jahr wurden sie jedoch vom Innen- und vom Verkehrsministerium Brandenburgs als Brauchtum anerkannt. Seitdem wird weder eine Ausnahmegenehmigung noch ein eigenes Gutachten für jedes Fahrzeug verlangt.",
+      "Stattdessen hat das Verkehrsministerium eine Liste mit Vorgaben veröffentlicht. Die Lichterketten müssen sicher befestigt werden, niemand darf geblendet werden, und die Startnummer muss am Fahrzeug angebracht sein. Bei der An- und Abfahrt bleiben die Lichter aus, nach dem Ende müssen sie sofort entfernt werden.",
+      "Verkehrsminister Robert Crumbach (SPD) sagte, die Fahrten sollten nicht an unnötigem Papierkram scheitern."
+     ],
+     "v": [
+      [
+       "die Kolonne",
+       "колонна"
+      ],
+      [
+       "beleuchtet",
+       "освещённый"
+      ],
+      [
+       "entstehen",
+       "возникать"
+      ],
+      [
+       "anerkennen",
+       "признавать"
+      ],
+      [
+       "das Brauchtum",
+       "народный обычай"
+      ],
+      [
+       "die Ausnahmegenehmigung",
+       "специальное разрешение"
+      ],
+      [
+       "das Gutachten",
+       "экспертное заключение"
+      ],
+      [
+       "die Vorgabe",
+       "требование, предписание"
+      ],
+      [
+       "entfernen",
+       "убирать, снимать"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Warum entstanden die Lichterfahrten?",
+       "o": [
+        "Als Reaktion auf den Corona-Lockdown",
+        "Als Protest gegen neue Gesetze",
+        "Als Werbung für Traktoren"
+       ],
+       "c": 0
+      },
+      {
+       "k": "mc",
+       "q": "Was ist seit dem vergangenen Jahr nicht mehr nötig?",
+       "o": [
+        "Eine Startnummer",
+        "Eine Ausnahmegenehmigung",
+        "Sicher befestigte Lichterketten"
+       ],
+       "c": 1
+      },
+      {
+       "k": "rf",
+       "s": "Bei der Anfahrt müssen die Lichter schon leuchten",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die Liste mit Vorgaben kommt vom Verkehrsministerium",
+       "a": true
+      }
+     ]
+    },
+    "B2": {
+     "t": "Vom Lockdown-Trost zum anerkannten Brauchtum: Brandenburg erleichtert Lichterfahrten",
+     "x": [
+      "Am zweiten Adventswochenende rollte eine Kolonne festlich beleuchteter Traktoren von Wriezen nach Strausberg im Landkreis Märkisch-Oderland. Veranstalter des Korsos waren die Oderland-Bauern.",
+      "Die Tradition ist vergleichsweise jung: Entstanden sind die Lichterfahrten im Advent 2020, als Landwirte in Zeiten des Corona-Lockdowns für etwas Abwechslung sorgen wollten. Inzwischen ziehen die Umzüge vielerorts zahlreiche Zuschauer an.",
+      "Für die Veranstalter bedeutete das lange Zeit erheblichen bürokratischen Aufwand. Im vergangenen Jahr erkannten das Innen- und das Verkehrsministerium Brandenburgs die Fahrten jedoch als Brauchtum an. Seither entfällt sowohl die Pflicht zur Ausnahmegenehmigung als auch die Notwendigkeit eines eigenen Gutachtens für jedes Fahrzeug.",
+      "An ihre Stelle tritt eine Liste von Vorgaben des Verkehrsministeriums. Demnach müssen Lichterketten sicher befestigt sein, eine Blendung anderer Verkehrsteilnehmer ist auszuschließen, und die Startnummer muss am Fahrzeug angebracht werden. Während der An- und Abfahrt bleibt die Beleuchtung ausgeschaltet; nach Ende der Fahrt ist sie unverzüglich zu entfernen.",
+      "Verkehrsminister Robert Crumbach (SPD) begründete die Erleichterung damit, dass die Fahrten nicht an unnötigem Papierkram scheitern sollten. Die Regelung zeigt, wie Behörden versuchen, Sicherheit im Straßenverkehr und ehrenamtliches Engagement in Einklang zu bringen."
+     ],
+     "v": [
+      [
+       "der Veranstalter",
+       "организатор"
+      ],
+      [
+       "für Abwechslung sorgen",
+       "вносить разнообразие"
+      ],
+      [
+       "der Aufwand",
+       "затраты, усилия"
+      ],
+      [
+       "seither",
+       "с тех пор"
+      ],
+      [
+       "entfallen",
+       "отпадать"
+      ],
+      [
+       "an die Stelle treten",
+       "заменять"
+      ],
+      [
+       "die Blendung",
+       "ослепление"
+      ],
+      [
+       "unverzüglich",
+       "немедленно"
+      ],
+      [
+       "in Einklang bringen",
+       "согласовать"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Wer hat den Korso von Wriezen nach Strausberg veranstaltet?",
+       "o": [
+        "Das Verkehrsministerium",
+        "Die Oderland-Bauern",
+        "Die Stadt Strausberg"
+       ],
+       "c": 1
+      },
+      {
+       "k": "mc",
+       "q": "Was ersetzt die frühere Genehmigungspflicht?",
+       "o": [
+        "Eine Liste von Vorgaben",
+        "Eine Gebühr pro Fahrzeug",
+        "Eine Prüfung durch die Polizei"
+       ],
+       "c": 0
+      },
+      {
+       "k": "mc",
+       "q": "Wann muss die Beleuchtung ausgeschaltet sein?",
+       "o": [
+        "Während des ganzen Korsos",
+        "Nur in Ortschaften",
+        "Während der An- und Abfahrt"
+       ],
+       "c": 2
+      },
+      {
+       "k": "rf",
+       "s": "Für jedes Fahrzeug ist weiterhin ein eigenes Gutachten nötig",
+       "a": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "orang-utan",
+   "topic": "Umwelt",
+   "ru": "Спасённый орангутан Бени и ещё шесть обезьян выпущены в джунгли Борнео",
+   "img": "data/news/img/2026-12-07-orang-utan-foto.webp",
+   "alt": "Gesicht eines Orang-Utans mit rotbraunem Fell",
+   "credit": {
+    "author": "Ridwan0810",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Orangutan_Kalimantan.jpg"
+   },
+   "src": {
+    "name": "Der Tagesspiegel",
+    "url": "https://www.tagesspiegel.de/wissen/dpa-happy-end-im-regenwald-orang-utan-mit-deutschem-namenspaten-zuruck-in-der-wildnis-16367333.html"
+   },
+   "lv": {
+    "A1": {
+     "t": "Beni ist wieder im Wald",
+     "x": [
+      "Beni ist ein Orang-Utan. Er lebt auf der Insel Borneo.",
+      "Als Baby war Beni klein und krank. Er war ein Haustier und wog nur 4,3 Kilo.",
+      "Tierschützer haben Beni geholfen. Er hat lange in einer Station gelebt.",
+      "Jetzt ist Beni frei. Er lebt mit sechs anderen Orang-Utans in einem Nationalpark.",
+      "Beni hat einen Paten aus Deutschland. Er heißt Benni Over. Er ist sehr glücklich."
+     ],
+     "v": [
+      [
+       "die Insel",
+       "остров"
+      ],
+      [
+       "krank",
+       "больной"
+      ],
+      [
+       "das Haustier",
+       "домашнее животное"
+      ],
+      [
+       "helfen",
+       "помогать"
+      ],
+      [
+       "frei",
+       "свободный"
+      ],
+      [
+       "der Wald",
+       "лес"
+      ],
+      [
+       "der Pate",
+       "крёстный, опекун"
+      ],
+      [
+       "glücklich",
+       "счастливый"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Beni lebt auf der Insel Borneo",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Als Baby war Beni groß und gesund",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Benni Over kommt aus Deutschland",
+       "a": true
+      }
+     ]
+    },
+    "A2": {
+     "t": "Orang-Utan Beni lebt wieder in der Wildnis",
+     "x": [
+      "Auf der Insel Borneo hat die Tierschutzorganisation BOS sieben Orang-Utans in einem Nationalpark freigelassen. Einer von ihnen heißt Beni.",
+      "Man hat Beni vor vielen Jahren in einem Dorf gefunden. Er war dort angebunden, weil Menschen ihn als Haustier gehalten haben. Er war sehr klein, krank und wog nur 4,3 Kilogramm.",
+      "Beni hat einen deutschen Paten: Benni Over aus Rheinland-Pfalz. Benni Over ist krank und sitzt im Rollstuhl. Er ist 2016 nach Borneo gereist, weil er die Orang-Utans schützen wollte. Er hat rund zehn Jahre auf diesen Moment gewartet.",
+      "Viele Menschen kennen Beni aus dem Fernsehen. In einer Doku-Serie hat er „Big Boy Beni“ geheißen.",
+      "Auf Borneo gibt es zurzeit viele Waldbrände. Trotzdem hat die Aktion funktioniert. Teams beobachten die Tiere in den ersten Wochen."
+     ],
+     "v": [
+      [
+       "freilassen",
+       "выпускать на волю"
+      ],
+      [
+       "anbinden",
+       "привязывать"
+      ],
+      [
+       "halten",
+       "держать (животное)"
+      ],
+      [
+       "der Rollstuhl",
+       "инвалидная коляска"
+      ],
+      [
+       "schützen",
+       "защищать"
+      ],
+      [
+       "warten auf",
+       "ждать"
+      ],
+      [
+       "der Waldbrand",
+       "лесной пожар"
+      ],
+      [
+       "beobachten",
+       "наблюдать"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Die Organisation hat sieben Orang-Utans freigelassen",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Beni hat als Baby in einem Zoo gelebt",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Benni Over ist 2016 nach Borneo gereist",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Wegen der Waldbrände hat die Aktion nicht funktioniert",
+       "a": false
+      }
+     ]
+    },
+    "B1": {
+     "t": "Happy End auf Borneo: Orang-Utan Beni zurück in der Wildnis",
+     "x": [
+      "Der Orang-Utan Beni ist zusammen mit sechs Artgenossen im Nationalpark Bukit Baka Bukit Raya auf Borneo ausgewildert worden. Betreut wurde er bis dahin von der Tierschutzorganisation BOS.",
+      "Beni war einst im Dorf Mangkatip in der Provinz Zentral-Kalimantan gefunden worden, wo er als Haustier angebunden gehalten wurde. Mit 4,3 Kilogramm war er stark untergewichtig. Die Tierschützer nahmen das kranke Waisenkind auf und bereiteten es über Jahre auf das Leben im Wald vor.",
+      "Besonders gefreut hat sich sein deutscher Namenspate Benni Over aus Rheinland-Pfalz. Er leidet an Muskeldystrophie Duchenne und sitzt im Rollstuhl. Im Jahr 2016 reiste er nach Borneo, um sich für den Schutz der Menschenaffen einzusetzen. Rund zehn Jahre wartete er auf diesen Moment.",
+      "Einem größeren Publikum ist Beni als „Big Boy Beni“ aus der Doku-Serie „Orangutan Jungle School“ bekannt.",
+      "Die Auswilderung gelang, obwohl auf Borneo weiterhin Waldbrände wüten. In den ersten Wochen werden die sieben Tiere von Monitoring-Teams beobachtet."
+     ],
+     "v": [
+      [
+       "der Artgenosse",
+       "сородич"
+      ],
+      [
+       "auswildern",
+       "возвращать в дикую природу"
+      ],
+      [
+       "betreuen",
+       "опекать"
+      ],
+      [
+       "untergewichtig",
+       "с недостаточным весом"
+      ],
+      [
+       "das Waisenkind",
+       "сирота"
+      ],
+      [
+       "der Namenspate",
+       "тот, в честь кого дано имя"
+      ],
+      [
+       "sich einsetzen für",
+       "выступать за"
+      ],
+      [
+       "der Menschenaffe",
+       "человекообразная обезьяна"
+      ],
+      [
+       "wüten",
+       "бушевать"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Wie wurde Beni im Dorf gehalten?",
+       "o": [
+        "Als angebundenes Haustier",
+        "In einem großen Gehege",
+        "Frei im Garten"
+       ],
+       "c": 0
+      },
+      {
+       "k": "mc",
+       "q": "Warum reiste Benni Over 2016 nach Borneo?",
+       "o": [
+        "Um einen Film zu drehen",
+        "Um sich für den Schutz der Menschenaffen einzusetzen",
+        "Um im Nationalpark zu arbeiten"
+       ],
+       "c": 1
+      },
+      {
+       "k": "rf",
+       "s": "Beni wurde allein ausgewildert",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Monitoring-Teams beobachten die Tiere in den ersten Wochen",
+       "a": true
+      }
+     ]
+    },
+    "B2": {
+     "t": "Auswilderung trotz Waldbränden: Orang-Utan Beni kehrt in den Regenwald zurück",
+     "x": [
+      "Für die Tierschutzorganisation BOS ist es ein Erfolg mit Symbolkraft: Gemeinsam mit sechs Artgenossen ist der Orang-Utan Beni im Nationalpark Bukit Baka Bukit Raya auf Borneo ausgewildert worden.",
+      "Seine Geschichte begann unter schwierigen Bedingungen. Entdeckt worden war Beni im Dorf Mangkatip in Zentral-Kalimantan, wo man ihn als angebundenes Haustier hielt. Mit 4,3 Kilogramm war das Tier stark untergewichtig, als die Organisation das kranke Waisenkind aufnahm. Es folgten Jahre der Vorbereitung auf ein selbstständiges Leben im Regenwald.",
+      "Ein besonderes Band verbindet Beni mit seinem deutschen Namenspaten Benni Over aus Rheinland-Pfalz. Over, der an Muskeldystrophie Duchenne leidet und auf den Rollstuhl angewiesen ist, war 2016 nach Borneo gereist, um für den Schutz der Menschenaffen zu werben. Auf die Auswilderung habe er rund zehn Jahre gewartet. Bekanntheit erlangte Beni zudem als „Big Boy Beni“ in der Doku-Serie „Orangutan Jungle School“.",
+      "Bemerkenswert ist, dass die Aktion trotz anhaltender Waldbrände auf Borneo gelang. Die Zerstörung des Lebensraums gilt als eine der größten Bedrohungen für Orang-Utans.",
+      "Ob die sieben Tiere sich in der Wildnis behaupten, ist noch nicht sicher. In den ersten Wochen werden sie daher von Monitoring-Teams begleitet, die ihr Verhalten genau dokumentieren."
+     ],
+     "v": [
+      [
+       "die Symbolkraft",
+       "символическое значение"
+      ],
+      [
+       "das Band",
+       "связь, узы"
+      ],
+      [
+       "werben für",
+       "агитировать за"
+      ],
+      [
+       "die Bekanntheit erlangen",
+       "приобрести известность"
+      ],
+      [
+       "anhaltend",
+       "продолжающийся"
+      ],
+      [
+       "der Lebensraum",
+       "среда обитания"
+      ],
+      [
+       "die Bedrohung",
+       "угроза"
+      ],
+      [
+       "sich behaupten",
+       "выстоять, утвердиться"
+      ],
+      [
+       "dokumentieren",
+       "документировать"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "In welchem Zustand war Beni, als BOS ihn aufnahm?",
+       "o": [
+        "Gesund und kräftig",
+        "Stark untergewichtig und krank",
+        "Bereits erwachsen"
+       ],
+       "c": 1
+      },
+      {
+       "k": "mc",
+       "q": "Was gilt laut Text als große Bedrohung für Orang-Utans?",
+       "o": [
+        "Die Zerstörung des Lebensraums",
+        "Zu viele Touristen",
+        "Fernsehaufnahmen"
+       ],
+       "c": 0
+      },
+      {
+       "k": "mc",
+       "q": "Warum werden die Tiere von Monitoring-Teams begleitet?",
+       "o": [
+        "Weil sie gefilmt werden sollen",
+        "Weil sie bald zurück in die Station kommen",
+        "Weil noch unsicher ist, ob sie sich in der Wildnis behaupten"
+       ],
+       "c": 2
+      },
+      {
+       "k": "rf",
+       "s": "Benni Over ist auf einen Rollstuhl angewiesen",
+       "a": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "schifffahrt",
+   "topic": "Welt",
+   "ru": "Страны мира пока не договорились о более строгих климатических правилах для судоходства",
+   "img": "data/news/img/2026-12-07-schifffahrt-foto.webp",
+   "alt": "Großes Containerschiff an einem Terminal mit Kränen im Hamburger Hafen",
+   "credit": {
+    "author": "Uli Köhler",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Containerschiff_im_Hamburger_Hafen_mit_Kr%C3%A4nen.jpg"
+   },
+   "src": {
+    "name": "Der Tagesspiegel",
+    "url": "https://www.tagesspiegel.de/wirtschaft/dpa-schifffahrt-kein-verscharftes-klimaschutz-regelwerk-fur-die-schifffahrt-16371856.html"
+   },
+   "lv": {
+    "A1": {
+     "t": "Keine neuen Klima-Regeln für Schiffe",
+     "x": [
+      "Große Schiffe bringen viele Waren um die Welt. Aber sie sind schlecht für das Klima.",
+      "Mehr als hundert Länder haben in London gesprochen. Sie wollen neue Regeln für Schiffe.",
+      "Aber die Länder sind nicht einig. Es gibt noch keine neuen Regeln.",
+      "Das Ziel ist: Um das Jahr 2050 sollen Schiffe fast kein CO2 mehr machen.",
+      "Im April und im Oktober sprechen die Länder wieder."
+     ],
+     "v": [
+      [
+       "das Schiff",
+       "корабль, судно"
+      ],
+      [
+       "die Ware",
+       "товар"
+      ],
+      [
+       "das Klima",
+       "климат"
+      ],
+      [
+       "das Land",
+       "страна"
+      ],
+      [
+       "sprechen",
+       "говорить"
+      ],
+      [
+       "einig",
+       "согласный"
+      ],
+      [
+       "das Ziel",
+       "цель"
+      ],
+      [
+       "wieder",
+       "снова"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Die Länder haben in London gesprochen",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Es gibt jetzt neue Regeln für Schiffe",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die Länder sprechen im April wieder",
+       "a": true
+      }
+     ]
+    },
+    "A2": {
+     "t": "Klimaschutz auf dem Meer: Länder finden keine Lösung",
+     "x": [
+      "In London haben mehr als hundert Länder über neue Klimaregeln für die Schifffahrt verhandelt. Am Ende haben sie sich aber nicht geeinigt.",
+      "Die Regeln sollen dafür sorgen, dass Schiffe um das Jahr 2050 kein zusätzliches CO2 mehr produzieren. Große Schiffe, die keinen sauberen Treibstoff benutzen, sollen Geld bezahlen.",
+      "Schiffe produzieren fast drei Prozent der Treibhausgase auf der Welt. Das sagt die UN-Organisation IMO.",
+      "Einige Länder, zum Beispiel die USA und Saudi-Arabien, waren gegen die Regeln. Die EU-Länder und Großbritannien waren dafür.",
+      "Deutsche Reedereien sind nicht zufrieden, weil es in der EU schon ähnliche Regeln gibt. Die Verhandlungen gehen im nächsten Jahr weiter."
+     ],
+     "v": [
+      [
+       "verhandeln",
+       "вести переговоры"
+      ],
+      [
+       "sich einigen",
+       "договориться"
+      ],
+      [
+       "sauber",
+       "чистый"
+      ],
+      [
+       "der Treibstoff",
+       "топливо"
+      ],
+      [
+       "bezahlen",
+       "платить"
+      ],
+      [
+       "das Treibhausgas",
+       "парниковый газ"
+      ],
+      [
+       "dagegen sein",
+       "быть против"
+      ],
+      [
+       "zufrieden",
+       "довольный"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Die Länder haben sich in London geeinigt",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Schiffe ohne sauberen Treibstoff sollen Geld bezahlen",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Die USA waren für die neuen Regeln",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Schiffe produzieren fast drei Prozent der Treibhausgase",
+       "a": true
+      }
+     ]
+    },
+    "B1": {
+     "t": "Keine Einigung auf strengere Klimaregeln für die Schifffahrt",
+     "x": [
+      "Bei Verhandlungen in London konnten sich mehr als hundert Staaten nicht auf ein strengeres Klimaschutz-Regelwerk für die Schifffahrt einigen. Das sogenannte Net-Zero Framework wurde nicht verabschiedet.",
+      "Mit dem Regelwerk sollen die Treibhausgas-Emissionen der Schifffahrt bis etwa 2050 unterm Strich auf null gesenkt werden. Größere Schiffe, die nicht auf saubere Treibstoffe umsteigen, sollten nach dem Plan eine Abgabe zahlen.",
+      "Nach Angaben der UN-Organisation IMO ist die Schifffahrt für knapp drei Prozent der weltweiten Treibhausgase verantwortlich.",
+      "Gegen das Regelwerk stellten sich unter anderem die USA, Saudi-Arabien und Argentinien sowie Panama und Liberia, in denen besonders viele Schiffe registriert sind. Auf der anderen Seite standen die EU-Staaten, Großbritannien, mehrere afrikanische Länder, Pazifikstaaten und Australien.",
+      "Die Verhandlungen sollen im April und Oktober nächsten Jahres fortgesetzt werden. Der Verband Deutscher Reeder warnte vor Nachteilen im Wettbewerb, weil in der EU und in Großbritannien bereits ähnliche Regeln gelten."
+     ],
+     "v": [
+      [
+       "das Regelwerk",
+       "свод правил"
+      ],
+      [
+       "verabschieden",
+       "принимать (закон)"
+      ],
+      [
+       "unterm Strich",
+       "в итоге"
+      ],
+      [
+       "umsteigen auf",
+       "переходить на"
+      ],
+      [
+       "die Abgabe",
+       "сбор, налог"
+      ],
+      [
+       "verantwortlich",
+       "ответственный"
+      ],
+      [
+       "fortsetzen",
+       "продолжать"
+      ],
+      [
+       "der Reeder",
+       "судовладелец"
+      ],
+      [
+       "der Wettbewerb",
+       "конкуренция"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Was sollten größere Schiffe ohne saubere Treibstoffe tun?",
+       "o": [
+        "Eine Abgabe zahlen",
+        "Den Hafen verlassen",
+        "Langsamer fahren"
+       ],
+       "c": 0
+      },
+      {
+       "k": "mc",
+       "q": "Warum warnt der Verband Deutscher Reeder?",
+       "o": [
+        "Weil die Treibstoffe zu teuer sind",
+        "Weil in der EU schon ähnliche Regeln gelten",
+        "Weil zu wenige Schiffe gebaut werden"
+       ],
+       "c": 1
+      },
+      {
+       "k": "rf",
+       "s": "Panama und Liberia unterstützten das Regelwerk",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die Verhandlungen gehen im nächsten Jahr weiter",
+       "a": true
+      }
+     ]
+    },
+    "B2": {
+     "t": "Schifffahrt ohne verschärfte Klimaregeln: Verhandlungen in London ergebnislos",
+     "x": [
+      "Die internationale Schifffahrt bleibt vorerst ohne verschärftes Klimaschutz-Regelwerk. Bei Verhandlungen in London konnten sich mehr als hundert Staaten nicht auf die Verabschiedung des sogenannten Net-Zero Framework verständigen.",
+      "Das Regelwerk sieht vor, die Treibhausgas-Emissionen der Branche bis etwa 2050 unterm Strich auf null zu reduzieren. Kern des Vorhabens ist eine Abgabe für größere Schiffe, deren Betreiber nicht auf saubere Treibstoffe umstellen. Nach Angaben der UN-Organisation IMO entfallen annähernd drei Prozent der weltweiten Treibhausgase auf die Schifffahrt.",
+      "Die Fronten verliefen quer über die Kontinente: Zu den Gegnern zählten die USA, Saudi-Arabien und Argentinien sowie die bedeutenden Flaggenstaaten Panama und Liberia. Befürwortet wurde das Regelwerk dagegen von den EU-Staaten, Großbritannien, mehreren afrikanischen Ländern, Pazifikstaaten und Australien.",
+      "Aus Sicht des Verbands Deutscher Reeder ist das Scheitern problematisch. Da in der EU und in Großbritannien bereits vergleichbare Vorschriften gälten, drohten Wettbewerbsverzerrungen zulasten europäischer Unternehmen, warnte der Verband.",
+      "Die Gespräche sollen im April und Oktober des kommenden Jahres fortgesetzt werden. Befürworter hoffen, bis dahin weitere Staaten zu überzeugen; Kritiker der Abgabe verweisen auf höhere Transportkosten. Wie schnell die Branche klimafreundlicher wird, hängt damit weiter von einer globalen Einigung ab."
+     ],
+     "v": [
+      [
+       "vorerst",
+       "пока, на первое время"
+      ],
+      [
+       "sich verständigen auf",
+       "договориться о"
+      ],
+      [
+       "vorsehen",
+       "предусматривать"
+      ],
+      [
+       "der Betreiber",
+       "оператор"
+      ],
+      [
+       "der Flaggenstaat",
+       "государство флага"
+      ],
+      [
+       "das Scheitern",
+       "провал"
+      ],
+      [
+       "die Wettbewerbsverzerrung",
+       "искажение конкуренции"
+      ],
+      [
+       "zulasten",
+       "в ущерб"
+      ],
+      [
+       "überzeugen",
+       "убеждать"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Was ist der Kern des geplanten Regelwerks?",
+       "o": [
+        "Ein Verbot für große Schiffe",
+        "Eine Abgabe für Schiffe ohne saubere Treibstoffe",
+        "Neue Häfen in Europa"
+       ],
+       "c": 1
+      },
+      {
+       "k": "mc",
+       "q": "Wovor warnt der Verband Deutscher Reeder?",
+       "o": [
+        "Vor Wettbewerbsverzerrungen zulasten europäischer Firmen",
+        "Vor einem Mangel an Schiffen",
+        "Vor zu strengen Regeln in den USA"
+       ],
+       "c": 0
+      },
+      {
+       "k": "mc",
+       "q": "Welche Staaten zählten zu den Gegnern?",
+       "o": [
+        "Australien und Großbritannien",
+        "Die EU-Staaten",
+        "Panama und Liberia"
+       ],
+       "c": 2
+      },
+      {
+       "k": "rf",
+       "s": "Die Verhandlungen sollen im kommenden Jahr fortgesetzt werden",
+       "a": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
