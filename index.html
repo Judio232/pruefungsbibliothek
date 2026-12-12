@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="ru"><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Prüfungsbibliothek mit Pip</title>
@@ -10,7 +10,7 @@
   --bg:#faf7f0;--panel:#fff;--panel-2:#f1ece0;--text:#1c1b19;--muted:#6f695e;--line:#e2dac9;
   --brand:#dd0000;--brand-edge:#a80000;--brand-bg:#fde9e6;--brand-text:#b30000;
   --gold:#ffce00;--gold-edge:#d1a400;--gold-bg:#fff5c9;--gold-text:#7a5b00;
-  --ok:#1a8f4a;--ok-edge:#12693a;--ok-bg:#dff5e3;--ok-text:#146c34;
+  --ok:#188846;--ok-edge:#12693a;--ok-bg:#dff5e3;--ok-text:#146c34;
   --warn:#a8540a;--warn-bg:#fdecd8;--warn-edge:#e2b98a;
   --blue:#2f6fd0;--blue-bg:#e3edfc;--blue-text:#1d4f9c;
   --lv-a1:#e9f6ec;--lv-a2:#fff4cf;--lv-b1:#e7eefc;--lv-b2:#fbe7e3;--lv-de:#f1ece0;
@@ -18,7 +18,7 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-wrap:break-word}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--bg)}
 button,input,textarea{font:inherit;color:inherit}
 a{color:var(--blue)}
@@ -95,6 +95,7 @@ p{margin:0 0 10px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button,.tabs a{flex:1 0 auto;border:0;background:transparent;border-radius:11px;padding:8px 10px;font-weight:720;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap;text-decoration:none;text-align:center}
 .tabs .on{background:var(--panel);color:var(--text);box-shadow:0 2px 0 var(--line),inset 0 0 0 2px var(--line)}
+.tabs :focus-visible{outline-offset:-3px}
 /* exercise */
 .xhead{display:flex;flex-direction:column;gap:6px;margin:4px 0 16px}
 .xhead .crumbs{font-size:13px;color:var(--muted);font-weight:650}
@@ -104,7 +105,7 @@ p{margin:0 0 10px}
 .play svg{width:22px;height:22px;fill:#fff}
 .seek{width:100%;accent-color:var(--brand);height:22px;margin:0}
 .ptime{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.pbtn{border:0;border-radius:10px;padding:4px 8px;background:var(--panel-2);font-weight:780;font-size:13px;cursor:pointer;min-width:46px;min-height:34px}
+.pbtn{border:0;border-radius:10px;padding:4px 8px;background:var(--panel-2);font-weight:780;font-size:13px;cursor:pointer;min-width:46px;min-height:36px}
 .reading{background:var(--panel);border-radius:18px;box-shadow:inset 0 0 0 2px var(--line);padding:16px 16px 6px;font-size:16.5px;line-height:1.62;overflow-wrap:anywhere}
 .reading p{margin:0 0 12px;white-space:pre-line}
 .reading .lead{color:var(--muted);font-size:15px;line-height:1.5}
@@ -127,7 +128,7 @@ p{margin:0 0 10px}
 .opts{display:flex;flex-direction:column;gap:8px}
 .opts.two{flex-direction:row}.opts.two .opt{flex:1}
 .opt{position:relative;text-align:left;border:0;border-radius:16px;padding:12px 16px 12px 52px;min-height:50px;background:var(--panel);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);cursor:pointer;line-height:1.35;width:100%;overflow-wrap:anywhere}
-.opt kbd{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font:800 14px/1 inherit;background:var(--panel-2);color:var(--muted)}
+.opt kbd{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-family:inherit;font-size:14px;font-weight:800;line-height:1;background:var(--panel-2);color:var(--muted)}
 .opt:active{transform:translateY(4px);box-shadow:inset 0 0 0 2px var(--line)}
 .opt.sel{box-shadow:0 4px 0 var(--blue),inset 0 0 0 2px var(--blue);background:var(--blue-bg)}
 .opt.right{background:var(--ok-bg);box-shadow:0 4px 0 var(--ok-edge),inset 0 0 0 2px var(--ok);color:var(--ok-text)}
@@ -158,10 +159,11 @@ textarea.ed:focus{box-shadow:inset 0 0 0 2px var(--blue)}
 .spk svg{width:16px;height:16px;fill:currentColor}
 .ov{position:fixed;inset:0;z-index:60;background:rgba(20,18,15,.42);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 .ov .sh{width:100%;max-width:560px;max-height:78vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:up .26s cubic-bezier(.2,.9,.3,1)}
+.ov .sh:focus-visible{outline:none}
 .ov .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:-4px auto 12px}
 .picks{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .picks .opt{padding-left:16px}
-.picks input{width:100%;min-height:48px;border:0;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);padding:12px;font-size:16px;outline:none}
+.picks input{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);padding:12px;font-size:16px;outline:none}
 @keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:.4}}
 .empty{text-align:center;padding:36px 10px;color:var(--muted)}
 .empty img{width:110px;height:110px;object-fit:contain;display:block;margin:0 auto 8px}
@@ -297,7 +299,7 @@ textarea.field{min-height:96px;font-size:14px;font-weight:500;font-family:ui-mon
 .nickform{display:flex;flex-direction:column;gap:16px;margin-top:16px}
 .who{display:flex;flex-wrap:wrap;gap:8px}
 .who .btn{flex:0 1 auto}
-.mebar{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:750;color:var(--text);text-decoration:none;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);border-radius:999px;padding:4px 12px 4px 6px}
+.mebar{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-top:8px;font-size:14px;font-weight:750;color:var(--text);text-decoration:none;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);border-radius:999px;padding:4px 12px 4px 6px}
 .mebar i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-style:normal;font-size:13px;font-weight:800}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stats div{background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);border-radius:16px;padding:12px}
@@ -391,7 +393,7 @@ textarea.field{min-height:96px;font-size:14px;font-weight:500;font-family:ui-mon
 .xtile .xn{font-size:15px;font-weight:800;line-height:1.2}
 .xtile .s{font-size:13px;color:var(--muted)}.xtile .s b{color:var(--text)}
 .lvpage{display:flex;flex-direction:column;min-height:calc(100vh - 56px - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - 56px - env(safe-area-inset-bottom,0px))}
-.lgnote{margin:auto 2px 0;padding-top:24px;font-size:11px;line-height:1.4;color:var(--muted);opacity:.55;text-align:center}
+.lgnote{margin:auto 2px 0;padding-top:24px;font-size:11px;line-height:1.4;color:var(--muted);text-align:center}
 ::highlight(mk-pick){background-color:var(--mk-u)}
 .opt.locked mark.mk,.po.locked mark.mk{pointer-events:auto}
 .gcard button,.popts button{-webkit-touch-callout:none}
@@ -401,7 +403,6 @@ textarea.field{min-height:96px;font-size:14px;font-weight:500;font-family:ui-mon
 .item .r svg{color:var(--muted)}
 .fltrow{display:flex;margin:0 0 8px}
 .fltrow .tabs{flex:1;min-width:0}
-.xb{flex:none;display:grid;place-items:center;width:64px;min-height:44px;padding:4px;border-radius:12px;background:var(--text);color:var(--bg);font-size:13px;font-weight:800;line-height:1.1;text-align:center}
 .start{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:var(--panel);border-radius:20px;box-shadow:inset 0 0 0 2px var(--line);padding:16px}
 .start>img{width:56px;height:56px;object-fit:contain;flex:none}
 .start .btns{flex:1 1 100%}
@@ -427,7 +428,7 @@ mark.mk.auto{background:transparent;border-bottom:2px dashed var(--mk-u-edge)}
 .mk-bar[hidden]{display:none}
 .mk-bar button{display:flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:8px 12px;min-height:40px;background:transparent;color:var(--bg);font-size:14px;font-weight:800;cursor:pointer}
 .mk-pop{position:fixed;z-index:70;width:min(320px,calc(100vw - 16px));padding:12px 16px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);font-size:16px;line-height:1.4;animation:rise .2s ease-out}
-.mk-pop .x{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px;display:grid;place-items:center}
+.mk-pop .x{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px;min-width:36px;min-height:36px;margin:-8px -10px -8px 0;display:grid;place-items:center}
 .mk-pop .mk-body{margin:8px 0 12px}.mk-pop .mk-body p{margin:0}
 .mk-pop .btns{gap:8px;flex-wrap:nowrap}.mk-pop .btns>.btn{flex:1 1 0;min-width:0;padding:8px 4px;gap:4px}.mk-pop .btns>.btn:first-child{flex:1.5 1 0}
 .dw{display:flex;gap:8px;align-items:flex-start;padding:12px 12px 12px 16px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}
@@ -440,7 +441,7 @@ mark.mk.auto{background:transparent;border-bottom:2px dashed var(--mk-u-edge)}
 <div class="flagbar"></div>
 <div id="app"><div class="loading"><div><img src="img/pip_normal.webp" alt=""><p>Пип открывает библиотеку…</p></div></div></div>
 
-<script src="vk/vk.js?v=1205-1643"></script>
+<script src="vk/vk.js?v=1212-live1"></script>
 <script>
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -452,7 +453,7 @@ const SRU={lesen:"Чтение",hoeren:"Аудирование",sprachbausteine:
 let IDX=null, SECS=[], CACHE={}, GIDX=null, GCACHE={};
 const svg=(d,w=20)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC={back:svg('<path d="M15 5l-7 7 7 7"/>'),prev:svg('<path d="M19 12H5M11 6l-6 6 6 6"/>'),next:svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),chev:svg('<path d="M9 5l7 7-7 7"/>',16),play:svg('<path d="M8 5l11 7-11 7z" fill="currentColor"/>',14),book:svg('<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M19 18v3H6a2 2 0 0 1-2-2"/><path d="M9 8h6"/>',18),x:svg('<path d="M6 6l12 12M18 6L6 18"/>',16),snd:svg('<path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9a4 4 0 0 1 0 6"/>',16)};
-const SRCH='<svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>';
+const SRCH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>';
 const nf=n=>Number(n).toLocaleString("ru");
 /* фон под иконкой игры подобран под саму иконку */
 const GTINT={artikel:"#fdecd8",hoeren:"#e7eefc",woerter:"#fde9e6",praeposition:"#fff4cf",bedeutung:"#e2f3e5",pflege:"#def2ef",redewendung:"#efe6fb"};
@@ -515,6 +516,7 @@ document.addEventListener("selectionchange",()=>{clearTimeout(MK.t);MK.t=setTime
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".mk-bar"))return;if(e.pointerType==="mouse"){MK.down=true;mkHide()}else if(MK.pick)mkHide()},true);
 document.addEventListener("pointerup",e=>{if(e.pointerType==="mouse"){MK.down=false;clearTimeout(MK.t);MK.t=setTimeout(mkCheck,30)}},true);
 addEventListener("scroll",()=>{mkHide();mkPopClose()},{passive:true,capture:true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(MK.pop||(MK.bar&&!MK.bar.hidden))){mkHide();mkPopClose()}});
 /* текст на кнопках (варианты ответа, карточки игр) не выделяется: слово берётся долгим нажатием */
 const LP={t:0,x:0,y:0,block:false};
 function mkPickAt(x,y){const hit=document.elementFromPoint(x,y);if(!hit||!mkZone(hit))return false;const root=hit.closest("button,.gopts,.popts,.pperson,.pad")||hit;
@@ -620,13 +622,15 @@ async function readCode(code){const c=code.trim().replace(/^DV1\./,"").replace(/
 const NICK_RE=/^[\p{L}\p{N}_-]{2,20}$/u;
 function stat(list){let d=0,ok=0;for(const [id] of list){const p=P[id];if(p&&p.done){d++;if(p.s===p.t)ok++}}return{d,ok,n:list.length}}
 
+/* ошибка загрузки: сообщение и кнопка «Повторить» (по умолчанию перерисовать текущий экран) */
+function failView(msg,retry){$("#app").innerHTML=`<div class="empty" role="alert"><img src="img/pip_sad.webp" alt=""><p>${msg}</p><button class="btn" type="button" id="retry">Повторить</button></div>`;$("#retry").onclick=retry||route}
 async function boot(){
-  try{IDX=await fetch("data/index.json",{cache:"no-cache"}).then(r=>r.json())}catch(e){$("#app").innerHTML='<div class="empty"><img src="img/pip_sad.webp" alt=""><p>Не удалось загрузить список упражнений. Обнови страницу.</p></div>';return}
+  try{IDX=await fetch("data/index.json",{cache:"no-cache"}).then(r=>r.json())}catch(e){failView("Не удалось загрузить список упражнений. Проверь интернет и попробуй ещё раз.",()=>location.reload());return}
   for(const lv of LVORD){const L=IDX.levels[lv];if(!L)continue;for(const [ek,ex] of Object.entries(L.exams)){for(const s of ex.sections){s.lv=lv;s.ek=ek;s.exam=ex.name;s.idx=SECS.length;SECS.push(s)}}}
   try{GIDX=await fetch("data/g/index.json").then(r=>r.ok?r.json():null)}catch(e){GIDX=null}
   CLREADY=cloudInit();
   addEventListener("hashchange",route);route();
-  if(NICK){await cloudWait();const r=await claimNick(NICK);if(!r.ok){const was=NICK;signOut();NICKMSG="Ник «"+was+"» уже занят другим человеком. Придумай свой.";location.hash="";route();return}CL.on=!!(r.ok&&r.cloud);if(CL.on){const n=await cloudPull();cloudPush();await wPull();if(n&&!/^(e|g|gc)-/.test(location.hash.slice(1)))route()}}
+  if(NICK){await cloudWait();const r=await claimNick(NICK);if(!r.ok){const was=NICK;if(DEEP_RE.test(location.hash.slice(1)))WANT=location.hash.slice(1);signOut();NICKMSG="Ник «"+was+"» уже занят другим человеком. Придумай свой.";location.hash="";route();return}CL.on=!!(r.ok&&r.cloud);if(CL.on){const n=await cloudPull();cloudPush();await wPull();const ae=document.activeElement;if(n&&!/^(e|g|gc)-/.test(location.hash.slice(1))&&!(ae&&ae.matches&&ae.matches("input,textarea")))route()}}
 }
 async function gz(u){const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw 0;return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text())}
 async function loadSec(i){const s=SECS[i];if(!CACHE[s.slug])CACHE[s.slug]=gz("data/z/"+s.slug+".wasm").catch(e=>{delete CACHE[s.slug];throw e});return CACHE[s.slug]}
@@ -636,10 +640,15 @@ function imgTag(src,alt){return typeof src==="string"?`<img src="${src}" alt="${
 function hydrate(){document.querySelectorAll("img[data-pk]").forEach(el=>{const [u,o,l]=JSON.parse(el.dataset.pk);el.removeAttribute("data-pk");pk(u).then(b=>{el.src=URL.createObjectURL(new Blob([b.slice(o,o+l)],{type:"image/webp"}));el.classList.remove("pkimg")}).catch(()=>{el.alt="Картинка не загрузилась";el.classList.remove("pkimg")})})}
 new MutationObserver(hydrate).observe(document.getElementById("app"),{childList:true,subtree:true});
 function go(h){if(location.hash==="#"+h)route();else location.hash=h}
+/* глубокая ссылка, открытая до входа: после входа (экран входа ставит пустой hash) ведём туда, а не на главную */
+const DEEP_RE=/^(lv-[a-z0-9]+|ex-[a-z0-9-]+|s-\d+|e-\d+-\d+|gc?-[a-z]+(-\d+)?|dict|vk(-[\w-]+)?)$/;let WANT="";
+addEventListener("pagehide",()=>{stopAudio();window.speechSynthesis&&speechSynthesis.cancel()});
 function route(){
+  try{setTimeout(()=>document.dispatchEvent(new CustomEvent("dv:view",{detail:location.hash.slice(1)})),0)}catch(e){}
   stopAudio();window.speechSynthesis&&speechSynthesis.cancel();
   const h=location.hash.slice(1);let m;
   $("#app").classList.remove("wide");
+  if(!NICK){if(DEEP_RE.test(h))WANT=h}else if(WANT){const w=WANT;WANT="";if(!h){location.hash=w;return}}
   if(!NICK)return viewNick();
   mkHide();mkPopClose();
   if(h==="me")return viewMe();
@@ -663,7 +672,7 @@ function viewHome(){
   if(last){const [si,id]=last.split("-").map(Number);const s=SECS[si];const it=s&&s.list.find(x=>x[0]===id);if(it)lastHtml=`<a class="item" href="#e-${si}-${id}" style="margin-top:12px"><img class="ic" src="img/${SICON[s.s]||"ui_star"}.webp" alt=""><div class="grow"><div class="t">${esc(it[1])}</div><div class="s">Продолжить · ${LV[s.lv].code==="Einbürgerungstest"?"Einbürgerungstest":LV[s.lv].code+" "+esc(s.exam)} · ${esc(s.name)}</div></div><span class="chip blue">дальше</span></a>`}
   const pl=n=>{const a=n%10,b=n%100;return a===1&&b!==11?"упражнение":a>=2&&a<=4&&(b<12||b>14)?"упражнения":"упражнений"};
   const hi=`Привет, <b>${esc(NICK)}</b>! `;
-  const say=done?hi+`Ты уже решил ${done.toLocaleString("ru")} ${pl(done)}. Продолжим?`:hi+`Тут ${tot.toLocaleString("ru")} упражнений с аудио, ключами и разборами. С чего начнём?`;
+  const say=done?hi+`Ты уже решил ${done.toLocaleString("ru")} ${pl(done)}. Продолжим?`:hi+`Тут ${tot.toLocaleString("ru")} ${pl(tot)} с аудио, ключами и разборами. С чего начнём?`;
   $("#app").innerHTML=`
   <div class="hero"><img src="img/pip_happy.webp" alt="Пип"><div class="grow"><h1>Prüfungsbibliothek</h1><div class="say" style="margin-top:8px">${say}</div><a class="mebar" href="#me" aria-label="Профиль"><i>${esc(Array.from(NICK)[0]||"?").toUpperCase()}</i>${esc(NICK)}</a></div></div>
   ${lastHtml}
@@ -675,9 +684,8 @@ function viewHome(){
   <div class="sec-title">Словарь</div>
   <a class="item" href="#dict"><img class="ic" src="img/ui_review.webp" alt=""><div class="grow"><div class="t">Мой словарь</div><div class="s">${(n=>n?nf(n)+" "+(n%10===1&&n%100!==11?"слово":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"слова":"слов"):"Выдели слово в задании и нажми «Перевести»")(myWords().length)}</div></div><div class="r">${IC.chev}</div></a>
   <div class="sec-title">Поиск по названию</div>
-  <div class="search"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg><input id="q" type="search" placeholder="Например: Kita, Arbeitsunfall, Wohnung" autocomplete="off"></div>
-  <div class="results list" id="res"></div>
-  <p class="tiny muted" style="margin-top:22px">Личная офлайн-копия материалов для подготовки. ${CL.on?"Прогресс сохраняется в облаке под ником "+esc(NICK)+".":"Прогресс сохраняется на этом устройстве. Перенести его можно кодом в профиле."}</p>`;
+  <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg><input id="q" type="search" placeholder="Например: Kita, Arbeitsunfall, Wohnung" autocomplete="off" aria-label="Поиск по названию"></div>
+  <div class="results list" id="res"></div>`;
   const q=$("#q"),res=$("#res");
   q.oninput=()=>{const v=q.value.trim().toLowerCase();if(v.length<2){res.innerHTML="";return}
     const out=[];for(const s of SECS){for(const [id,t] of s.list){if(t.toLowerCase().includes(v)){out.push([s,id,t]);if(out.length>=40)break}}if(out.length>=40)break}
@@ -708,7 +716,7 @@ function viewExam(ek,fromLevel){
   const lv=secs[0].lv,exName=secs[0].exam,one=Object.keys(IDX.levels[lv].exams).length===1;
   const sibs=Object.entries(IDX.levels[lv].exams);
   $("#app").innerHTML=topbar(one?"":"lv-"+lv,lv==="de"?"Einbürgerungstest":`${LV[lv].code} ${esc(exName)}`)+
-  (sibs.length>1?`<div class="tabs" style="margin-bottom:14px">${sibs.map(([k,e])=>`<a href="#ex-${k}" class="${k===ek?"on":""}">${esc(e.name)}</a>`).join("")}</div>`:"")+
+  (sibs.length>1?`<div class="tabs" style="margin-bottom:12px">${sibs.map(([k,e])=>`<a href="#ex-${k}" class="${k===ek?"on":""}">${esc(e.name)}</a>`).join("")}</div>`:"")+
   `<div class="tiles">${secs.map(s=>{const st=stat(s.list);const pct=st.n?Math.round(st.d/st.n*100):0;
     return `<a class="tile" href="#s-${s.idx}"><img src="img/${SICON[s.s]||"ui_star"}.webp" alt=""><div class="n">${esc(s.name)}</div><div class="s">${SRU[s.s]||""}</div><div class="s"><b style="color:var(--text)">${nf(st.n)}</b> упр.${s.audio?` · аудио ${nf(s.audio)}`:""}${st.d?` · решено ${nf(st.d)}`:""}</div><div class="bar thin"><i style="width:${pct}%"></i></div></a>`}).join("")}</div>`;
   scrollTo(0,0);
@@ -731,8 +739,8 @@ function viewSection(si){
   :`<div class="start"><img src="img/${SICON[s.s]||"ui_star"}.webp" alt=""><div class="grow"><div class="row between"><b>${nf(st.d)} из ${nf(st.n)} решено</b><span class="tiny muted">${nf(s.keys)} с ключами</span></div><div class="bar" style="margin-top:8px"><i style="width:${st.n?Math.round(st.d/st.n*100):0}%"></i></div></div><div class="btns"><a class="btn primary" href="#e-${si}-${nx}">${IC.play}${st.d?"Продолжить":"Начать"}</a>${fails?`<button class="btn" id="rf">Повторить ошибки · ${nf(fails)}</button>`:""}</div><p class="tiny muted">Пип сам подберёт следующее задание: сначала те, что ты ещё не решал.</p></div>`;
   $("#app").innerHTML=topbar(back,head)+main+`
   <details class="pickl" id="lf"${listOpen?" open":""}><summary>${IC.chev}Выбрать задание из списка<span class="cnt">${nf(st.n)}</span></summary>
-  <div class="fltrow"><div class="tabs" id="flt">${[["all","Все"],["fail","С ошибками"],["done","Решённые"]].map(([k,t])=>`<button data-f="${k}" class="${secFilter===k?"on":""}">${t}</button>`).join("")}</div></div>
-  <div class="search" style="margin-bottom:12px">${SRCH}<input id="sq" type="search" placeholder="Найти в разделе" autocomplete="off"></div>
+  <div class="fltrow"><div class="tabs" id="flt">${[["all","Все"],["fail","С ошибками"],["done","Решённые"]].map(([k,t])=>`<button type="button" data-f="${k}" class="${secFilter===k?"on":""}" aria-pressed="${secFilter===k}">${t}</button>`).join("")}</div></div>
+  <div class="search" style="margin-bottom:12px">${SRCH}<input id="sq" type="search" placeholder="Найти в разделе" autocomplete="off" aria-label="Найти в разделе"></div>
   <div class="list" id="lst"></div></details>`;
   const draw=()=>{const v=($("#sq").value||"").trim().toLowerCase();
     const rows=s.list.map((x,i)=>[...x,i+1]).filter(([id,t])=>{const p=P[id];
@@ -740,7 +748,7 @@ function viewSection(si){
       return !v||t.toLowerCase().includes(v)});
     $("#lst").innerHTML=rows.length?rows.map(([id,t,no])=>itemRow(s,id,t,no)).join(""):`<div class="empty"><img src="img/pip_normal.webp" alt=""><p>${secFilter==="fail"?"Ошибок нет. Так держать!":"Здесь пока пусто."}</p></div>`};
   const lf=$("#lf");lf.ontoggle=()=>{listOpen=lf.open;if(lf.open)draw()};if(listOpen)draw();
-  $("#flt").onclick=e=>{const b=e.target.closest("button");if(!b)return;secFilter=b.dataset.f;$$("#flt button").forEach(x=>x.classList.toggle("on",x===b));draw()};
+  $("#flt").onclick=e=>{const b=e.target.closest("button");if(!b)return;secFilter=b.dataset.f;$$("#flt button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});draw()};
   $("#sq").oninput=draw;
   const rf=$("#rf");if(rf)rf.onclick=()=>{const f=s.list.find(([id])=>isFail(id));if(f){RUNFAIL=true;go(`e-${si}-${f[0]}`)}};
   const rs=$("#rs");if(rs){let t=0;rs.onclick=()=>{if(!rs.classList.contains("armed")){rs.classList.add("armed");rs.textContent="Сбросить прогресс раздела? Нажми ещё раз";clearTimeout(t);t=setTimeout(()=>{rs.classList.remove("armed");rs.textContent="Пройти заново"},5000);return}clearTimeout(t);resetIds(s.list.map(x=>x[0]));viewSection(si)}}
@@ -751,19 +759,19 @@ function viewSection(si){
 let AUD=null;
 function stopAudio(){if(AUD){AUD.pause();AUD=null}}
 const fmt=t=>{t=Math.max(0,t|0);return (t/60|0)+":"+String(t%60).padStart(2,"0")};
-function playerHtml(src,i){return `<div class="player" data-src="${esc(typeof src==="string"?src:JSON.stringify(src))}" id="pl${i}"><button class="play" aria-label="Слушать"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><div class="grow"><input class="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Перемотка"><div class="ptime"><span class="cur">0:00</span><span class="dur">—</span></div></div><div class="row" style="gap:6px;flex-direction:column"><button class="pbtn bk" aria-label="Назад на 5 секунд">−5 с</button><button class="pbtn sp" aria-label="Скорость">1×</button></div></div>`}
+function playerHtml(src,i){return `<div class="player" data-src="${esc(typeof src==="string"?src:JSON.stringify(src))}" id="pl${i}"><button class="play" aria-label="Слушать"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button><div class="grow"><input class="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Перемотка"><div class="ptime"><span class="cur">0:00</span><span class="dur">—</span></div></div><div class="row" style="gap:6px;flex-direction:column"><button class="pbtn bk" aria-label="Назад на 5 секунд">−5 с</button><button class="pbtn sp" aria-label="Скорость 1×">1×</button></div></div>`}
 function wirePlayer(el){
   const a=new Audio();a.preload="metadata";const ds=el.dataset.src;
   if(ds[0]==="["){const [u,o,l]=JSON.parse(ds);pk(u).then(b=>{a.src=URL.createObjectURL(new Blob([b.slice(o,o+l)],{type:"audio/mp4"}))}).catch(()=>{$(".dur",el).textContent="нет звука"})}else a.src=ds;
   const btn=$(".play",el),seek=$(".seek",el),cur=$(".cur",el),dur=$(".dur",el);
-  const icon=p=>btn.innerHTML=p?'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>';
+  const icon=p=>{btn.setAttribute("aria-label",p?"Пауза":"Слушать");btn.innerHTML=p?'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>'};
   a.onloadedmetadata=()=>dur.textContent=fmt(a.duration);
   a.ontimeupdate=()=>{cur.textContent=fmt(a.currentTime);if(a.duration)seek.value=a.currentTime/a.duration*100};
   a.onended=()=>icon(false);a.onpause=()=>icon(false);a.onplay=()=>icon(true);
   btn.onclick=()=>{if(a.paused){if(AUD&&AUD!==a)AUD.pause();AUD=a;a.play().catch(()=>{})}else a.pause()};
   seek.oninput=()=>{if(a.duration)a.currentTime=seek.value/100*a.duration};
   $(".bk",el).onclick=()=>{a.currentTime=Math.max(0,a.currentTime-5)};
-  const sp=[1,0.8,1.2];let k=0;$(".sp",el).onclick=e=>{k=(k+1)%sp.length;a.playbackRate=sp[k];e.target.textContent=sp[k]+"×"};
+  const sp=[1,0.8,1.2];let k=0;$(".sp",el).onclick=e=>{k=(k+1)%sp.length;a.playbackRate=sp[k];const b=e.currentTarget;b.textContent=sp[k]+"×";b.setAttribute("aria-label","Скорость "+sp[k]+"×")};
   el._a=a;
 }
 function speak(text,btn){
@@ -775,11 +783,12 @@ function speak(text,btn){
 }
 const norm=s=>String(s||"").toLowerCase().replace(/[.,;:!?„“"»«]/g,"").replace(/\s+/g," ").trim();
 const wc=s=>(s.trim().match(/\S+/g)||[]).length;
+const wcRu=n=>n+" "+(n%10===1&&n%100!==11?"слово":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"слова":"слов");
 
 async function viewEx(si,id){
   const s=SECS[si];if(!s)return viewHome();
   $("#app").innerHTML=`<div class="loading"><div><img src="img/pip_normal.webp" alt=""><p>Загружаю…</p></div></div>`;
-  let L;try{L=await loadSec(si)}catch(e){$("#app").innerHTML='<div class="empty"><img src="img/pip_sad.webp" alt=""><p>Раздел не загрузился. Проверь интернет и обнови страницу.</p></div>';return}
+  let L;try{L=await loadSec(si)}catch(e){if(location.hash===`#e-${si}-${id}`)failView("Раздел не загрузился. Проверь интернет и попробуй ещё раз.");return}
   if(location.hash!==`#e-${si}-${id}`)return;
   const pos=L.findIndex(r=>r.i===id);const r=L[pos];if(!r)return viewSection(si);
   setLast(si,id);
@@ -802,7 +811,6 @@ async function viewEx(si,id){
   if(twoCol||MQ)$("#app").classList.add("wide");
   const paras=t=>t.split(/\n{2,}/).map(p=>`<p>${p}</p>`).join("");
   let body=esc(r.x).replace(gapRe,(m,n)=>`<button class="gap" data-n="${n}"><sup>${n}</sup><span class="v">…</span></button>`);
-  const crumbs=s.lv==="de"?"Einbürgerungstest":`${LV[s.lv].code} ${esc(s.exam)} · ${esc(s.name)}`;
   const hasKey=mcq.some(q=>q.c&&q.c.length)||!!(r.g&&Object.keys(r.g).length);
   const status=hasKey?(r.q.some(q=>q.src==="c")?`<span class="chip gold">ответы Claude</span>`:`<span class="chip ok">есть ключ</span>`):r.k===2?`<span class="chip">ключа нет</span>`:(r.k===1?`<span class="chip ok">есть ключ</span>`:"");
   const media=`${(r.a||[]).map((a,i)=>playerHtml(a,i)).join("")}${r.im?`<div class="figs">${r.im.map(src=>imgTag(src,"Иллюстрация к заданию")).join("")}</div>`:""}`;
@@ -824,7 +832,7 @@ async function viewEx(si,id){
    <div class="sheet"><div class="prun"><span>${exName}</span><span>${esc(s.name)}</span></div><h2 class="ph">${esc(r.t)}</h2>
    ${MQ?media+mxHtml+(r.tr?`<details class="fold" id="trd"><summary>Транскрипт аудио</summary><div>${esc(r.tr)}</div></details>`:""):twoCol?`<div class="split"><div class="col-t">${left}</div><div>${right}</div></div>`:left+right}
    </div>
-   <div id="result"></div><p class="tiny muted" style="text-align:center;margin:8px 0 0">Выдели слово в тексте или зажми его в варианте ответа, чтобы перевести</p>${!writing?`<div class="kbd-hint">a–d выбрать вариант · Enter проверить · ← → листать</div>`:""}
+   <div id="result" aria-live="polite"></div><p class="tiny muted" style="text-align:center;margin:8px 0 0">Выдели слово в тексте или зажми его в варианте ответа, чтобы перевести</p>${!writing?`<div class="kbd-hint">a–d выбрать вариант · Enter проверить · ← → листать</div>`:""}
    <div class="actions">${writing?`<button class="btn go" id="chk">Отметить как готово</button>`:`<button class="btn primary" id="chk">Проверить</button>`}<a class="btn side" id="skip" href="#${(n0=>n0!=null?`e-${si}-${n0}`:`s-${si}`)(pickNext(s,id,RUNFAIL))}">Пропустить</a></div>
 `;
   $$(".player").forEach(wirePlayer);
@@ -837,15 +845,15 @@ async function viewEx(si,id){
     if(r.wb){const used=new Set(Object.values(gapv));$$("#bank span").forEach(sp=>sp.classList.toggle("used",used.has(sp.dataset.w)))}}
   function openPicker(btn){if(checked)return;const n=btn.dataset.n||btn.dataset.oq;const opts=gapOpts(n);
     const ov=document.createElement("div");ov.className="ov";
-    ov.innerHTML=`<div class="sh" role="dialog" aria-label="Выбор ответа"><div class="grab"></div><h3>Пропуск ${esc(n)}</h3><div class="picks">${opts?opts.map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join(""):`<input id="gi" type="text" placeholder="Впиши ответ" value="${esc(gapv[n]||"")}" autocomplete="off" autocapitalize="off"><button class="btn primary" id="gok">Готово</button>`}${gapv[n]?`<button class="btn small" data-v="">Очистить</button>`:""}</div></div>`;
-    document.body.appendChild(ov);const close=()=>ov.remove();
+    ov.innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-label="Выбор ответа" tabindex="-1"><div class="grab"></div><h3>Пропуск ${esc(n)}</h3><div class="picks">${opts?opts.map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join(""):`<input id="gi" type="text" placeholder="Впиши ответ" aria-label="Ответ" value="${esc(gapv[n]||"")}" autocomplete="off" autocapitalize="off"><button class="btn primary" id="gok">Готово</button>`}${gapv[n]?`<button class="btn small" data-v="">Очистить</button>`:""}</div></div>`;
+    document.body.appendChild(ov);const close=()=>{ov.remove();if(btn.isConnected)btn.focus({preventScroll:true})};ov.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();close()}};
     ov.onclick=e=>{if(e.target===ov)return close();const b=e.target.closest("[data-v]");if(b){setGap(btn,b.dataset.v);close()}};
-    const gi=$("#gi",ov);if(gi){gi.focus();const ok=()=>{setGap(btn,gi.value.trim());close()};$("#gok",ov).onclick=ok;gi.onkeydown=e=>{if(e.key==="Enter")ok();if(e.key==="Escape")close()}}
+    const gi=$("#gi",ov);if(gi){gi.focus();const ok=()=>{setGap(btn,gi.value.trim());close()};$("#gok",ov).onclick=ok;gi.onkeydown=e=>{if(e.key==="Enter")ok()}}else $(".sh",ov).focus()
   }
   $$(".gap").forEach(b=>b.onclick=()=>openPicker(b));
   if(!MQ)$$(".q").forEach(qe=>{qe.onclick=e=>{const b=e.target.closest(".po");if(!b||checked)return;const qi=+qe.dataset.qi;sel[qi]=+b.dataset.oi;$$(".po",qe).forEach(x=>x.classList.toggle("sel",x===b))}});
   const TH=MQ?threads($("#mx"),r.q,sel,()=>checked):null;
-  const ta=$("#ans");if(ta){const k="dvw:"+nkey(NICK)+":"+id;try{ta.value=localStorage.getItem(k)||""}catch(e){}const up=()=>{$("#wc").textContent=wc(ta.value)+" слов";try{localStorage.setItem(k,ta.value)}catch(e){}};ta.oninput=up;up()}
+  const ta=$("#ans");if(ta){const k="dvw:"+nkey(NICK)+":"+id;try{ta.value=localStorage.getItem(k)||""}catch(e){}const up=()=>{$("#wc").textContent=wcRu(wc(ta.value));try{localStorage.setItem(k,ta.value)}catch(e){}};ta.oninput=up;up()}
   const sb=$("#say");if(sb)sb.onclick=()=>speak(r.b,sb);
   const qlist=r.q.filter(q=>q.q||(q.o&&q.o.length));
   function check(){
@@ -867,7 +875,7 @@ async function viewEx(si,id){
   }
   function afterCheck(){const c=$("#chk");c.innerHTML="Дальше"+IC.chev;c.className="btn primary";c.id="nxt";
     c.onclick=()=>{const n2=pickNext(s,id,RUNFAIL);go(n2!=null?`e-${si}-${n2}`:`s-${si}`)};
-    const sk=$("#skip");sk.textContent="Ещё раз";sk.removeAttribute("href");sk.setAttribute("role","button");sk.tabIndex=0;sk.onclick=e=>{e.preventDefault();route()}}
+    const sk=$("#skip");sk.textContent="Ещё раз";sk.setAttribute("href",location.hash);sk.setAttribute("role","button");sk.onclick=e=>{e.preventDefault();route()}}
   function resultHtml(s_,t_,unk){
     if(s_===null)return `<div class="result"><img src="img/pip_happy.webp" alt=""><div><b>Готово!</b><div class="small muted">Сравни свой текст с примером ответа выше.</div></div></div>`;
     if(!t_)return `<div class="result"><img src="img/pip_normal.webp" alt=""><div><b>Ключа к этому заданию нет</b><div class="small muted">Сверься с разбором и транскриптом.</div></div></div>`;
@@ -875,9 +883,9 @@ async function viewEx(si,id){
     const msg=pct===1?"Без единой ошибки!":pct>=.6?"Хорошо, ошибки разобраны ниже.":"Посмотри разборы и попробуй ещё раз.";
     return `<div class="result"><img src="img/${img}.webp" alt=""><div class="grow"><div class="big">${s_} / ${t_}</div><div class="small muted" style="margin-top:4px">${msg}${unk?` Без ключа: ${unk}.`:""}</div></div></div>`}
   $("#chk").onclick=check;
-  document.onkeydown=e=>{if(!location.hash.startsWith("#e-")||e.target.matches("input,textarea")||$(".ov"))return;
+  document.onkeydown=e=>{if(!location.hash.startsWith("#e-")||e.target.matches("input,textarea")||$(".ov")||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.key==="ArrowRight"&&next)go(`e-${si}-${next.i}`);else if(e.key==="ArrowLeft"&&prev)go(`e-${si}-${prev.i}`);
-    else if(e.key==="Enter"){e.preventDefault();($("#chk")||$("#nxt")).click()}
+    else if(e.key==="Enter"){if(e.target.closest("a[href],summary,.mk-pop,.mk-bar"))return;e.preventDefault();const b=$("#chk")||$("#nxt");if(b)b.click()}
     else{const k="abcdefgh".indexOf(e.key.toLowerCase());if(k<0||checked)return;const qi=qlist.findIndex((q,i)=>q.o&&q.o.length&&sel[i]===undefined);const qq=qi<0?qlist.length-1:qi;if(MQ)return;const qe=$(`.q[data-qi="${qq}"]`);const b=qe&&$$(".po",qe)[k];if(b)b.click()}};
 }
 /* MATCHING THREADS (по образцу тренажёра B2 Beruf): карточка ↔ текст, ниточки на широком экране */
@@ -904,7 +912,7 @@ function threads(box,qs,sel,isDone){
   const wide=()=>box.isConnected&&getComputedStyle(box).display==="grid";
   const pt=(el,S)=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2-S.left,y:r.top+r.height/2-S.top}};
   const curve=(a,b)=>{const d=Math.max(28,Math.abs(b.x-a.x)*.55);return`M${a.x.toFixed(1)} ${a.y.toFixed(1)}C${(a.x+d).toFixed(1)} ${a.y.toFixed(1)} ${(b.x-d).toFixed(1)} ${b.y.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`};
-  function draw(){raf=0;if(!box.isConnected)return;if(!wide()){svg.style.display=top.style.display="none";return}
+  function draw(){raf=0;if(!box.isConnected)return off();if(!wide()){svg.style.display=top.style.display="none";return}
     svg.style.display=top.style.display="";const S=box.getBoundingClientRect();[svg,top].forEach(v=>{v.setAttribute("width",S.width);v.setAttribute("height",S.height)});
     let h="",t="";P.forEach((card,qi)=>{const v=sel[qi];const a=pt($(".port",card),S);
       if(v!=null&&T[v])h+=`<path class="${st[qi]||"sel"}" d="${curve(a,pt($(".port",T[v]),S))}"/>`;
@@ -921,9 +929,12 @@ function threads(box,qs,sel,isDone){
       if(d.moved){const tg=document.elementFromPoint(ev.clientX,ev.clientY);const pad=tg&&tg.closest(".pad");if(pad&&box.contains(pad))connect(qi,+pad.dataset.oi);else setPend(null);dragEnd=true;setTimeout(()=>dragEnd=false,0)}
       else setPend(pend&&pend.q===qi?null:{q:qi})};
     addEventListener("pointermove",mv);addEventListener("pointerup",up)}
-  addEventListener("pointermove",e=>{if(pend&&pend.q!=null&&e.pointerType!=="touch"&&wide()){ptr={x:e.clientX,y:e.clientY};sched()}});
-  new ResizeObserver(sched).observe(box);addEventListener("resize",sched);
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pend)setPend(null)});
+  /* глобальные слушатели снимаются, когда задание закрыто (иначе копятся с каждым заданием) */
+  const onMove=e=>{if(!box.isConnected)return off();if(pend&&pend.q!=null&&e.pointerType!=="touch"&&wide()){ptr={x:e.clientX,y:e.clientY};sched()}};
+  const onKey=e=>{if(!box.isConnected)return off();if(e.key==="Escape"&&pend)setPend(null)};
+  const ro=new ResizeObserver(sched);
+  function off(){removeEventListener("pointermove",onMove);removeEventListener("resize",sched);document.removeEventListener("keydown",onKey);ro.disconnect()}
+  addEventListener("pointermove",onMove);ro.observe(box);addEventListener("resize",sched);document.addEventListener("keydown",onKey);
   paint();
   return{paint,mark(qi,s_,c){st[qi]=s_;fix[qi]=c;setPend(null)}};
 }
@@ -947,13 +958,14 @@ async function gTrans(k,r,big,opts){const key="dvt2:"+k+":"+r.i,n=r.o.length+2;l
 async function viewGame(k,id){
   const g=GIDX&&GIDX.find(x=>x.k===k);if(!g)return viewHome();
   if(!GCACHE[k])GCACHE[k]=fetch("data/g/"+k+".json").then(r=>r.json());
-  let L;try{L=await GCACHE[k]}catch(e){delete GCACHE[k];$("#app").innerHTML='<div class="empty"><img src="img/pip_sad.webp" alt=""><p>Игра не загрузилась. Обнови страницу.</p></div>';return}
+  const want=id==null?"#g-"+k:`#g-${k}-${id}`;
+  let L;try{L=await GCACHE[k]}catch(e){delete GCACHE[k];if(location.hash===want)failView("Игра не загрузилась. Проверь интернет и попробуй ещё раз.");return}
   const M=GK[k]||{n:k};
+  if(location.hash!==want)return;
   if(id==null){const nx=L.find(r=>!(pr("g"+r.i)&&pr("g"+r.i).done));if(nx)return go(`g-${k}-${nx.i}`);
     const okc=L.filter(x=>{const q=pr("g"+x.i);return q&&q.s}).length;
     $("#app").innerHTML=topbar("",esc(M.n))+`<div class="start done"><img src="img/pip_fire.webp" alt=""><h2>Все карточки пройдены!</h2><p class="muted">Верных ответов: ${nf(okc)} из ${nf(L.length)}.</p><div class="btns"><button class="btn primary" id="rs">Пройти заново</button><a class="btn" href="#">Все игры</a></div></div>`;
     $("#rs").onclick=()=>{resetIds(L.map(x=>"g"+x.i));go("g-"+k)};scrollTo(0,0);return}
-  if(location.hash!==`#g-${k}-${id}`)return;
   const pos=L.findIndex(r=>r.i===id);const r=L[pos];if(!r)return go("g-"+k);
   const next=L[pos+1];const done=L.filter(x=>pr("g"+x.i)&&pr("g"+x.i).done).length;
   const ims=r.im||[];const pick=ims.length>1&&r.o.length===ims.length&&r.o.every((o,i)=>o.trim().toUpperCase()==="AB"[i]);const long=r.o.some(o=>o.length>22);let big=gBig(k,r.t);let pp=(r.p||"").replace(/Waehle/g,"Wähle").replace(/Praeposition/g,"Präposition");if(big&&pp.endsWith(big)&&pp.length<big.length+6){big=pp;pp="Was bedeutet das?"}
@@ -966,7 +978,7 @@ async function viewGame(k,id){
     ${r.x?`<div class="gx" lang="de">${esc(r.x)}</div>`:""}
     <div class="gp">${esc(pp)}</div>
     <div class="gopts${long?" long":r.o.length<=4?" row":""}">${r.o.map((o,oi)=>`<button class="opt${/^(der|die|das)$/.test(o.trim())?" a-"+o.trim():""}" data-oi="${oi}" lang="de">${esc(o)}</button>`).join("")}</div>
-    <div id="gfb"></div>
+    <div id="gfb" aria-live="polite"></div>
   </div>
   <p class="tiny muted" style="text-align:center;margin:12px 0 0">${r.ru?"Нажми на карточку, чтобы увидеть перевод":"Зажми слово, чтобы перевести"}</p>
   <div class="actions"><a class="btn side" href="#">Все игры</a><button class="btn primary" id="gnext">Дальше${IC.chev}</button></div>`;
@@ -995,7 +1007,8 @@ async function viewGame(k,id){
     $("#gnext").focus()});
   $$(".gimgs figure.pick").forEach(f=>{const hit=()=>{const b=$$(".gopts .opt")[+f.dataset.oi];if(b)b.click()};f.onclick=hit;f.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();hit()}}});
   $("#gnext").onclick=()=>{const u=L.slice(pos+1).concat(L.slice(0,pos)).find(x=>!(pr("g"+x.i)&&pr("g"+x.i).done));go(u?`g-${k}-${u.i}`:`g-${k}`)};
-  document.onkeydown=e=>{if(!location.hash.startsWith("#g-")||e.target.matches("input,textarea"))return;
+  document.onkeydown=e=>{if(!location.hash.startsWith("#g-")||e.target.matches("input,textarea")||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==="Enter"&&e.target.closest("a[href],summary,#gflip,.mk-pop,.mk-bar"))return;
     if(e.key==="Enter"||e.key==="ArrowRight"){if(answered||e.key==="ArrowRight"){e.preventDefault();$("#gnext").click()}return}
     const j="1234".indexOf(e.key);const j2="abcd".indexOf(e.key.toLowerCase());const q=j>=0?j:j2;
     if(q>=0&&!answered){const b=$$(".gopts .opt")[q];if(b)b.click()}};
@@ -1003,7 +1016,7 @@ async function viewGame(k,id){
 /* DICTIONARY PAGE */
 function viewDict(){
   const all=myWords();
-  $("#app").innerHTML=topbar("","Мой словарь",all.length?`<span class="cnt">${nf(all.length)}</span>`:"")+(all.length?`<p class="small muted" style="margin:0 2px 12px">Выдели слово или фразу в любом задании и нажми «Перевести». Оно попадёт сюда.</p>${all.length>8?`<div class="search" style="margin-bottom:12px">${SRCH}<input id="dq" type="search" placeholder="Найти слово" autocomplete="off"></div>`:""}<div class="list" id="dl"></div>`:`<div class="empty"><img src="img/pip_normal.webp" alt=""><p>Словарь пока пуст. Выдели слово или фразу в любом задании и нажми «Перевести».</p></div>`);
+  $("#app").innerHTML=topbar("","Мой словарь",all.length?`<span class="cnt">${nf(all.length)}</span>`:"")+(all.length?`<p class="small muted" style="margin:0 2px 12px">Выдели слово или фразу в любом задании и нажми «Перевести». Оно попадёт сюда.</p>${all.length>8?`<div class="search" style="margin-bottom:12px">${SRCH}<input id="dq" type="search" placeholder="Найти слово" autocomplete="off" aria-label="Найти слово"></div>`:""}<div class="list" id="dl"></div>`:`<div class="empty"><img src="img/pip_normal.webp" alt=""><p>Словарь пока пуст. Выдели слово или фразу в любом задании и нажми «Перевести».</p></div>`);
   scrollTo(0,0);const dl=$("#dl");if(!dl)return;
   const draw=()=>{const v=(($("#dq")||{}).value||"").trim().toLowerCase();const L=myWords().filter(x=>!v||x.w.toLowerCase().includes(v)||(x.tr&&String(x.tr.tr).toLowerCase().includes(v)));
     dl.innerHTML=L.length?L.map(x=>{const t=x.tr;return `<div class="dw" data-k="${esc(x.k)}"><div class="grow"><div class="w" lang="de">${esc(t&&t.base||x.w)}</div>${t?`<div class="tr">${esc(t.tr)}</div>${t.hint?`<div class="ex">${esc(t.hint)}</div>`:""}${t.ex?`<div class="ex" lang="de">${esc(t.ex)}</div>`:""}`:`<button class="btn small" type="button" data-tr style="margin-top:8px">Перевести</button>`}</div><button class="iconbtn sm" type="button" data-say aria-label="Озвучить">${IC.snd}</button><button class="iconbtn sm" type="button" data-del aria-label="Убрать из словаря">${IC.x}</button></div>`}).join(""):`<p class="muted small">Ничего не нашлось.</p>`};
@@ -1022,7 +1035,7 @@ const FC_N=20,ART_C={der:"var(--blue-text)",die:"var(--brand-text)",das:"var(--o
 async function viewCards(k){
   const g=GIDX&&GIDX.find(x=>x.k===k);if(!g)return viewHome();
   if(!GCACHE[k])GCACHE[k]=fetch("data/g/"+k+".json").then(r=>r.json());
-  let L;try{L=await GCACHE[k]}catch(e){delete GCACHE[k];$("#app").innerHTML='<div class="empty"><img src="img/pip_sad.webp" alt=""><p>Карточки не загрузились. Обнови страницу.</p></div>';return}
+  let L;try{L=await GCACHE[k]}catch(e){delete GCACHE[k];if(location.hash==="#gc-"+k)failView("Карточки не загрузились. Проверь интернет и попробуй ещё раз.");return}
   if(location.hash!=="#gc-"+k)return;
   const M=GK[k]||{n:k},all=L.filter(r=>r.ru);if(!all.length)return go("g-"+k);
   const known=r=>{const q=pr("c"+r.i);return !!(q&&q.done&&q.s)};
@@ -1077,20 +1090,20 @@ function viewNick(){
   const L=nicks();
   $("#app").innerHTML=`<div class="hero"><img src="img/pip_normal.webp" alt="Пип"><div class="grow"><h1>Привет! Я Пип</h1><div class="say" style="margin-top:8px">Придумай ник. Под ним я буду хранить твой прогресс по упражнениям и играм.</div></div></div>
   <form class="nickform" id="nf" autocomplete="off">
-    <div><label class="flabel" for="nk">Ник</label><input class="field" id="nk" maxlength="20" placeholder="Например: anna_b1" autocapitalize="off" spellcheck="false" enterkeyhint="go"><div class="ferr" id="nkerr" role="status"></div></div>
+    <div><label class="flabel" for="nk">Ник</label><input class="field" id="nk" maxlength="20" placeholder="Например: anna_b1" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="nkerr"><div class="ferr" id="nkerr" role="status"></div></div>
     <button class="btn primary" id="nkgo" type="submit">Начать</button>
   </form>
-  ${L.length?`<div class="sec-title">Уже были здесь</div><div class="who">${L.map(n=>`<button class="btn small" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>`:""}
+  ${L.length?`<div class="sec-title">Уже были здесь</div><div class="who">${L.map(n=>`<button class="btn small" type="button" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>`:""}
   <div class="sec-title">Есть код переноса?</div>
-  <textarea class="field" id="code" placeholder="Вставь код из профиля на другом устройстве"></textarea><div class="ferr" id="cerr" role="status"></div>
-  <div class="btns" style="margin-top:6px"><button class="btn" id="cgo">Загрузить прогресс</button></div>`;
+  <textarea class="field" id="code" placeholder="Вставь код из профиля на другом устройстве" aria-label="Код переноса"></textarea><div class="ferr" id="cerr" role="status"></div>
+  <div class="btns" style="margin-top:10px"><button class="btn" type="button" id="cgo">Загрузить прогресс</button></div>`;
   const inp=$("#nk"),err=$("#nkerr"),btn=$("#nkgo");inp.focus();if(NICKMSG)err.textContent=NICKMSG;
-  const go=async n=>{NICKMSG="";n=n.trim();if(!NICK_RE.test(n)){err.textContent="От 2 до 20 символов: буквы, цифры, _ или -";return}
+  const go=async n=>{NICKMSG="";n=n.trim();if(btn.disabled)return;if(!NICK_RE.test(n)){err.textContent="От 2 до 20 символов: буквы, цифры, _ или -";return}
     btn.disabled=true;err.className="ferr";err.textContent="Проверяю ник…";const r=await signIn(n);btn.disabled=false;
     if(!r.ok){err.textContent=r.msg;return}err.textContent="";location.hash="";route()};
   $("#nf").onsubmit=e=>{e.preventDefault();go(inp.value)};
   $$(".who .btn").forEach(b=>b.onclick=()=>go(b.dataset.n));
-  $("#cgo").onclick=async()=>{const ce=$("#cerr");ce.className="ferr";try{const o=await readCode($("#code").value);const r=await signIn(o.n);if(!r.ok){ce.textContent=r.msg;return}const n=mergeP(dec(o.p))+(o.w&&typeof o.w==="object"?wMerge(o.w):0);if(CL.on){wPush();for(const id of Object.keys(P))CL.dirty.add(chunkOf(id));cloudPush()}ce.className="ferr ok";ce.textContent=n?"Готово: добавлено записей: "+n:"Готово, прогресс уже совпадает";setTimeout(()=>{location.hash="";route()},700)}catch(e){ce.textContent="Код не подошёл. Скопируй его целиком."}};
+  $("#cgo").onclick=async e=>{const cb=e.currentTarget,ce=$("#cerr");if(cb.disabled)return;cb.disabled=true;ce.className="ferr";try{const o=await readCode($("#code").value);const r=await signIn(o.n);if(!r.ok){ce.textContent=r.msg;return}const n=mergeP(dec(o.p))+(o.w&&typeof o.w==="object"?wMerge(o.w):0);if(CL.on){wPush();for(const id of Object.keys(P))CL.dirty.add(chunkOf(id));cloudPush()}ce.className="ferr ok";ce.textContent=n?"Готово, добавлено записей: "+n:"Готово, прогресс уже совпадает";setTimeout(()=>{location.hash="";route()},700)}catch(e){ce.textContent="Код не подошёл. Скопируй его целиком."}finally{cb.disabled=false}};
 }
 function viewMe(){
   let ex=0,ok=0,g=0;for(const [id,v] of Object.entries(P)){if(!v.done||id[0]==="v")continue;if(id[0]==="g")g++;else{ex++;if(v.t&&v.s===v.t)ok++}}
@@ -1099,21 +1112,21 @@ function viewMe(){
   <div class="sec-title">Прогресс</div>
   <div class="stats"><div><b>${ex.toLocaleString("ru")}</b><span>упражнений</span></div><div><b>${ok.toLocaleString("ru")}</b><span>без ошибок</span></div><div><b>${g.toLocaleString("ru")}</b><span>карточек в играх</span></div></div>${typeof VK!=="undefined"?VK.profileStats():""}
   <div class="sec-title">Перенос на другое устройство</div>
-  <p class="tiny muted" style="margin:0 2px 10px">${CL.on?"На ваших устройствах прогресс подтянется сам, если войти под этим ником. Код нужен для чужого браузера или телефона без входа в Claude.":"Скопируй код и вставь его на другом устройстве на экране входа."}</p>
-  <textarea class="field" id="mycode" readonly placeholder="Нажми «Показать код»"></textarea>
+  <p class="tiny muted" style="margin:0 2px 10px">${CL.on?"На твоих устройствах прогресс подтянется сам, если войти под этим ником. Код нужен для чужого браузера или телефона без входа в Claude.":"Скопируй код и вставь его на другом устройстве на экране входа."}</p>
+  <textarea class="field" id="mycode" readonly placeholder="Нажми «Показать код»" aria-label="Код переноса"></textarea>
   <div class="btns" style="margin-top:10px"><button class="btn" id="mk">Показать код</button><button class="btn" id="cp" disabled>Скопировать</button></div><div class="ferr ok" id="cpok" role="status"></div>
   <div class="sec-title">Сменить профиль</div>
   <div class="who">${L.map(n=>`<button class="btn small" data-n="${esc(n)}">${esc(n)}</button>`).join("")}<button class="btn small" id="out">Другой ник</button></div>
   <div class="sec-title">Удаление</div>
   <p class="tiny muted" style="margin:0 2px 10px">Сотрёт весь прогресс ника «${esc(NICK)}» на этом устройстве${CL.on?" и в облаке":""} и освободит ник. Вернуть будет нельзя.</p>
   <div class="btns"><button class="btn danger" id="del">Удалить профиль</button></div><div class="ferr" id="delmsg" role="status"></div>`;
-  $("#mk").onclick=async()=>{$("#mycode").value=await makeCode();$("#cp").disabled=false};
+  $("#mk").onclick=async()=>{const c=await makeCode(),t=$("#mycode");if(!t)return;t.value=c;$("#cp").disabled=false};
   $("#cp").onclick=async()=>{const t=$("#mycode");try{await navigator.clipboard.writeText(t.value);$("#cpok").textContent="Скопировано"}catch(e){t.select();$("#cpok").textContent="Выделено: скопируй вручную"}};
   $("#out").onclick=()=>{signOut();location.hash="";route()};
   let armT=0;$("#del").onclick=async e=>{const b=e.currentTarget;
     if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="Точно удалить? Нажми ещё раз";clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove("armed");b.textContent="Удалить профиль"},5000);return}
     clearTimeout(armT);b.disabled=true;b.textContent="Удаляю…";await deleteProfile();NICKMSG="Профиль удалён.";location.hash="";route()};
-  $$(".who .btn[data-n]").forEach(b=>b.onclick=async()=>{const n=b.dataset.n;signOut();const r=await signIn(n);if(!r.ok)NICKMSG=r.msg;location.hash="";route()});
+  $$(".who .btn[data-n]").forEach(b=>b.onclick=async()=>{if(b.disabled)return;$$(".who .btn").forEach(x=>x.disabled=true);const n=b.dataset.n;signOut();const r=await signIn(n);if(!r.ok)NICKMSG=r.msg;location.hash="";route()});
 }
 boot();
 </script>
