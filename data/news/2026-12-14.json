@@ -1,0 +1,1540 @@
+{
+ "date": "2026-12-14",
+ "items": [
+  {
+   "id": "netzhautchip",
+   "topic": "Wissenschaft",
+   "ru": "Крошечный чип под сетчаткой помогает людям с возрастной макулодистрофией снова видеть лучше",
+   "img": "data/news/img/2026-12-14-netzhautchip.webp",
+   "alt": "Älterer Mann sitzt in einer Augenklinik vor einem Untersuchungsgerät, auf dem Tisch liegt eine Brille mit kleiner Kamera",
+   "src": {
+    "name": "ZDFheute",
+    "url": "https://www.zdfheute.de/ratgeber/gesundheit/netzhautchip-makuladegeneration-auge-sehen-100.html"
+   },
+   "lv": {
+    "A1": {
+     "t": "Ein kleiner Chip hilft beim Sehen",
+     "x": [
+      "Viele alte Menschen sehen schlecht. Sie haben eine Krankheit im Auge. Sie heißt Makuladegeneration, kurz AMD.",
+      "Jetzt gibt es eine neue Hilfe. Ärzte setzen einen sehr kleinen Chip ins Auge. Der Chip ist nur zwei mal zwei Millimeter groß.",
+      "Die Menschen tragen auch eine Brille mit Kamera. Die Kamera schickt Bilder an den Chip.",
+      "In einer Studie bekommen 38 Menschen einen Chip. Viele sehen danach besser.",
+      "Das ist aber nicht leicht. Die Menschen müssen jeden Tag üben."
+     ],
+     "v": [
+      [
+       "die Krankheit",
+       "болезнь"
+      ],
+      [
+       "das Auge",
+       "глаз"
+      ],
+      [
+       "der Chip",
+       "чип"
+      ],
+      [
+       "die Brille",
+       "очки"
+      ],
+      [
+       "die Kamera",
+       "камера"
+      ],
+      [
+       "das Bild",
+       "изображение, картинка"
+      ],
+      [
+       "die Studie",
+       "исследование"
+      ],
+      [
+       "üben",
+       "тренироваться, упражняться"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Der Chip ist sehr groß",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die Brille hat eine Kamera",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Die Menschen müssen jeden Tag üben",
+       "a": true
+      }
+     ]
+    },
+    "A2": {
+     "t": "Neuer Chip im Auge: Patienten sehen wieder mehr",
+     "x": [
+      "Die Makuladegeneration, kurz AMD, ist eine Augenkrankheit. Sie kommt vor allem bei älteren Menschen vor. In Deutschland haben etwa eine Million Menschen diese Diagnose.",
+      "Jetzt gibt es eine neue Technik: einen winzigen Chip, der unter der Netzhaut sitzt. Er heißt PRIMA und ist nur zwei mal zwei Millimeter groß.",
+      "Die Patienten tragen dazu eine spezielle Brille mit Kamera. Die Kamera nimmt Bilder auf und schickt sie mit Infrarotlicht an den Chip.",
+      "In einer internationalen Studie haben 38 Menschen ein Implantat bekommen. Nach zwölf Monaten hat man bei 32 Patienten die Sehschärfe gemessen. 26 von ihnen haben beim Sehtest mindestens zehn Buchstaben mehr erkannt.",
+      "Seit Juli 2026 hat das System die europäische CE-Kennzeichnung. Trotzdem bezahlt die Krankenkasse nicht automatisch. Wichtig ist auch, dass die Patienten jeden Tag üben, wenn sie gute Ergebnisse wollen."
+     ],
+     "v": [
+      [
+       "die Augenkrankheit",
+       "глазная болезнь"
+      ],
+      [
+       "vor allem",
+       "прежде всего"
+      ],
+      [
+       "winzig",
+       "крошечный"
+      ],
+      [
+       "die Netzhaut",
+       "сетчатка"
+      ],
+      [
+       "aufnehmen",
+       "снимать, записывать"
+      ],
+      [
+       "das Implantat",
+       "имплантат"
+      ],
+      [
+       "die Krankenkasse",
+       "больничная касса"
+      ],
+      [
+       "das Ergebnis",
+       "результат"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Etwa eine Million Menschen in Deutschland haben die Diagnose AMD",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Der Chip sitzt nicht im Auge, sondern in der Brille",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "26 Patienten haben beim Sehtest mehr Buchstaben erkannt",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Die Krankenkasse bezahlt den Chip immer automatisch",
+       "a": false
+      }
+     ]
+    },
+    "B1": {
+     "t": "Netzhautchip soll Menschen mit AMD wieder mehr sehen lassen",
+     "x": [
+      "Für Menschen mit einer fortgeschrittenen altersbedingten Makuladegeneration (AMD) gibt es eine neue Hoffnung: einen Chip, der unter die Netzhaut implantiert wird. Das System heißt PRIMA, das Implantat ist nur zwei mal zwei Millimeter groß.",
+      "So funktioniert es: Der Patient trägt eine Brille mit Kamera. Die Bilder der Kamera werden per Infrarotlicht an das Implantat unter der Netzhaut übertragen.",
+      "Getestet wurde das System in der internationalen Studie PRIMAvera, an der 38 Menschen teilnahmen. Nach zwölf Monaten lagen für 32 von ihnen Ergebnisse zur Sehschärfe vor: Bei 26 Personen verbesserte sie sich um mindestens zehn Buchstaben auf der Sehtafel.",
+      "Nach Angaben der Deutschen Ophthalmologischen Gesellschaft (DOG) leben in Deutschland rund eine Million Menschen mit der Diagnose AMD. Etwa 400.000 von ihnen haben die fortgeschrittene trockene Form.",
+      "Seit Juli 2026 trägt das System die CE-Kennzeichnung. Das bedeutet aber nicht, dass die Krankenkassen die Kosten automatisch übernehmen. Der Hersteller nennt neun Zentren in Deutschland, unter anderem in Bonn, Hamburg und München. Außerdem müssen Betroffene täglich 1,5 bis 2 Stunden trainieren."
+     ],
+     "v": [
+      [
+       "fortgeschritten",
+       "запущенный, поздней стадии"
+      ],
+      [
+       "altersbedingt",
+       "возрастной"
+      ],
+      [
+       "implantieren",
+       "имплантировать"
+      ],
+      [
+       "übertragen",
+       "передавать"
+      ],
+      [
+       "teilnehmen an",
+       "участвовать в"
+      ],
+      [
+       "die Sehschärfe",
+       "острота зрения"
+      ],
+      [
+       "die Kosten übernehmen",
+       "брать на себя расходы"
+      ],
+      [
+       "der Hersteller",
+       "производитель"
+      ],
+      [
+       "der/die Betroffene",
+       "больной, пострадавший"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Wie gelangen die Bilder der Kamera zum Implantat?",
+       "o": [
+        "Über ein Kabel",
+        "Per Infrarotlicht",
+        "Über das Handy"
+       ],
+       "c": 1
+      },
+      {
+       "k": "mc",
+       "q": "Bei wie vielen Personen verbesserte sich die Sehschärfe um mindestens zehn Buchstaben?",
+       "o": [
+        "Bei 38",
+        "Bei 32",
+        "Bei 26"
+       ],
+       "c": 2
+      },
+      {
+       "k": "rf",
+       "s": "Etwa 400.000 Menschen in Deutschland haben die fortgeschrittene trockene Form",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Nach dem Eingriff müssen die Patienten nicht mehr trainieren",
+       "a": false
+      }
+     ]
+    },
+    "B2": {
+     "t": "Augenheilkunde: Netzhautimplantat weckt Hoffnung bei fortgeschrittener AMD",
+     "x": [
+      "Für Patientinnen und Patienten mit fortgeschrittener trockener Makuladegeneration sind die Behandlungsmöglichkeiten bislang begrenzt. Ein neues Netzhautimplantat namens PRIMA könnte das ändern: Der lediglich zwei mal zwei Millimeter große Chip wird unter die Netzhaut eingesetzt und empfängt Bilder, die eine Kamerabrille per Infrarotlicht überträgt.",
+      "Grundlage der Hoffnung ist die internationale PRIMAvera-Studie mit 38 Teilnehmenden. Nach zwölf Monaten lagen für 32 von ihnen Daten zur Sehschärfe vor. Den Ergebnissen zufolge habe sich diese bei 26 Personen um mindestens zehn Buchstaben auf der Sehtafel verbessert.",
+      "Die Zahl potenziell Betroffener ist erheblich. Nach Angaben der Deutschen Ophthalmologischen Gesellschaft leben hierzulande rund eine Million Menschen mit einer AMD-Diagnose, etwa 400.000 von ihnen mit der fortgeschrittenen trockenen Form.",
+      "Seit Juli 2026 trägt das System die CE-Kennzeichnung. Eine automatische Kostenübernahme durch die Krankenkassen ist damit allerdings nicht verbunden. Der Hersteller verweist auf neun zertifizierte Zentren, die es in Deutschland gebe, darunter in Bonn, Hamburg, München, Ulm und Trier.",
+      "Ein Selbstläufer ist die Therapie dennoch nicht. Betroffene sollen täglich 1,5 bis 2 Stunden trainieren, um mit dem neuen Seheindruck umgehen zu lernen. Ob die Kassen die Kosten künftig regelmäßig tragen werden, ist bislang offen."
+     ],
+     "v": [
+      [
+       "die Augenheilkunde",
+       "офтальмология"
+      ],
+      [
+       "begrenzt",
+       "ограниченный"
+      ],
+      [
+       "einsetzen",
+       "вставлять, имплантировать"
+      ],
+      [
+       "empfangen",
+       "принимать"
+      ],
+      [
+       "erheblich",
+       "значительный"
+      ],
+      [
+       "die Kostenübernahme",
+       "покрытие расходов"
+      ],
+      [
+       "zertifiziert",
+       "сертифицированный"
+      ],
+      [
+       "der Selbstläufer",
+       "дело, которое идёт само собой"
+      ],
+      [
+       "der Seheindruck",
+       "зрительное восприятие"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Was überträgt die Kamerabrille an das Implantat?",
+       "o": [
+        "Strom",
+        "Bilder per Infrarotlicht",
+        "Töne"
+       ],
+       "c": 1
+      },
+      {
+       "k": "mc",
+       "q": "Was gilt laut Text für die Kosten?",
+       "o": [
+        "Die Krankenkassen zahlen seit Juli 2026 automatisch",
+        "Die Studie bezahlt alle Implantate",
+        "Eine automatische Kostenübernahme gibt es nicht"
+       ],
+       "c": 2
+      },
+      {
+       "k": "mc",
+       "q": "Wie viele zertifizierte Zentren nennt der Hersteller?",
+       "o": [
+        "Neun",
+        "Zwölf",
+        "Achtunddreißig"
+       ],
+       "c": 0
+      },
+      {
+       "k": "rf",
+       "s": "Nach zwölf Monaten lagen die Ergebnisse von allen 38 Teilnehmenden vor",
+       "a": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "digitaler-euro",
+   "topic": "Wirtschaft",
+   "ru": "Страны ЕС и Европарламент предварительно согласовали правила цифрового евро, запуск планируется в 2029 году",
+   "img": "data/news/img/2026-12-14-digitaler-euro.webp",
+   "alt": "Hand hält ein Smartphone über ein Kartenterminal auf der Theke einer Bäckerei",
+   "src": {
+    "name": "ZDFheute",
+    "url": "https://www.zdfheute.de/wirtschaft/eu-digitaler-euro-rechtsrahmen-einigung-100.html"
+   },
+   "lv": {
+    "A1": {
+     "t": "Bald gibt es den digitalen Euro",
+     "x": [
+      "In Europa bezahlen viele Menschen mit Bargeld oder mit Karte. Bald gibt es noch eine Möglichkeit: den digitalen Euro.",
+      "Die EU-Länder und das Europaparlament sind jetzt einig. Sie haben Regeln für das neue Geld.",
+      "Mit dem digitalen Euro bezahlt man zum Beispiel mit dem Handy. Das soll nichts kosten. Es geht auch ohne Internet.",
+      "Das Bargeld bleibt. Man kann weiter mit Münzen und Scheinen bezahlen.",
+      "Die Europäische Zentralbank will den digitalen Euro im Jahr 2029 starten."
+     ],
+     "v": [
+      [
+       "bezahlen",
+       "платить"
+      ],
+      [
+       "das Bargeld",
+       "наличные"
+      ],
+      [
+       "die Karte",
+       "карта"
+      ],
+      [
+       "die Möglichkeit",
+       "возможность"
+      ],
+      [
+       "die Regel",
+       "правило"
+      ],
+      [
+       "das Handy",
+       "мобильный телефон"
+      ],
+      [
+       "die Münze",
+       "монета"
+      ],
+      [
+       "der Schein",
+       "купюра"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Mit dem digitalen Euro kann man auch ohne Internet bezahlen",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Das Bargeld gibt es dann nicht mehr",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Der digitale Euro soll im Jahr 2029 starten",
+       "a": true
+      }
+     ]
+    },
+    "A2": {
+     "t": "EU einigt sich auf Regeln für den digitalen Euro",
+     "x": [
+      "Die EU-Staaten und das Europaparlament haben sich in Brüssel auf Regeln für den digitalen Euro geeinigt. Die Einigung ist aber noch vorläufig.",
+      "Die Idee ist nicht neu. Die EU-Kommission hat schon im Juni 2023 einen Vorschlag gemacht. Die Europäische Zentralbank (EZB) möchte den digitalen Euro im Jahr 2029 einführen.",
+      "Der digitale Euro soll das Bargeld nicht ersetzen. Wer gern mit Münzen und Scheinen bezahlt, kann das also weiter tun.",
+      "Für Verbraucher soll das digitale Geld grundsätzlich kostenlos sein. Händler müssen es akzeptieren, nur für sehr kleine Firmen kann es Ausnahmen geben. Man soll auch bezahlen können, wenn man kein Internet hat.",
+      "Zinsen bekommt man für den digitalen Euro nicht. Ein Mitglied der EZB-Leitung hat gewarnt, dass US-Konzerne wichtige Teile der Technik für das Bezahlen besitzen."
+     ],
+     "v": [
+      [
+       "sich einigen",
+       "договориться"
+      ],
+      [
+       "vorläufig",
+       "предварительный"
+      ],
+      [
+       "der Vorschlag",
+       "предложение"
+      ],
+      [
+       "einführen",
+       "вводить"
+      ],
+      [
+       "ersetzen",
+       "заменять"
+      ],
+      [
+       "der Händler",
+       "торговец"
+      ],
+      [
+       "die Ausnahme",
+       "исключение"
+      ],
+      [
+       "die Zinsen",
+       "проценты"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Die Einigung ist schon endgültig",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die EU-Kommission hat 2023 einen Vorschlag gemacht",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Für den digitalen Euro bekommt man Zinsen",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Man soll auch ohne Internet bezahlen können",
+       "a": true
+      }
+     ]
+    },
+    "B1": {
+     "t": "Digitaler Euro: Einigung auf Regeln in Brüssel",
+     "x": [
+      "Die Einführung eines digitalen Euro ist ein Stück näher gerückt. Wie die irische EU-Ratspräsidentschaft mitteilte, einigten sich die EU-Staaten und das Europaparlament in Brüssel vorläufig auf einen rechtlichen Rahmen für das neue Zahlungsmittel.",
+      "Grundlage der Verhandlungen war ein Vorschlag der EU-Kommission aus dem Juni 2023. Seitdem wurde lange über die Details verhandelt. Die Europäische Zentralbank (EZB) strebt an, den digitalen Euro 2029 einzuführen.",
+      "Bargeld soll durch den digitalen Euro nicht ersetzt, sondern ergänzt werden. Für Verbraucherinnen und Verbraucher soll die Nutzung grundsätzlich kostenlos sein. Händler sollen verpflichtet werden, das digitale Geld anzunehmen; für Kleinstunternehmen sind Ausnahmen möglich.",
+      "Bezahlt werden kann laut den Plänen auch ohne Internetverbindung. Eine Geldanlage mit Zinsen soll der digitale Euro dagegen nicht sein. Damit unterscheidet er sich von einem Sparkonto bei der Bank.",
+      "Für die EZB geht es dabei auch um Europas Unabhängigkeit. EZB-Direktoriumsmitglied Piero Cipollone warnte, dass kritische Teile der Infrastruktur im Zahlungsverkehr US-Konzernen gehören."
+     ],
+     "v": [
+      [
+       "näher rücken",
+       "приближаться"
+      ],
+      [
+       "mitteilen",
+       "сообщать"
+      ],
+      [
+       "das Zahlungsmittel",
+       "платёжное средство"
+      ],
+      [
+       "anstreben",
+       "стремиться"
+      ],
+      [
+       "ergänzen",
+       "дополнять"
+      ],
+      [
+       "verpflichten",
+       "обязывать"
+      ],
+      [
+       "die Geldanlage",
+       "вложение денег"
+      ],
+      [
+       "die Unabhängigkeit",
+       "независимость"
+      ],
+      [
+       "der Zahlungsverkehr",
+       "платёжный оборот"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Wann möchte die EZB den digitalen Euro einführen?",
+       "o": [
+        "2023",
+        "2027",
+        "2029"
+       ],
+       "c": 2
+      },
+      {
+       "k": "mc",
+       "q": "Was gilt für Händler?",
+       "o": [
+        "Sie dürfen den digitalen Euro ablehnen",
+        "Sie sollen ihn grundsätzlich annehmen müssen",
+        "Sie müssen eine Gebühr an die EZB zahlen"
+       ],
+       "c": 1
+      },
+      {
+       "k": "rf",
+       "s": "Der digitale Euro soll das Bargeld ersetzen",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die irische Ratspräsidentschaft hat die Einigung mitgeteilt",
+       "a": true
+      }
+     ]
+    },
+    "B2": {
+     "t": "Zahlungsverkehr: Brüssel ebnet den Weg für den digitalen Euro",
+     "x": [
+      "Die EU-Mitgliedstaaten und das Europäische Parlament haben sich vorläufig auf einen Rechtsrahmen für den digitalen Euro verständigt. Dies teilte die irische Ratspräsidentschaft in Brüssel mit. Die Europäische Zentralbank peilt die Einführung des neuen Zahlungsmittels für das Jahr 2029 an.",
+      "Die Einigung geht auf einen Vorschlag der EU-Kommission vom Juni 2023 zurück. Kern des Vorhabens: Der digitale Euro soll das Bargeld ergänzen, nicht ersetzen. Für Verbraucher soll die Nutzung grundsätzlich kostenfrei sein, während Händler zur Annahme verpflichtet werden sollen – mit möglichen Ausnahmen für Kleinstunternehmen.",
+      "Bemerkenswert ist zudem die geplante Offline-Funktion: Zahlungen sollen auch ohne Internetverbindung möglich sein. Als verzinste Geldanlage ist der digitale Euro hingegen ausdrücklich nicht vorgesehen.",
+      "Die Befürworter verbinden mit dem Projekt vor allem strategische Ziele. EZB-Direktoriumsmitglied Piero Cipollone warnte, kritische Teile der Zahlungsinfrastruktur befänden sich im Besitz von US-Konzernen. Ein europäisches digitales Zahlungsmittel gilt als Möglichkeit, diese Abhängigkeit zu verringern.",
+      "Offen ist allerdings, ob die Bürgerinnen und Bürger das Angebot tatsächlich nutzen werden. Zudem muss die vorläufige Einigung noch formell bestätigt werden, bevor die technischen Vorbereitungen für den Start in die entscheidende Phase gehen."
+     ],
+     "v": [
+      [
+       "sich verständigen",
+       "договориться"
+      ],
+      [
+       "anpeilen",
+       "нацеливаться"
+      ],
+      [
+       "zurückgehen auf",
+       "восходить к"
+      ],
+      [
+       "die Annahme",
+       "приём"
+      ],
+      [
+       "ausdrücklich",
+       "явно, однозначно"
+      ],
+      [
+       "vorsehen",
+       "предусматривать"
+      ],
+      [
+       "der Besitz",
+       "владение"
+      ],
+      [
+       "die Abhängigkeit",
+       "зависимость"
+      ],
+      [
+       "verringern",
+       "уменьшать"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Worauf geht die Einigung zurück?",
+       "o": [
+        "Auf einen Vorschlag der EU-Kommission von 2023",
+        "Auf einen Vorschlag der EZB von 2029",
+        "Auf eine Initiative der Händler"
+       ],
+       "c": 0
+      },
+      {
+       "k": "mc",
+       "q": "Wovor warnte Piero Cipollone?",
+       "o": [
+        "Dass das Bargeld verschwindet",
+        "Dass Händler zu hohe Gebühren zahlen",
+        "Dass US-Konzerne kritische Teile der Infrastruktur besitzen"
+       ],
+       "c": 2
+      },
+      {
+       "k": "mc",
+       "q": "Was ist der digitale Euro laut Plan ausdrücklich nicht?",
+       "o": [
+        "Ein Zahlungsmittel",
+        "Eine verzinste Geldanlage",
+        "Offline nutzbar"
+       ],
+       "c": 1
+      },
+      {
+       "k": "rf",
+       "s": "Die Einigung ist bereits endgültig und formell bestätigt",
+       "a": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "weihnachtsgeschaeft",
+   "topic": "Alltag",
+   "ru": "Торговцы недовольны предрождественскими продажами, особенно маленькие магазины",
+   "img": "data/news/img/2026-12-14-weihnachtsgeschaeft.webp",
+   "alt": "Geschmücktes Schaufenster in einer fast leeren Fußgängerzone an einem Winterabend",
+   "src": {
+    "name": "ZDFheute",
+    "url": "https://www.zdfheute.de/wirtschaft/handel-weihnachten-weihnachtsgeschaeft-haendler-umsatz-100.html"
+   },
+   "lv": {
+    "A1": {
+     "t": "Geschäfte verkaufen weniger",
+     "x": [
+      "Es ist Advent. Bald ist Weihnachten. Viele Menschen kaufen jetzt Geschenke.",
+      "Aber viele Geschäfte sind nicht zufrieden. Das Geschäft läuft nicht gut.",
+      "Das sagt der Handelsverband HDE. Er fragt rund 300 Firmen.",
+      "Vor allem kleine Läden haben Probleme. Viele sagen: Es kommen weniger Kunden als im letzten Jahr.",
+      "Der Verband denkt: Eine Person gibt für Geschenke im Durchschnitt etwa 262 Euro aus. Die Händler hoffen jetzt auf die letzte Woche vor Weihnachten."
+     ],
+     "v": [
+      [
+       "das Geschenk",
+       "подарок"
+      ],
+      [
+       "das Geschäft",
+       "магазин; торговля"
+      ],
+      [
+       "zufrieden",
+       "довольный"
+      ],
+      [
+       "fragen",
+       "спрашивать"
+      ],
+      [
+       "der Laden",
+       "лавка, магазин"
+      ],
+      [
+       "der Kunde",
+       "клиент, покупатель"
+      ],
+      [
+       "ausgeben",
+       "тратить"
+      ],
+      [
+       "hoffen",
+       "надеяться"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Alle Geschäfte sind sehr zufrieden",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Kleine Läden haben weniger Kunden als im letzten Jahr",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Der Verband fragt rund 3000 Firmen",
+       "a": false
+      }
+     ]
+    },
+    "A2": {
+     "t": "Händler sind vom Weihnachtsgeschäft enttäuscht",
+     "x": [
+      "Vor Weihnachten kaufen viele Menschen Geschenke. Für die Geschäfte ist diese Zeit deshalb sehr wichtig. Doch in diesem Jahr sind viele Händler bisher nicht zufrieden.",
+      "Der Handelsverband Deutschland (HDE) hat rund 300 Firmen gefragt. 72 Prozent haben gesagt, dass die letzte Woche nicht so gut gelaufen ist.",
+      "Besonders schwer haben es kleine Geschäfte. Hier sind 80 Prozent unzufrieden. Viele kleine Läden berichten, dass weniger Kunden gekommen sind als im letzten Jahr.",
+      "Insgesamt rechnet der Verband für November und Dezember trotzdem mit etwas mehr Umsatz: 129,2 Milliarden Euro, also zwei Prozent mehr. Für Geschenke gibt man im Durchschnitt etwa 262 Euro pro Person aus, ungefähr so viel wie 2025.",
+      "Die Händler hoffen jetzt auf die letzte Woche vor den Feiertagen. Wenn dann mehr Kunden kommen, kann das Weihnachtsgeschäft noch besser werden."
+     ],
+     "v": [
+      [
+       "enttäuscht",
+       "разочарованный"
+      ],
+      [
+       "der Händler",
+       "торговец"
+      ],
+      [
+       "bisher",
+       "до сих пор"
+      ],
+      [
+       "laufen",
+       "идти (о делах)"
+      ],
+      [
+       "unzufrieden",
+       "недовольный"
+      ],
+      [
+       "berichten",
+       "сообщать"
+      ],
+      [
+       "der Umsatz",
+       "оборот, выручка"
+      ],
+      [
+       "der Durchschnitt",
+       "среднее значение"
+      ],
+      [
+       "die Feiertage",
+       "праздники"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Der HDE hat rund 300 Firmen gefragt",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Bei kleinen Geschäften sind 80 Prozent unzufrieden",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Der Verband rechnet mit weniger Umsatz als im letzten Jahr",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die Menschen geben für Geschenke viel mehr Geld aus als 2025",
+       "a": false
+      }
+     ]
+    },
+    "B1": {
+     "t": "Schwacher Advent: Viele Händler enttäuscht vom Weihnachtsgeschäft",
+     "x": [
+      "Der deutsche Einzelhandel ist mit dem bisherigen Weihnachtsgeschäft unzufrieden. Das zeigt eine Umfrage des Handelsverbands Deutschland (HDE), für die zwischen dem 11. und 13. Dezember rund 300 Betriebe befragt wurden.",
+      "72 Prozent der Händler bezeichneten die Geschäftsentwicklung der vergangenen Woche als nicht so gut. Bei kleinen Unternehmen lag die Unzufriedenheit sogar bei 80 Prozent, und 76 Prozent von ihnen berichteten, dass weniger Kundinnen und Kunden kamen als im Vorjahr.",
+      "Insgesamt erwartet der Verband für November und Dezember einen Umsatz von 129,2 Milliarden Euro, das wären zwei Prozent mehr als im Vorjahr. Diese Zahl ist allerdings nicht preisbereinigt, das heißt: Die Inflation ist nicht herausgerechnet.",
+      "Für Geschenke wollen die Menschen nach Schätzung des HDE im Durchschnitt rund 262 Euro ausgeben. Im Jahr 2025 waren es 263 Euro.",
+      "Auch der Blick nach vorn ist eher pessimistisch: 61 Prozent der Befragten blicken negativ auf die kommenden Tage. HDE-Hauptgeschäftsführer Stefan Genth hofft dennoch, dass die letzte Woche vor den Feiertagen zusätzliche Kaufimpulse bringt."
+     ],
+     "v": [
+      [
+       "der Einzelhandel",
+       "розничная торговля"
+      ],
+      [
+       "die Umfrage",
+       "опрос"
+      ],
+      [
+       "befragen",
+       "опрашивать"
+      ],
+      [
+       "bezeichnen als",
+       "называть, характеризовать как"
+      ],
+      [
+       "das Vorjahr",
+       "прошлый год"
+      ],
+      [
+       "preisbereinigt",
+       "с поправкой на цены"
+      ],
+      [
+       "herausrechnen",
+       "исключать при расчёте"
+      ],
+      [
+       "die Schätzung",
+       "оценка"
+      ],
+      [
+       "der/die Befragte",
+       "опрошенный"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Wann wurden die Händler befragt?",
+       "o": [
+        "Zwischen dem 11. und 13. Dezember",
+        "Im November",
+        "Am 24. Dezember"
+       ],
+       "c": 0
+      },
+      {
+       "k": "mc",
+       "q": "Wie viel wollen die Menschen im Durchschnitt für Geschenke ausgeben?",
+       "o": [
+        "Rund 129 Euro",
+        "Rund 262 Euro",
+        "Rund 300 Euro"
+       ],
+       "c": 1
+      },
+      {
+       "k": "rf",
+       "s": "Die Umsatzzahl von 129,2 Milliarden Euro ist preisbereinigt",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Bei kleinen Unternehmen sind 80 Prozent unzufrieden",
+       "a": true
+      }
+     ]
+    },
+    "B2": {
+     "t": "Einzelhandel: Ernüchterung im Weihnachtsgeschäft",
+     "x": [
+      "Für den deutschen Einzelhandel verläuft die wichtigste Verkaufszeit des Jahres bislang enttäuschend. Bei einer Umfrage des Handelsverbands Deutschland (HDE) unter rund 300 Betrieben, durchgeführt zwischen dem 11. und 13. Dezember, bezeichneten 72 Prozent die Geschäftsentwicklung der zurückliegenden Woche als „nicht so gut“.",
+      "Besonders deutlich fällt die Unzufriedenheit bei kleinen Unternehmen aus: Hier liegt sie bei 80 Prozent, 76 Prozent beklagen einen Rückgang der Besucherzahlen gegenüber dem Vorjahr. Für den inhabergeführten Handel, der stark auf Laufkundschaft in den Innenstädten angewiesen ist, wiegt das besonders schwer.",
+      "Auf den ersten Blick wirkt die Prognose des Verbands dennoch solide: Für November und Dezember rechnet der HDE mit einem Umsatz von 129,2 Milliarden Euro, einem Plus von zwei Prozent. Allerdings ist dieser Wert nicht preisbereinigt, die Teuerung ist darin also nicht herausgerechnet.",
+      "Auch bei den Geschenken halten sich die Verbraucher zurück. Durchschnittlich wollen sie dem HDE zufolge rund 262 Euro pro Person ausgeben, nach 263 Euro im Jahr 2025. Zudem blicken 61 Prozent der befragten Händler pessimistisch auf die kommenden Tage.",
+      "HDE-Hauptgeschäftsführer Stefan Genth setzt seine Hoffnung auf den Endspurt. Er hoffe, dass die letzte Woche vor den Feiertagen zusätzliche Kaufimpulse bringe. Ob sich die Stimmung tatsächlich dreht, wird sich erst nach Weihnachten zeigen."
+     ],
+     "v": [
+      [
+       "die Ernüchterung",
+       "отрезвление, разочарование"
+      ],
+      [
+       "beklagen",
+       "жаловаться на"
+      ],
+      [
+       "der Rückgang",
+       "снижение"
+      ],
+      [
+       "inhabergeführt",
+       "управляемый владельцем"
+      ],
+      [
+       "die Laufkundschaft",
+       "случайные покупатели"
+      ],
+      [
+       "angewiesen sein auf",
+       "зависеть от"
+      ],
+      [
+       "die Teuerung",
+       "рост цен"
+      ],
+      [
+       "sich zurückhalten",
+       "сдерживаться"
+      ],
+      [
+       "der Endspurt",
+       "финишный рывок"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Wie viele Betriebe hat der HDE befragt?",
+       "o": [
+        "Rund 3000",
+        "Rund 30",
+        "Rund 300"
+       ],
+       "c": 2
+      },
+      {
+       "k": "mc",
+       "q": "Warum sagt das Umsatzplus von zwei Prozent nur begrenzt etwas aus?",
+       "o": [
+        "Die Zahl ist nicht preisbereinigt",
+        "Die Zahl stammt aus dem Jahr 2025",
+        "Online-Händler wurden nicht gezählt"
+       ],
+       "c": 0
+      },
+      {
+       "k": "mc",
+       "q": "Worauf hofft Stefan Genth?",
+       "o": [
+        "Dass die Geschäfte früher schließen",
+        "Auf zusätzliche Kaufimpulse in der letzten Woche vor den Feiertagen",
+        "Auf höhere Preise im Januar"
+       ],
+       "c": 1
+      },
+      {
+       "k": "rf",
+       "s": "Die Geschenkausgaben pro Person sind im Vergleich zu 2025 deutlich gestiegen",
+       "a": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "hochmoor",
+   "topic": "Umwelt",
+   "ru": "Верховое болото выбрано «Почвой года 2027» — оно хранит очень много углерода",
+   "img": "data/news/img/2026-12-14-hochmoor-foto.webp",
+   "alt": "Verschneites Hochmoor mit kleinen Kiefern und einem halb zugefrorenen Moorsee im Winter",
+   "credit": {
+    "author": "Abrget47j",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Viru_Bog_at_winter.jpg"
+   },
+   "src": {
+    "name": "ZDFheute",
+    "url": "https://www.zdfheute.de/wissen/hochmoore-boden-des-jahres-100.html"
+   },
+   "lv": {
+    "A1": {
+     "t": "Das Hochmoor ist Boden des Jahres",
+     "x": [
+      "Jedes Jahr gibt es einen „Boden des Jahres“. Für 2027 ist es das Hochmoor.",
+      "Ein Hochmoor ist sehr nass. Es wächst sehr langsam: In 1000 Jahren wird es nur etwa einen Meter höher.",
+      "Das Hochmoor ist wichtig für das Klima. Es speichert viel Kohlenstoff, mehr als ein Feld oder eine Wiese.",
+      "Viele Hochmoore in Deutschland liegen in Niedersachsen. Dort sind es etwa 77 Prozent.",
+      "Es gibt jetzt auch ein Tier des Jahres im Boden. Es ist sehr klein und heißt Moorhornmilbe."
+     ],
+     "v": [
+      [
+       "der Boden",
+       "почва"
+      ],
+      [
+       "nass",
+       "мокрый"
+      ],
+      [
+       "wachsen",
+       "расти"
+      ],
+      [
+       "langsam",
+       "медленно"
+      ],
+      [
+       "das Klima",
+       "климат"
+      ],
+      [
+       "speichern",
+       "накапливать, хранить"
+      ],
+      [
+       "das Feld",
+       "поле"
+      ],
+      [
+       "die Wiese",
+       "луг"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Das Hochmoor wächst sehr schnell",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Viele Hochmoore liegen in Niedersachsen",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Die Moorhornmilbe ist ein großes Tier",
+       "a": false
+      }
+     ]
+    },
+    "A2": {
+     "t": "Hochmoor wird „Boden des Jahres 2027“",
+     "x": [
+      "Das Thünen-Institut in Braunschweig und das Kuratorium Boden des Jahres haben das Hochmoor zum „Boden des Jahres 2027“ gewählt. Sie haben das zum Weltbodentag bekannt gegeben.",
+      "Hochmoore sind sehr wichtig für das Klima, weil sie viel Kohlenstoff speichern. Schon der oberste Meter Boden enthält mehr als viermal so viel Kohlenstoff wie ein normaler Acker oder eine Wiese.",
+      "Ein Hochmoor wächst sehr langsam. In 1000 Jahren wird es nur etwa einen Meter höher. In Deutschland gibt es rund 269.000 Hektar Hochmoor, die meisten davon in Niedersachsen.",
+      "Wenn man ein Moor trockenlegt, ist das schlecht für die Umwelt. Dann gehen jedes Jahr pro Hektar etwa 6,4 Tonnen Kohlenstoff verloren. In Niedersachsen macht man deshalb viele Moore wieder nass.",
+      "Zum ersten Mal gibt es außerdem ein „Bodenlebewesen des Jahres“: die Moorhornmilbe."
+     ],
+     "v": [
+      [
+       "wählen",
+       "выбирать"
+      ],
+      [
+       "bekannt geben",
+       "объявлять"
+      ],
+      [
+       "der Kohlenstoff",
+       "углерод"
+      ],
+      [
+       "enthalten",
+       "содержать"
+      ],
+      [
+       "der Acker",
+       "пашня"
+      ],
+      [
+       "das Moor",
+       "болото"
+      ],
+      [
+       "trockenlegen",
+       "осушать"
+      ],
+      [
+       "verloren gehen",
+       "теряться"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Das Hochmoor ist der Boden des Jahres 2027",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Ein Hochmoor wächst in 1000 Jahren etwa zehn Meter",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die meisten Hochmoore in Deutschland liegen in Niedersachsen",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "In Niedersachsen legt man jetzt viele Moore trocken",
+       "a": false
+      }
+     ]
+    },
+    "B1": {
+     "t": "Klimaschützer im Untergrund: Hochmoor ist Boden des Jahres 2027",
+     "x": [
+      "Das Hochmoor ist zum „Boden des Jahres 2027“ gekürt worden. Die Wahl gaben das Thünen-Institut in Braunschweig und das Kuratorium Boden des Jahres anlässlich des Weltbodentags bekannt. Erstmals wurde außerdem ein „Bodenlebewesen des Jahres“ bestimmt: die Moorhornmilbe.",
+      "Hochmoore gelten als wichtige Speicher für Kohlenstoff. Nach Angaben des Umweltbundesamts speichert bereits der oberste Bodenmeter eines Hochmoors mehr als viermal so viel Kohlenstoff wie gewöhnliche Äcker oder Wiesen.",
+      "Gleichzeitig entstehen Hochmoore äußerst langsam: In 1000 Jahren wachsen sie nur um etwa einen Meter. Deutschlandweit bedecken sie rund 269.000 Hektar, etwa 77 Prozent davon liegen in Niedersachsen.",
+      "Problematisch wird es, wenn Moore trockengelegt werden, zum Beispiel für die Landwirtschaft. Pro Hektar entweichen dann jährlich rund 6,4 Tonnen Kohlenstoff, und der Boden sackt um mehr als einen Zentimeter pro Jahr ab.",
+      "Deshalb werden in Niedersachsen viele Hochmoore wiedervernässt. Das Wasser soll dafür sorgen, dass der Kohlenstoff im Boden bleibt."
+     ],
+     "v": [
+      [
+       "küren",
+       "избирать, провозглашать"
+      ],
+      [
+       "anlässlich",
+       "по случаю"
+      ],
+      [
+       "der Speicher",
+       "хранилище"
+      ],
+      [
+       "gewöhnlich",
+       "обычный"
+      ],
+      [
+       "entstehen",
+       "возникать"
+      ],
+      [
+       "bedecken",
+       "покрывать"
+      ],
+      [
+       "entweichen",
+       "улетучиваться"
+      ],
+      [
+       "absacken",
+       "оседать"
+      ],
+      [
+       "wiedervernässen",
+       "повторно обводнять"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Wer hat das Hochmoor zum Boden des Jahres gewählt?",
+       "o": [
+        "Das Umweltbundesamt allein",
+        "Das Thünen-Institut und das Kuratorium Boden des Jahres",
+        "Das Land Niedersachsen"
+       ],
+       "c": 1
+      },
+      {
+       "k": "mc",
+       "q": "Was passiert, wenn ein Moor trockengelegt wird?",
+       "o": [
+        "Es wächst schneller",
+        "Es speichert mehr Kohlenstoff",
+        "Kohlenstoff entweicht und der Boden sackt ab"
+       ],
+       "c": 2
+      },
+      {
+       "k": "rf",
+       "s": "Zum ersten Mal gibt es ein Bodenlebewesen des Jahres",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Etwa 77 Prozent der deutschen Hochmoore liegen in Bayern",
+       "a": false
+      }
+     ]
+    },
+    "B2": {
+     "t": "Bodenschutz: Hochmoor wird zum „Boden des Jahres 2027“ gekürt",
+     "x": [
+      "Anlässlich des Weltbodentags haben das Thünen-Institut in Braunschweig und das Kuratorium Boden des Jahres das Hochmoor zum „Boden des Jahres 2027“ ernannt. Damit rückt ein Ökosystem in den Blick, dessen Bedeutung für den Klimaschutz häufig unterschätzt wird. Erstmals kürten die Fachleute zudem ein „Bodenlebewesen des Jahres“: die Moorhornmilbe.",
+      "Die Speicherleistung ist beachtlich. Das Umweltbundesamt weist darauf hin, dass bereits der oberste Bodenmeter eines Hochmoors mehr als viermal so viel Kohlenstoff binde wie herkömmliche Acker- oder Grünlandflächen. Diese Vorräte entstehen allerdings über lange Zeiträume: Hochmoore wachsen in 1000 Jahren um lediglich rund einen Meter.",
+      "Bundesweit nehmen Hochmoore etwa 269.000 Hektar ein, rund 77 Prozent davon in Niedersachsen. Werden sie trockengelegt, kehrt sich ihre Funktion um: Pro Hektar entweichen dann jährlich etwa 6,4 Tonnen Kohlenstoff, zugleich sackt der Boden um mehr als einen Zentimeter pro Jahr ab.",
+      "Vor diesem Hintergrund setzt Niedersachsen auf die Wiedervernässung zahlreicher Hochmoore. Der Torfkörper soll wieder unter Wasser stehen, damit der gespeicherte Kohlenstoff nicht weiter freigesetzt wird.",
+      "Konfliktfrei ist dieser Weg jedoch nicht, da viele entwässerte Moorflächen land- oder forstwirtschaftlich genutzt werden. Klimaschutz und wirtschaftliche Interessen müssen daher gegeneinander abgewogen werden."
+     ],
+     "v": [
+      [
+       "ernennen",
+       "назначать, провозглашать"
+      ],
+      [
+       "unterschätzen",
+       "недооценивать"
+      ],
+      [
+       "binden",
+       "связывать"
+      ],
+      [
+       "herkömmlich",
+       "традиционный, обычный"
+      ],
+      [
+       "der Vorrat",
+       "запас"
+      ],
+      [
+       "sich umkehren",
+       "меняться на противоположное"
+      ],
+      [
+       "freisetzen",
+       "высвобождать"
+      ],
+      [
+       "der Torfkörper",
+       "торфяная залежь"
+      ],
+      [
+       "abwägen",
+       "взвешивать"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Wie schnell wachsen Hochmoore laut Text?",
+       "o": [
+        "Etwa einen Meter in 100 Jahren",
+        "Etwa einen Meter in 1000 Jahren",
+        "Etwa einen Zentimeter pro Jahr"
+       ],
+       "c": 1
+      },
+      {
+       "k": "mc",
+       "q": "Was ist das Ziel der Wiedervernässung?",
+       "o": [
+        "Der gespeicherte Kohlenstoff soll im Boden bleiben",
+        "Mehr Fläche für die Landwirtschaft",
+        "Neue Wälder sollen entstehen"
+       ],
+       "c": 0
+      },
+      {
+       "k": "mc",
+       "q": "Was wurde in diesem Jahr zum ersten Mal gekürt?",
+       "o": [
+        "Ein Boden des Jahres",
+        "Ein Moor des Jahres",
+        "Ein Bodenlebewesen des Jahres"
+       ],
+       "c": 2
+      },
+      {
+       "k": "rf",
+       "s": "Ein trockengelegtes Hochmoor gibt jährlich pro Hektar rund 6,4 Tonnen Kohlenstoff ab",
+       "a": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "langlauf",
+   "topic": "Sport",
+   "ru": "Лыжница Виктория Карл выиграла этап Кубка мира в Давосе через две недели после окончания допинговой дисквалификации",
+   "img": "data/news/img/2026-12-14-langlauf.webp",
+   "alt": "Langläuferinnen auf einer verschneiten Loipe in einem Alpental",
+   "src": {
+    "name": "ZDFheute",
+    "url": "https://www.zdfheute.de/sport/wintersport/langlauf-victoria-carl-weltcupsieg-dopingsperre-100.html"
+   },
+   "lv": {
+    "A1": {
+     "t": "Victoria Carl gewinnt in Davos",
+     "x": [
+      "Victoria Carl ist eine Sportlerin aus Deutschland. Sie macht Langlauf auf Skiern.",
+      "Am Sonntag gibt es ein Rennen in Davos in der Schweiz. Die Strecke ist fünf Kilometer lang.",
+      "Victoria Carl gewinnt das Rennen. Sie ist 8,2 Sekunden schneller als Linn Svahn aus Schweden.",
+      "Für Carl ist der Sieg sehr wichtig. Sie durfte 18 Monate keine Rennen laufen. Der Grund war eine Dopingsperre.",
+      "Eine andere Sportlerin findet das Comeback nicht gut. Sie kritisiert es."
+     ],
+     "v": [
+      [
+       "die Sportlerin",
+       "спортсменка"
+      ],
+      [
+       "der Langlauf",
+       "лыжные гонки"
+      ],
+      [
+       "das Rennen",
+       "гонка"
+      ],
+      [
+       "die Strecke",
+       "дистанция"
+      ],
+      [
+       "gewinnen",
+       "выигрывать"
+      ],
+      [
+       "schnell",
+       "быстрый"
+      ],
+      [
+       "der Sieg",
+       "победа"
+      ],
+      [
+       "der Grund",
+       "причина"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Das Rennen ist in Davos",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Carl ist langsamer als Linn Svahn",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Alle Sportlerinnen finden das Comeback gut",
+       "a": false
+      }
+     ]
+    },
+    "A2": {
+     "t": "Erster Sieg nach der Sperre: Carl gewinnt in Davos",
+     "x": [
+      "Die deutsche Langläuferin Victoria Carl hat am Sonntag ein Weltcuprennen in Davos gewonnen. Das Rennen war ein Massenstart über fünf Kilometer.",
+      "Carl ist 8,2 Sekunden vor der Schwedin Linn Svahn ins Ziel gekommen. Dritte ist die US-Amerikanerin Julia Kern geworden.",
+      "Für Carl war es ein besonderer Tag, weil sie lange nicht starten durfte. Sie hatte eine Dopingsperre von 18 Monaten. Die Sperre ist erst vor etwa zwei Wochen zu Ende gegangen.",
+      "Auch eine andere Deutsche ist gut gelaufen: Helen Hoffmann ist Sechste geworden. Sie war damit die zweitbeste Deutsche im Rennen.",
+      "Es hat aber auch Kritik gegeben. Die Schwedin Maja Dahlqvist hat gesagt, dass sie Carls Comeback nicht gut findet."
+     ],
+     "v": [
+      [
+       "die Langläuferin",
+       "лыжница"
+      ],
+      [
+       "das Weltcuprennen",
+       "гонка Кубка мира"
+      ],
+      [
+       "der Massenstart",
+       "масс-старт"
+      ],
+      [
+       "ins Ziel kommen",
+       "финишировать"
+      ],
+      [
+       "die Sperre",
+       "дисквалификация"
+      ],
+      [
+       "zu Ende gehen",
+       "заканчиваться"
+      ],
+      [
+       "besonder-",
+       "особенный"
+      ],
+      [
+       "die Kritik",
+       "критика"
+      ]
+     ],
+     "q": [
+      {
+       "k": "rf",
+       "s": "Carl hat ein Rennen in Davos gewonnen",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Julia Kern ist Zweite geworden",
+       "a": false
+      },
+      {
+       "k": "rf",
+       "s": "Die Dopingsperre hat 18 Monate gedauert",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Helen Hoffmann war die beste Deutsche im Rennen",
+       "a": false
+      }
+     ]
+    },
+    "B1": {
+     "t": "Langlauf: Victoria Carl siegt nach Dopingsperre in Davos",
+     "x": [
+      "Die Langläuferin Victoria Carl hat ihren ersten Weltcupsieg nach einer Dopingsperre gefeiert. Die Deutsche gewann am Sonntag im Schweizer Davos das Massenstart-Rennen über fünf Kilometer.",
+      "Carl setzte sich mit 8,2 Sekunden Vorsprung gegen die Schwedin Linn Svahn durch. Auf den dritten Platz lief die US-Amerikanerin Julia Kern, die 8,4 Sekunden nach Carl ins Ziel kam.",
+      "Der Erfolg kam nur etwa zwei Wochen nach dem Ende ihrer Sperre. Carl war für 18 Monate gesperrt worden und durfte in dieser Zeit an keinen Wettkämpfen teilnehmen.",
+      "Auch eine zweite Deutsche zeigte eine starke Leistung: Helen Hoffmann belegte Rang sechs und war damit die zweitbeste Deutsche. Für das deutsche Team war es insgesamt ein erfolgreicher Tag.",
+      "Nicht alle Konkurrentinnen reagierten positiv auf Carls Rückkehr. Die Schwedin Maja Dahlqvist äußerte Kritik an dem Comeback. Das zeigt, dass Dopingfälle im Sport oft noch lange diskutiert werden, auch wenn eine Sperre vorbei ist."
+     ],
+     "v": [
+      [
+       "der Weltcupsieg",
+       "победа на этапе Кубка мира"
+      ],
+      [
+       "sich durchsetzen",
+       "одержать верх"
+      ],
+      [
+       "der Vorsprung",
+       "отрыв, преимущество"
+      ],
+      [
+       "sperren",
+       "дисквалифицировать"
+      ],
+      [
+       "der Wettkampf",
+       "соревнование"
+      ],
+      [
+       "die Leistung",
+       "выступление, результат"
+      ],
+      [
+       "belegen",
+       "занимать (место)"
+      ],
+      [
+       "die Rückkehr",
+       "возвращение"
+      ],
+      [
+       "äußern",
+       "высказывать"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Wie groß war Carls Vorsprung auf Linn Svahn?",
+       "o": [
+        "8,4 Sekunden",
+        "8,2 Sekunden",
+        "18 Sekunden"
+       ],
+       "c": 1
+      },
+      {
+       "k": "mc",
+       "q": "Wann kam der Sieg?",
+       "o": [
+        "Etwa zwei Wochen nach dem Ende der Sperre",
+        "Direkt vor der Sperre",
+        "Ein Jahr nach der Sperre"
+       ],
+       "c": 0
+      },
+      {
+       "k": "rf",
+       "s": "Julia Kern wurde Dritte",
+       "a": true
+      },
+      {
+       "k": "rf",
+       "s": "Maja Dahlqvist lobte Carls Comeback",
+       "a": false
+      }
+     ]
+    },
+    "B2": {
+     "t": "Wintersport: Carls Comeback mit Sieg – und mit Kritik",
+     "x": [
+      "Victoria Carl hat ein eindrucksvolles Comeback im Langlauf-Weltcup gefeiert. Rund zwei Wochen nach dem Ablauf ihrer 18-monatigen Dopingsperre gewann die Deutsche am Sonntag in Davos den Massenstart über fünf Kilometer.",
+      "Carl verwies die Schwedin Linn Svahn mit einem Vorsprung von 8,2 Sekunden auf Rang zwei. Dritte wurde die US-Amerikanerin Julia Kern mit 8,4 Sekunden Rückstand. Als zweitbeste Deutsche belegte Helen Hoffmann den sechsten Platz. Für das deutsche Langlaufteam verlief der Wettkampftag damit insgesamt erfolgreich.",
+      "Bemerkenswert ist der Erfolg vor allem wegen der langen Wettkampfpause: Anderthalb Jahre lang durfte Carl an keinem Rennen teilnehmen. Ein Sieg unmittelbar nach einer solchen Unterbrechung ist im Spitzensport keineswegs selbstverständlich. Hinzu kommt, dass ein Massenstart taktisch anspruchsvoll ist, weil alle Läuferinnen gleichzeitig ins Rennen gehen.",
+      "Auf ungeteilte Zustimmung stieß die Rückkehr jedoch nicht. Die Schwedin Maja Dahlqvist übte Kritik an Carls Comeback. Damit flammt eine Debatte auf, die den Sport bei Dopingfällen regelmäßig begleitet: Wie sollen Athletinnen und Athleten nach einer verbüßten Sperre behandelt werden?",
+      "Befürworter einer zweiten Chance argumentieren, eine verbüßte Strafe müsse auch als abgeschlossen gelten. Kritiker halten dagegen, Dopingvergehen beschädigten das Vertrauen in den Wettbewerb nachhaltig."
+     ],
+     "v": [
+      [
+       "eindrucksvoll",
+       "впечатляющий"
+      ],
+      [
+       "der Ablauf",
+       "истечение (срока)"
+      ],
+      [
+       "der Rückstand",
+       "отставание"
+      ],
+      [
+       "unmittelbar",
+       "непосредственно"
+      ],
+      [
+       "selbstverständlich",
+       "само собой разумеющийся"
+      ],
+      [
+       "auf Zustimmung stoßen",
+       "встретить одобрение"
+      ],
+      [
+       "aufflammen",
+       "вспыхивать"
+      ],
+      [
+       "eine Strafe verbüßen",
+       "отбыть наказание"
+      ],
+      [
+       "das Vertrauen",
+       "доверие"
+      ]
+     ],
+     "q": [
+      {
+       "k": "mc",
+       "q": "Wie lange war Carl gesperrt?",
+       "o": [
+        "Zwei Wochen",
+        "Sechs Monate",
+        "18 Monate"
+       ],
+       "c": 2
+      },
+      {
+       "k": "mc",
+       "q": "Welchen Platz belegte Helen Hoffmann?",
+       "o": [
+        "Den sechsten",
+        "Den zweiten",
+        "Den dritten"
+       ],
+       "c": 0
+      },
+      {
+       "k": "mc",
+       "q": "Was sagen Kritiker laut Text?",
+       "o": [
+        "Eine Strafe müsse als abgeschlossen gelten",
+        "Dopingvergehen beschädigten das Vertrauen in den Wettbewerb",
+        "Der Massenstart sei zu kurz"
+       ],
+       "c": 1
+      },
+      {
+       "k": "rf",
+       "s": "Linn Svahn hat das Rennen in Davos gewonnen",
+       "a": false
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
