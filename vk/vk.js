@@ -3315,6 +3315,9 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #vk-ob .ob-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #vk-ob .ob-ic.ob-num{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #vk-ob .on>.ob-ic{color:#ffce00}
+#vk-ob .ob-ic.ob-gi{width:40px;height:40px}
+#vk-ob .ob-gi img{display:block;width:40px;height:40px}
+#vk-ob .ob-cell:has(.ob-gi)+.ob-cell::before{left:70px}
 #vk-ob .ob-ck{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid #4a463e;color:transparent;font-style:normal;transition:background .15s,border-color .15s}
 #vk-ob .on>.ob-ck{background:#ffce00;border-color:#ffce00;color:#151412}
 #vk-ob .ob-lv{flex:none;margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -3576,7 +3579,6 @@ body.vk-ls-on{overflow:hidden}
     try { logE('onb', { goal: OB.goal, lv: OB.lv, n: OB.n }) } catch (e) { }
   }
   /* стиль «Ночь». Линейные значки целей, число слов вместо значка */
-  const OB_GI = { exam: '<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M10 14l2 2 4-4"/>', work: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>', citizen: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>', life: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', self: '<path d="M12 20s-7-4.4-7-9.5A4 4 0 0112 8a4 4 0 017 2.5C19 15.6 12 20 12 20z"/>' };
   function obCells(list, cur, key, ic) {
     return `<div class="ob-list" role="radiogroup">${list.map(([v, t, d]) => `<button class="ob-cell${String(cur) === String(v) ? ' on' : ''}" type="button" role="radio" aria-checked="${String(cur) === String(v)}" data-${key}="${v}">${ic ? ic(v) : ''}<span class="grow"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><i class="ob-ck">${OB_CHK}</i></button>`).join('')}</div>`;
   }
@@ -3595,7 +3597,7 @@ body.vk-ls-on{overflow:hidden}
       body = `<div class="ob-hi">${wm}<div class="ob-hello" aria-live="off"><span>${OB_HI[0]}</span></div><p class="ob-sub">Немецкий с Пипом: слова, уроки и подготовка к экзамену</p></div>`;
       next = 'Начать'; alt = 'У меня уже есть профиль';
     } else if (k === 'goal') {
-      body = `<h2 class="ob-h">Для чего тебе немецкий?</h2><p class="ob-sub">Пип подберёт, с чего начать</p>${obCells(OB_GOALS, OB.goal, 'g', v => `<span class="ob-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${OB_GI[v] || ''}</svg></span>`)}`; ok = !!OB.goal;
+      body = `<h2 class="ob-h">Для чего тебе немецкий?</h2><p class="ob-sub">Пип подберёт, с чего начать</p>${obCells(OB_GOALS, OB.goal, 'g', v => `<span class="ob-ic ob-gi"><img src="img/ob_g_${v}.webp" alt="" width="40" height="40" decoding="async"></span>`)}`; ok = !!OB.goal;
     } else if (k === 'lv') {
       body = `<h2 class="ob-h">Какой у тебя уровень?</h2><p class="ob-sub">Если не уверен, выбери пониже. Поменять можно в любой момент</p><div class="ob-lv" role="radiogroup">${OB_LV.map(([v, t]) => `<button class="ob-lvc${OB.lv === v ? ' on' : ''}" type="button" role="radio" aria-checked="${OB.lv === v}" data-l="${v}"><b>${v}</b><small>${t}</small><i class="ob-ck">${OB_CHK}</i></button>`).join('')}</div>`; ok = !!OB.lv;
     } else if (k === 'n') {
