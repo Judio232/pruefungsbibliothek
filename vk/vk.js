@@ -3300,6 +3300,18 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #vk-ob .ob-hello{margin:52px 0 0;height:88px;display:flex;align-items:flex-end;font-size:92px;line-height:.95;font-weight:900;letter-spacing:-.04em;white-space:nowrap}
 #vk-ob .ob-hello span{display:inline-block;transform-origin:0 100%;transition:opacity .26s,transform .26s}
 #vk-ob .ob-hello span.out{opacity:0;transform:translateY(-8px)}
+#vk-ob .ob-hrow{display:flex;align-items:center;gap:8px;margin-top:24px}
+#vk-ob .ob-hpip{flex:none;width:112px;height:112px;margin-left:-8px;animation:obBob 3.2s ease-in-out infinite}
+#vk-ob .ob-hrow .ob-hello{flex:1;min-width:0;margin:0;height:66px;align-items:center;font-size:60px}
+#vk-ob .ob-hi>.ob-sub{margin:12px 0 0;max-width:none;font-size:18px}
+#vk-ob .ob-hi>.ob-in{margin:24px -8px 0}
+#vk-ob .ob-inr{display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 16px;position:relative}
+#vk-ob .ob-inr+.ob-inr::before{content:"";position:absolute;left:78px;right:0;top:0;height:1px;background:#2e2b26}
+#vk-ob .ob-inr img{flex:none;width:48px;height:48px;object-fit:contain}
+#vk-ob .ob-inr b{display:block;font-size:18px;font-weight:850}
+#vk-ob .ob-inr small{display:block;margin-top:1px;font-size:14px;color:#b5ad9d}
+@media(max-height:700px){#vk-ob .ob-hrow{margin-top:14px}#vk-ob .ob-hpip{width:88px;height:88px}#vk-ob .ob-hrow .ob-hello{height:54px;font-size:50px}#vk-ob .ob-hi>.ob-sub{margin-top:8px;font-size:17px}#vk-ob .ob-hi>.ob-in{margin-top:14px}#vk-ob .ob-inr{min-height:60px;padding:8px 16px}#vk-ob .ob-inr img{width:42px;height:42px}#vk-ob .ob-inr+.ob-inr::before{left:72px}}
+@media(prefers-reduced-motion:reduce){#vk-ob .ob-hpip{animation:none}}
 #vk-ob .ob-hi .ob-sub{margin:18px 0 0;max-width:290px;font-size:19px}
 #vk-ob .ob-fin{margin:52px 0 0;font-size:52px;line-height:1;font-weight:900;letter-spacing:-.03em}
 #vk-ob .ob-fin span{color:#ffce00;overflow-wrap:anywhere}
@@ -3590,11 +3602,12 @@ body.vk-ls-on{overflow:hidden}
     const tot = OB.ex ? 3 : 4, pc = j => Math.round(j / tot * 100) + '%';
     const top = setup >= 0 ? `<div class="ob-top">${back}${OB.login ? '' : `<div class="ob-bar" aria-hidden="true"><i style="--w:${pc(setup + 1)};--f:${pc(d < 0 ? setup + 2 : setup)}"></i></div><span class="ob-cnt">${setup + 1} из ${tot}</span>`}</div>`
       : tour >= 0 ? `<div class="ob-top t3">${back || '<span></span>'}<div class="ob-dots" aria-hidden="true">${OB_TK.map((x, j) => `<i class="${j === tour ? 'on' : ''}"></i>`).join('')}</div><button class="ob-skip" type="button">Пропустить</button></div>` : '';
-    const art = k === 'hi' || k === 'done' ? `<div class="ob-art" aria-hidden="true"><div class="ob-ring"></div><img class="ob-pip" src="img/${k === 'hi' ? 'pip_happy' : 'pip_fire'}.webp" alt=""></div>` : '';
+    const art = k === 'done' ? `<div class="ob-art" aria-hidden="true"><div class="ob-ring"></div><img class="ob-pip" src="img/pip_fire.webp" alt=""></div>` : '';
     const wm = '<p class="ob-wm">Judio<i>Deutsch</i></p>';
     let body = '', next = 'Продолжить', alt = '', ok = true;
     if (k === 'hi') {
-      body = `<div class="ob-hi">${wm}<div class="ob-hello" aria-live="off"><span>${OB_HI[0]}</span></div><p class="ob-sub">Немецкий с Пипом: слова, уроки и подготовка к экзамену</p></div>`;
+      const inr = (im, t, d, a) => `<div class="ob-inr"><img src="img/${im}.webp" alt="" width="48" height="48" decoding="async"><span class="grow"><b${a ? ' ' + a : ''}>${t}</b><small>${d}</small></span></div>`;
+      body = `<div class="ob-hi">${wm}<div class="ob-hrow"><img class="ob-hpip" src="img/pip_happy.webp" alt="" width="112" height="112"><div class="ob-hello" aria-live="off"><span>${OB_HI[0]}</span></div></div><p class="ob-sub">Немецкий с Пипом</p><div class="ob-list ob-in">${inr('wc_apple', '6 607 слов', 'Карточки от A0 до C1', 'data-ow')}${inr('lvl_vk', '479 видеоуроков', 'С вопросами и тестами', 'data-ov')}${inr('ob_g_exam', 'Экзамены A1–B2', 'telc, Goethe, ÖSD')}${inr('ui_games', 'Игры', 'Артикли, глаголы, идиомы')}</div></div>`;
       next = 'Начать'; alt = 'У меня уже есть профиль';
     } else if (k === 'goal') {
       body = `<h2 class="ob-h">Для чего тебе немецкий?</h2><p class="ob-sub">Пип подберёт, с чего начать</p>${obCells(OB_GOALS, OB.goal, 'g', v => `<span class="ob-ic ob-gi"><img src="img/ob_g_${v}.webp" alt="" width="40" height="40" decoding="async"></span>`)}`; ok = !!OB.goal;
@@ -3627,6 +3640,10 @@ body.vk-ls-on{overflow:hidden}
       /* длинное приветствие ужимается, чтобы не вылезать за край */
       const sp = $('.ob-hello span', ob), box = sp.parentNode, fit = () => { sp.style.fontSize = ''; const w = box.clientWidth, s = sp.scrollWidth; if (s > w) sp.style.fontSize = Math.floor(w / s * 100) / 100 + 'em' }; let j = 0;
       fit();
+      /* числа в списке берутся из данных сайта, чтобы не устаревать */
+      const setN = (sel, t) => { const el = OB_ST[OB.i] === 'hi' && $(sel, ob); if (el) el.textContent = t };
+      try { wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0); if (n) setN('[data-ow]', `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')}`) }).catch(() => { });
+        load().then(() => { const n = IX && IX.lessons ? IX.lessons.length : 0; if (n) setN('[data-ov]', `${nf(n)} ${ru(n, 'видеоурок', 'видеоурока', 'видеоуроков')}`) }).catch(() => { }) } catch (e) { }
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) OB.hi = setInterval(() => { j = (j + 1) % OB_HI.length; sp.classList.add('out'); setTimeout(() => { sp.textContent = OB_HI[j]; fit(); sp.classList.remove('out') }, 260) }, 1700);
       $('.ob-alt', ob).onclick = () => { OB.login = true; obGo(1) };
       nb.onclick = () => { OB.login = false; obGo(1) }; return;
