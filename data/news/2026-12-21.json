@@ -1,0 +1,394 @@
+{
+ "date": "2026-12-21",
+ "items": [
+  {
+   "id": "schwert",
+   "topic": "Wissenschaft",
+   "ru": "Анализ металла показал, что меч эпохи викингов из Финляндии с надписью Ulfberht, вероятно, подделка",
+   "img": "data/news/img/2026-12-21-schwert-foto.webp",
+   "alt": "Klinge eines echten Ulfberht-Schwertes aus dem 9. Jahrhundert mit der Inschrift, ausgestellt im Germanischen Nationalmuseum in Nürnberg",
+   "credit": {"author": "Ulfberht.jpg: Torana derivative work: Hic et nunc", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "page": "https://commons.wikimedia.org/wiki/File:Ulfberht_cropped.jpg"},
+   "src": {"name": "bild der wissenschaft", "url": "https://wissenschaft.de/artikel/wikingerschwert-entpuppt-sich-als-plagiat"},
+   "lv": {
+    "A1": {
+     "t": "Ein altes Schwert ist eine Kopie",
+     "x": [
+      "Forscher aus Finnland untersuchen ein altes Schwert. Das Schwert kommt aus einem Grab in Pöytyä. Es ist etwa 1000 Jahre alt.",
+      "Auf dem Schwert steht ein Name: Ulfberht. Ulfberht-Schwerter sind damals sehr gut und sehr teuer.",
+      "Aber auf diesem Schwert ist der Name falsch geschrieben. Das ist ein Fehler.",
+      "Die Forscher testen das Metall von 14 Schwertern. Das Schwert aus Pöytyä ist anders als die anderen.",
+      "Die Forscher denken: Das Schwert ist eine Kopie. Wusste der Besitzer das? Das weiß niemand."
+     ],
+     "v": [["das Schwert", "меч"], ["das Grab", "могила"], ["der Forscher", "исследователь"], ["teuer", "дорогой"], ["der Fehler", "ошибка"], ["das Metall", "металл"], ["die Kopie", "копия"], ["der Besitzer", "владелец"]],
+     "q": [
+      {"k": "rf", "s": "Das Schwert ist etwa 1000 Jahre alt", "a": true},
+      {"k": "rf", "s": "Der Name auf dem Schwert ist richtig geschrieben", "a": false},
+      {"k": "rf", "s": "Die Forscher testen nur ein Schwert", "a": false}
+     ]
+    },
+    "A2": {
+     "t": "Forscher haben ein falsches Wikingerschwert entdeckt",
+     "x": [
+      "Vor etwa 1000 Jahren hat ein Mensch in Finnland ein wertvolles Schwert besessen. Man hat das Schwert in einem Grab in Pöytyä gefunden. Es stammt aus der Zeit zwischen 925 und 1000.",
+      "Auf der Klinge steht der Name „Ulfberht“. Solche Schwerter waren in der Wikingerzeit sehr beliebt, weil sie besonders gut waren. Die echten Klingen hat man wahrscheinlich im heutigen Rheinland gemacht.",
+      "Die Forscher haben aber bemerkt, dass der Name auf diesem Schwert einen Schreibfehler hat. Das war für sie ein erster Hinweis.",
+      "Dann haben Wissenschaftler 14 Schwerter aus dem Nationalmuseum Finnlands untersucht. Sie haben das Metall analysiert. Das Schwert aus Pöytyä ist deutlich anders als die anderen Schwerter.",
+      "Die Forscher glauben deshalb, dass es aus einer anderen Werkstatt kommt. Es ist also wahrscheinlich eine Kopie. Ob der Besitzer das gewusst hat, weiß man nicht."
+     ],
+     "v": [["wertvoll", "ценный"], ["die Klinge", "клинок"], ["beliebt", "популярный"], ["der Schreibfehler", "орфографическая ошибка"], ["der Hinweis", "указание, подсказка"], ["untersuchen", "исследовать"], ["die Werkstatt", "мастерская"], ["wahrscheinlich", "вероятно"]],
+     "q": [
+      {"k": "rf", "s": "Man hat das Schwert in einem Grab gefunden", "a": true},
+      {"k": "rf", "s": "Die echten Ulfberht-Klingen kommen wahrscheinlich aus Finnland", "a": false},
+      {"k": "rf", "s": "Die Wissenschaftler haben 14 Schwerter untersucht", "a": true},
+      {"k": "rf", "s": "Man weiß, dass der Besitzer von der Kopie gewusst hat", "a": false}
+     ]
+    },
+    "B1": {
+     "t": "Metallanalyse: Wikingerschwert aus Finnland war vermutlich nachgemacht",
+     "x": [
+      "In einem Grab in Pöytyä im Südwesten Finnlands wurde ein Schwert aus der Wikingerzeit gefunden. Nach Angaben der Universität Helsinki stammt es aus der Zeit zwischen 925 und 1000. Auf der Klinge steht der berühmte Name „Ulfberht“.",
+      "Ulfberht-Schwerter galten damals als besonders hochwertig und waren sehr begehrt. Die echten Klingen wurden vermutlich im heutigen Rheinland hergestellt. Weil sie so wertvoll waren, wurden sie offenbar auch nachgeahmt.",
+      "Beim Schwert aus Pöytyä fiel den Forschern zuerst ein Schreibfehler in der Inschrift auf. Das war ein erster Hinweis darauf, dass mit der Waffe etwas nicht stimmte.",
+      "Anschließend wurden 14 Schwerter aus dem Nationalmuseum Finnlands untersucht. Dabei wurde die Zusammensetzung des Metalls analysiert. Das Schwert aus Pöytyä unterschied sich deutlich von den anderen Waffen. Die Forscher vermuten deshalb, dass es in einer anderen Werkstatt hergestellt wurde.",
+      "Woher das Schwert genau stammt, ist noch unklar. Es ist zum Beispiel nicht sicher, ob es in Finnland gemacht wurde. Und eine Frage kann das Grab nicht beantworten: Wusste der Besitzer, dass sein Schwert kein echtes Ulfberht war?"
+     ],
+     "v": [["die Wikingerzeit", "эпоха викингов"], ["hochwertig", "высококачественный"], ["begehrt", "желанный, востребованный"], ["herstellen", "производить, изготавливать"], ["nachahmen", "подражать, подделывать"], ["die Inschrift", "надпись"], ["die Zusammensetzung", "состав"], ["sich unterscheiden von", "отличаться от"], ["vermuten", "предполагать"]],
+     "q": [
+      {"k": "mc", "q": "Was war der erste Hinweis darauf, dass mit dem Schwert etwas nicht stimmte?", "o": ["Das Schwert war sehr leicht", "Ein Schreibfehler in der Inschrift", "Das Grab war leer"], "c": 1},
+      {"k": "mc", "q": "Wo wurden die echten Ulfberht-Klingen vermutlich hergestellt?", "o": ["Im heutigen Rheinland", "In Pöytyä", "In Helsinki"], "c": 0},
+      {"k": "rf", "s": "Das Metall des Schwertes aus Pöytyä war genauso wie bei den anderen Schwertern", "a": false},
+      {"k": "rf", "s": "Es ist noch unklar, woher das Schwert genau stammt", "a": true}
+     ]
+    },
+    "B2": {
+     "t": "Archäologie: Markenpiraterie vor tausend Jahren",
+     "x": [
+      "Was heute für Handtaschen und Uhren gilt, galt offenbar schon in der Wikingerzeit: Wo es begehrte Marken gibt, gibt es auch Nachahmungen. Ein Schwert aus einem Grab im finnischen Pöytyä liefert dafür neue Indizien. Nach Angaben der Universität Helsinki wird die Waffe auf die Zeit zwischen 925 und 1000 datiert.",
+      "Auf ihrer Klinge steht der Name „Ulfberht“, allerdings mit einem Schreibfehler. Klingen mit dieser Inschrift galten als Spitzenprodukte ihrer Zeit; ihre Herstellung wird im heutigen Rheinland vermutet. Gerade der Fehler in der Inschrift lieferte den Forschenden einen ersten Anhaltspunkt für eine Fälschung.",
+      "Für die Untersuchung wurden 14 Schwerter aus dem Nationalmuseum Finnlands analysiert. Die Metallzusammensetzung des Pöytyä-Schwertes weiche deutlich von der der übrigen Waffen ab, berichten die Forschenden. Sie gehen davon aus, dass es in einer anderen Werkstatt gefertigt worden sei als die originalen Ulfberht-Klingen.",
+      "Ob die Kopie in Finnland selbst entstand oder anderswo, lässt sich bislang nicht klären. Die genaue Herkunft könne noch nicht bestätigt werden, heißt es. Fest steht vorerst nur, dass sich das Material deutlich von dem der Vergleichsstücke unterscheidet.",
+      "Offen bleibt auch eine eher menschliche Frage: Wusste die Person aus Pöytyä, dass sie kein echtes Ulfberht besaß? Das Grab gibt darauf keine Antwort. Für die Archäologie ist der Fund dennoch aufschlussreich, zeigt er doch, wie viel ein bekannter Name schon vor tausend Jahren wert war."
+     ],
+     "v": [["die Nachahmung", "подражание, подделка"], ["das Indiz", "косвенная улика, признак"], ["datieren", "датировать"], ["der Anhaltspunkt", "зацепка, отправная точка"], ["abweichen von", "отклоняться, отличаться от"], ["fertigen", "изготавливать"], ["die Herkunft", "происхождение"], ["aufschlussreich", "показательный, информативный"]],
+     "q": [
+      {"k": "mc", "q": "Womit vergleicht der Text die Fälschung am Anfang?", "o": ["Mit gefälschten Münzen", "Mit Nachahmungen von Handtaschen und Uhren", "Mit kopierten Büchern"], "c": 1},
+      {"k": "mc", "q": "Wie viele Schwerter wurden analysiert?", "o": ["Zehn", "Neun", "14"], "c": 2},
+      {"k": "mc", "q": "Was ist laut Text noch nicht geklärt?", "o": ["Die genaue Herkunft des Schwertes", "Wo das Grab liegt", "Welcher Name auf der Klinge steht"], "c": 0},
+      {"k": "rf", "s": "Die Inschrift auf dem Schwert ist fehlerfrei", "a": false}
+     ]
+    }
+   }
+  },
+  {
+   "id": "weihnachtsessen",
+   "topic": "Alltag",
+   "ru": "Сколько стоит рождественский ужин: картофель заметно подорожал, гусь почти не изменился в цене, сосиски подешевели",
+   "img": "data/news/img/2026-12-21-weihnachtsessen-foto.webp",
+   "alt": "Gebratene Weihnachtsgans mit Äpfeln auf einer Platte",
+   "credit": {"author": "Jörg Blobelt", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:20241225105DR_Dresden_G%C3%A4nsebraten_mit_Kl%C3%B6%C3%9Fen.jpg"},
+   "src": {"name": "ZDFheute", "url": "https://www.zdfheute.de/panorama/kosten-weihnachten-essen-100.html"},
+   "lv": {
+    "A1": {
+     "t": "Was kostet das Essen an Weihnachten?",
+     "x": [
+      "Bald ist Weihnachten. Viele Familien in Deutschland essen dann etwas Besonderes.",
+      "Manche essen eine Gans. Eine frische Gans aus Deutschland kostet 18 bis 22 Euro pro Kilo.",
+      "Andere essen Fisch, zum Beispiel Karpfen. In Sachsen kostet ein Karpfen etwa zehn Euro.",
+      "Kartoffeln sind teurer als letztes Jahr. Ein Kilo kostet im Durchschnitt 1,16 Euro.",
+      "Würstchen mit Kartoffelsalat sind ein einfaches Essen. Würstchen sind in diesem Jahr billiger."
+     ],
+     "v": [["die Gans", "гусь"], ["frisch", "свежий"], ["der Fisch", "рыба"], ["der Karpfen", "карп"], ["die Kartoffel", "картофель"], ["teurer", "дороже"], ["billiger", "дешевле"], ["das Würstchen", "сосиска"]],
+     "q": [
+      {"k": "rf", "s": "Eine Gans kostet 18 bis 22 Euro pro Kilo", "a": true},
+      {"k": "rf", "s": "Kartoffeln sind billiger als letztes Jahr", "a": false},
+      {"k": "rf", "s": "Würstchen sind in diesem Jahr billiger", "a": true}
+     ]
+    },
+    "A2": {
+     "t": "Gans, Karpfen, Würstchen: So viel kostet das Weihnachtsessen",
+     "x": [
+      "Für viele Menschen in Deutschland gehört ein gutes Essen zu Weihnachten. Aber wie viel kostet das Festessen in diesem Jahr? Eine Übersicht zeigt: Manches ist teurer geworden, manches billiger.",
+      "Eine frische Gans aus Deutschland kostet je nach Region 18 bis 22 Euro pro Kilo. Die Preise sind nicht stark gestiegen. Trotzdem ist die Produktion teurer geworden, weil Energie, Personal und Futter mehr kosten.",
+      "Auch Karpfen ist etwas teurer geworden. Der Grund: Wegen der Hitze hat man die Teiche belüften müssen. In Sachsen kostet ein fertiger Karpfen etwa zehn Euro.",
+      "Bei Kartoffeln haben die Kunden mehr bezahlt. Anfang Dezember hat ein Kilo im Durchschnitt 1,16 Euro gekostet, fast 23 Prozent mehr als vor einem Jahr. Die Ernte ist 2026 viel kleiner gewesen.",
+      "Gute Nachrichten gibt es für Fans von Würstchen mit Kartoffelsalat. Wenn man Produkte von Eigenmarken kauft, zahlt man für 400 Gramm Würstchen und ein Kilo Kartoffelsalat zusammen 5,18 Euro. Das sind 50 Cent weniger als im letzten Jahr."
+     ],
+     "v": [["das Festessen", "праздничная еда"], ["je nach", "в зависимости от"], ["steigen", "расти, повышаться"], ["das Futter", "корм"], ["der Teich", "пруд"], ["belüften", "насыщать воздухом"], ["die Ernte", "урожай"], ["die Eigenmarke", "собственная марка магазина"]],
+     "q": [
+      {"k": "rf", "s": "Die Preise für Gänse sind sehr stark gestiegen", "a": false},
+      {"k": "rf", "s": "Wegen der Hitze hat man die Teiche belüften müssen", "a": true},
+      {"k": "rf", "s": "Kartoffeln haben Anfang Dezember fast 23 Prozent mehr gekostet als vor einem Jahr", "a": true},
+      {"k": "rf", "s": "Würstchen und Kartoffelsalat von Eigenmarken kosten mehr als im letzten Jahr", "a": false}
+     ]
+    },
+    "B1": {
+     "t": "Weihnachtsessen 2026: Kartoffeln teurer, Würstchen günstiger",
+     "x": [
+      "Kurz vor Weihnachten wurde verglichen, wie viel typische Festessen in diesem Jahr kosten. Das Ergebnis ist gemischt: Einige Produkte wurden deutlich teurer, andere sind günstiger als im Vorjahr.",
+      "Beim Gänsebraten gibt es laut dem Zentralverband der Deutschen Geflügelwirtschaft keine großen Preissprünge. Eine frische Gans aus deutscher Erzeugung kostet je nach Region 18 bis 22 Euro pro Kilogramm. Die Landwirtschaftskammer Nordrhein-Westfalen nennt trotzdem höhere Kosten: Jungtiere wurden wegen der Geflügelpest teurer, außerdem stiegen die Ausgaben für Energie, Personal und Futter.",
+      "Auch Karpfen ist leicht teurer geworden, weil die Teiche wegen der Hitze belüftet werden mussten. In Sachsen bezahlt man für einen küchenfertigen Karpfen rund zehn Euro, ein Filet kostet 16 bis 20 Euro.",
+      "Am stärksten fällt der Preisanstieg bei Kartoffeln aus. Nach Angaben des Statistischen Bundesamts sank die Kartoffelernte 2026 um 24,8 Prozent auf 10,4 Millionen Tonnen. Anfang Dezember kostete ein Kilo im Schnitt 1,16 Euro, fast 23 Prozent mehr als ein Jahr zuvor.",
+      "Wer Würstchen mit Kartoffelsalat plant, kann dagegen sparen. Konventionelle Würstchen kosteten zuletzt 8,48 Euro pro Kilo und damit sieben Prozent weniger als im Vorjahr."
+     ],
+     "v": [["vergleichen", "сравнивать"], ["gemischt", "смешанный, неоднозначный"], ["der Preissprung", "скачок цен"], ["die Erzeugung", "производство"], ["die Geflügelpest", "птичий грипп"], ["küchenfertig", "готовый к приготовлению"], ["der Preisanstieg", "рост цен"], ["sparen", "экономить"]],
+     "q": [
+      {"k": "mc", "q": "Warum wurden Jungtiere für die Gänsezucht teurer?", "o": ["Wegen der Hitze", "Wegen der Geflügelpest", "Wegen der kleinen Kartoffelernte"], "c": 1},
+      {"k": "mc", "q": "Um wie viel Prozent sank die Kartoffelernte 2026?", "o": ["Um 7 Prozent", "Um 23 Prozent", "Um 24,8 Prozent"], "c": 2},
+      {"k": "rf", "s": "Ein Karpfenfilet kostet in Sachsen 16 bis 20 Euro", "a": true},
+      {"k": "rf", "s": "Konventionelle Würstchen wurden teurer", "a": false}
+     ]
+    },
+    "B2": {
+     "t": "Festtagsbraten im Preischeck: Die Kartoffel wird zum Kostentreiber",
+     "x": [
+      "Wer in diesen Tagen das Weihnachtsessen einkauft, erlebt ein gemischtes Bild. Ein Überblick über die Preise klassischer Festgerichte zeigt: Während Kartoffeln spürbar teurer geworden sind, müssen Verbraucherinnen und Verbraucher für Würstchen weniger ausgeben als im Vorjahr.",
+      "Beim Gänsebraten sei kein sprunghafter Preisanstieg zu beobachten, teilt der Zentralverband der Deutschen Geflügelwirtschaft mit. Eine frische Gans aus deutscher Erzeugung koste je nach Region 18 bis 22 Euro pro Kilogramm. Die Landwirtschaftskammer NRW verweist allerdings auf gestiegene Kosten der Erzeuger: Infolge der Geflügelpest seien Jungtiere teurer geworden, hinzu kämen höhere Ausgaben für Energie, Personal und Futter.",
+      "Beim Karpfen, einem traditionellen Weihnachtsfisch, sind die Preise leicht gestiegen. Als Grund wird die Hitze genannt, wegen der die Teiche belüftet werden mussten. In Sachsen kostet ein küchenfertig ausgenommener Karpfen rund zehn Euro, für ein Filet werden 16 bis 20 Euro fällig.",
+      "Deutlicher fällt die Entwicklung bei der Kartoffel aus. Laut Statistischem Bundesamt ging die Ernte 2026 um 24,8 Prozent auf 10,4 Millionen Tonnen zurück. Nach Daten der Agrarmarkt Informations-Gesellschaft (AMI) kostete ein Kilo Anfang Dezember durchschnittlich 1,16 Euro, fast 23 Prozent mehr als ein Jahr zuvor.",
+      "Entlastung gibt es dagegen beim Klassiker Würstchen mit Kartoffelsalat. Konventionelle Würstchen kosteten laut AMI 8,48 Euro je Kilo, sieben Prozent weniger als vor Jahresfrist. Das Portal MarkenDetektive hat zudem errechnet, dass 400 Gramm Wiener Würstchen und ein Kilo Kartoffelsalat von Eigenmarken zusammen 5,18 Euro kosten, 50 Cent weniger als im Vorjahr."
+     ],
+     "v": [["spürbar", "ощутимый, заметный"], ["sprunghaft", "скачкообразный"], ["der Erzeuger", "производитель"], ["infolge", "вследствие"], ["fällig werden", "подлежать оплате"], ["zurückgehen", "снижаться"], ["die Entlastung", "облегчение"], ["vor Jahresfrist", "год назад"]],
+     "q": [
+      {"k": "mc", "q": "Was nennt die Landwirtschaftskammer NRW als Kostenfaktor?", "o": ["Höhere Mieten für Ställe", "Teurere Jungtiere infolge der Geflügelpest", "Neue Steuern auf Fleisch"], "c": 1},
+      {"k": "mc", "q": "Bei welchem Produkt ist die Preisentwicklung laut Text am deutlichsten?", "o": ["Bei der Kartoffel", "Bei der Gans", "Bei Würstchen"], "c": 0},
+      {"k": "mc", "q": "Wie viel kosten Würstchen und Kartoffelsalat von Eigenmarken zusammen?", "o": ["8,48 Euro", "5,18 Euro", "1,16 Euro"], "c": 1},
+      {"k": "rf", "s": "Laut Geflügelwirtschaft ist der Preis für Gänse sprunghaft gestiegen", "a": false}
+     ]
+    }
+   }
+  },
+  {
+   "id": "reisewelle",
+   "topic": "Verkehr",
+   "ru": "Началась предрождественская волна поездок: пробки на автобанах, переполненные поезда и аэропорты",
+   "img": "data/news/img/2026-12-21-reisewelle.webp",
+   "alt": "Lange Autoschlange auf einer winterlichen Autobahn in der Abenddämmerung",
+   "src": {"name": "ZDFheute", "url": "https://www.zdfheute.de/panorama/weihnachten-verkehr-stau-ferien-100.html"},
+   "lv": {
+    "A1": {
+     "t": "Viele Menschen reisen an Weihnachten",
+     "x": [
+      "Weihnachten kommt bald. Viele Menschen in Deutschland fahren jetzt zu ihrer Familie.",
+      "In fünf Bundesländern haben die Schulferien schon begonnen. In den anderen Bundesländern beginnen sie am Mittwoch.",
+      "Auf der Autobahn gibt es oft Stau. Auch nach Weihnachten ist es voll, zum Beispiel am 2. und 3. Januar.",
+      "Viele Menschen fahren auch mit dem Zug. Die Bahn erwartet besonders viele Reisende am 22., 23. und 27. Dezember.",
+      "Auch die Flughäfen sind voll. Der Flughafen in Berlin erwartet rund 840.000 Reisende."
+     ],
+     "v": [["reisen", "путешествовать, ездить"], ["die Familie", "семья"], ["die Schulferien", "школьные каникулы"], ["der Stau", "пробка"], ["voll", "полный, переполненный"], ["der Zug", "поезд"], ["der/die Reisende", "путешественник, пассажир"], ["der Flughafen", "аэропорт"]],
+     "q": [
+      {"k": "rf", "s": "In allen Bundesländern haben die Ferien schon begonnen", "a": false},
+      {"k": "rf", "s": "Die Bahn erwartet am 23. Dezember viele Reisende", "a": true},
+      {"k": "rf", "s": "Auch nach Weihnachten ist es auf der Autobahn voll", "a": true}
+     ]
+    },
+    "A2": {
+     "t": "Ferienbeginn: Auf Straßen, Schienen und an Flughäfen wird es voll",
+     "x": [
+      "Die Reisewelle vor Weihnachten hat begonnen. Am Freitag, dem 18. Dezember, haben die Kinder in fünf Bundesländern den letzten Schultag gehabt: im Saarland, in Hamburg, Mecklenburg-Vorpommern, Schleswig-Holstein und Sachsen-Anhalt. In den anderen Bundesländern beginnen die Ferien am Mittwoch.",
+      "Die Autobahngesellschaft des Bundes hat vor allem am Freitag Staus erwartet. Auch am Samstag ist es auf den Autobahnen sehr voll gewesen.",
+      "Der Automobilclub ADAC sagt, dass es auch nach dem Fest viele Staus geben kann. Eine hohe Staugefahr gibt es am Sonntag nach Weihnachten und am 2. und 3. Januar.",
+      "Wer mit dem Zug fährt, braucht vielleicht Geduld. Die Deutsche Bahn rechnet mit besonders vielen Reisenden am 22., 23. und 27. Dezember. Heiligabend ist in diesem Jahr ein Donnerstag.",
+      "Auch an den Flughäfen ist viel los. Der Berliner Flughafen BER erwartet über die Feiertage und Neujahr rund 840.000 Reisende. Der Flughafen München rechnet mit 1,8 Millionen Passagieren während der bayerischen Ferien."
+     ],
+     "v": [["die Reisewelle", "волна поездок"], ["der Schultag", "учебный день"], ["erwarten", "ожидать"], ["die Staugefahr", "опасность пробок"], ["die Geduld", "терпение"], ["rechnen mit", "рассчитывать на, ожидать"], ["der Feiertag", "праздничный день"], ["der Passagier", "пассажир"]],
+     "q": [
+      {"k": "rf", "s": "In Hamburg war der 18. Dezember der letzte Schultag", "a": true},
+      {"k": "rf", "s": "Der ADAC erwartet nach Weihnachten keine Staus mehr", "a": false},
+      {"k": "rf", "s": "Heiligabend ist in diesem Jahr ein Donnerstag", "a": true},
+      {"k": "rf", "s": "Der Flughafen München rechnet mit 840.000 Passagieren", "a": false}
+     ]
+    },
+    "B1": {
+     "t": "Weihnachtsverkehr: Wann es auf Autobahn, Schiene und in der Luft eng wird",
+     "x": [
+      "Die Weihnachtsreisewelle hat begonnen. Am vergangenen Freitag, dem 18. Dezember, war in fünf Bundesländern der letzte Schultag vor Heiligabend: im Saarland, in Hamburg, Mecklenburg-Vorpommern, Schleswig-Holstein und Sachsen-Anhalt. In den übrigen Ländern beginnen die Ferien am Mittwoch.",
+      "Von der Autobahngesellschaft des Bundes wurden vor allem für Freitag Staus und Behinderungen erwartet. Auch am Samstag sollte es auf den Autobahnen sehr voll werden.",
+      "Der ADAC sieht außerdem eine hohe Staugefahr am Sonntag nach Weihnachten sowie am 2. und 3. Januar. Wer flexibel ist, sollte diese Tage also besser meiden.",
+      "Bei der Deutschen Bahn werden besonders viele Fahrgäste am 22., 23. und 27. Dezember erwartet. Heiligabend fällt in diesem Jahr auf einen Donnerstag.",
+      "Auch an den Flughäfen herrscht Hochbetrieb. Am Berliner Flughafen BER rechnet man über die Feiertage und Neujahr mit rund 840.000 Reisenden; der verkehrsreichste Tag soll der 3. Januar mit etwa 76.000 Passagieren werden. Der Münchner Flughafen erwartet während der bayerischen Ferien 1,8 Millionen Passagiere, in Düsseldorf wurden allein von Freitag bis Sonntag rund 157.000 Fluggäste erwartet."
+     ],
+     "v": [["übrig", "остальной"], ["die Behinderung", "помеха, затруднение движения"], ["meiden", "избегать"], ["der Fahrgast", "пассажир"], ["auf einen Donnerstag fallen", "приходиться на четверг"], ["der Hochbetrieb", "наплыв, оживлённая работа"], ["verkehrsreich", "загруженный (о движении)"], ["der Fluggast", "авиапассажир"]],
+     "q": [
+      {"k": "mc", "q": "Wann beginnen die Ferien in den übrigen Bundesländern?", "o": ["Am Mittwoch", "Am Samstag", "Am 2. Januar"], "c": 0},
+      {"k": "mc", "q": "Welcher Tag soll am BER der verkehrsreichste werden?", "o": ["Der 23. Dezember", "Der 27. Dezember", "Der 3. Januar"], "c": 2},
+      {"k": "rf", "s": "Der ADAC sieht am 2. und 3. Januar eine hohe Staugefahr", "a": true},
+      {"k": "rf", "s": "In Düsseldorf wurden von Freitag bis Sonntag 1,8 Millionen Fluggäste erwartet", "a": false}
+     ]
+    },
+    "B2": {
+     "t": "Reisewelle zum Jahresende: Straßen, Bahn und Flughäfen vor dem Ansturm",
+     "x": [
+      "Mit dem Ferienbeginn in den ersten Bundesländern ist die Weihnachtsreisewelle angelaufen. Im Saarland, in Hamburg, Mecklenburg-Vorpommern, Schleswig-Holstein und Sachsen-Anhalt war der 18. Dezember der letzte Schultag vor Heiligabend; in den übrigen Ländern beginnen die Ferien am Mittwoch.",
+      "Für die Straßen hatte die Autobahngesellschaft des Bundes insbesondere am Freitag mit Staus und Behinderungen gerechnet, auch der Samstag werde sehr voll, hieß es. Der ADAC wiederum warnt, die Staugefahr bleibe auch nach den Feiertagen hoch: Kritisch seien der Sonntag nach Weihnachten sowie der 2. und 3. Januar.",
+      "Auf der Schiene erwartet die Deutsche Bahn besonders am 22., 23. und 27. Dezember ein hohes Fahrgastaufkommen. Heiligabend fällt in diesem Jahr auf einen Donnerstag, sodass in den meisten Ländern der Ferienbeginn unmittelbar vor dem Fest liegt.",
+      "Ein ähnliches Bild zeichnet sich an den Flughäfen ab. Der Hauptstadtflughafen BER rechnet über die Feiertage und den Jahreswechsel mit rund 840.000 Reisenden; als verkehrsreichster Tag gilt der 3. Januar mit etwa 76.000 Passagieren. In München geht man für die Dauer der bayerischen Ferien von 1,8 Millionen Fluggästen aus, Düsseldorf erwartete allein von Freitag bis Sonntag rund 157.000 Passagiere.",
+      "Für Reisende bedeutet das vor allem eines: Wer flexibel ist, sollte die genannten Spitzentage meiden und mehr Zeit einplanen. Gerade auf den Autobahnen können sich Staus an den Hauptreisetagen schnell über viele Kilometer erstrecken."
+     ],
+     "v": [["anlaufen", "начинаться, набирать ход"], ["insbesondere", "в особенности"], ["das Fahrgastaufkommen", "пассажиропоток"], ["unmittelbar", "непосредственно"], ["sich abzeichnen", "вырисовываться"], ["der Jahreswechsel", "смена года"], ["ausgehen von", "исходить из"], ["sich erstrecken", "простираться"]],
+     "q": [
+      {"k": "mc", "q": "Was sagt der ADAC laut Text?", "o": ["Nach den Feiertagen gebe es keine Staus", "Die Staugefahr bleibe auch nach den Feiertagen hoch", "Der Samstag sei der ruhigste Tag"], "c": 1},
+      {"k": "mc", "q": "Mit wie vielen Reisenden rechnet der BER über Feiertage und Jahreswechsel?", "o": ["Mit rund 76.000", "Mit rund 157.000", "Mit rund 840.000"], "c": 2},
+      {"k": "mc", "q": "Was empfiehlt der Text flexiblen Reisenden?", "o": ["Spitzentage meiden und mehr Zeit einplanen", "Nur nachts fahren", "Ausschließlich das Flugzeug nehmen"], "c": 0},
+      {"k": "rf", "s": "In München erwartet man während der bayerischen Ferien 1,8 Millionen Fluggäste", "a": true}
+     ]
+    }
+   }
+  },
+  {
+   "id": "naturschutz",
+   "topic": "Umwelt",
+   "ru": "Федеральному закону об охране природы исполнилось 50 лет: сегодня в Германии более 9000 заповедников и 16 национальных парков",
+   "img": "data/news/img/2026-12-21-naturschutz-foto.webp",
+   "alt": "Wald im Nationalpark Hunsrück-Hochwald im Frühling",
+   "credit": {"author": "Silvia Bukovac Gasevic", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:Nationalpark_Hunsr%C3%BCck-Hochwald.jpg"},
+   "src": {"name": "ZDFheute", "url": "https://www.zdfheute.de/panorama/naturschutz-bundesnaturschutzgesetz-deutschland-50-jahre-100.html"},
+   "lv": {
+    "A1": {
+     "t": "50 Jahre Naturschutz in Deutschland",
+     "x": [
+      "Deutschland hat ein Gesetz für die Natur. Es heißt Bundesnaturschutzgesetz. Das Gesetz ist 50 Jahre alt.",
+      "Das Gesetz schützt Wälder, Wiesen, Seen und Tiere.",
+      "Heute gibt es in Deutschland 16 Nationalparks. Der älteste ist der Bayerische Wald. Er ist seit 1970 ein Nationalpark.",
+      "Der jüngste Nationalpark heißt Hunsrück-Hochwald. Er ist seit 2015 ein Nationalpark. Dort gibt es viel Wald.",
+      "Es gibt auch über 9.000 Naturschutzgebiete. Viele sind klein."
+     ],
+     "v": [["das Gesetz", "закон"], ["die Natur", "природа"], ["schützen", "защищать"], ["der Wald", "лес"], ["die Wiese", "луг"], ["das Tier", "животное"], ["der Nationalpark", "национальный парк"], ["klein", "маленький"]],
+     "q": [
+      {"k": "rf", "s": "Das Gesetz ist 50 Jahre alt", "a": true},
+      {"k": "rf", "s": "Der Bayerische Wald ist der jüngste Nationalpark", "a": false},
+      {"k": "rf", "s": "In Deutschland gibt es über 9.000 Naturschutzgebiete", "a": true}
+     ]
+    },
+    "A2": {
+     "t": "Ein Gesetz für die Natur wird 50 Jahre alt",
+     "x": [
+      "Vor 50 Jahren, im Jahr 1976, hat Deutschland das Bundesnaturschutzgesetz beschlossen. Es hat ein altes Gesetz aus dem Jahr 1935 ersetzt.",
+      "Seitdem sind mehr als 7.000 neue Naturschutzgebiete entstanden. Heute gibt es über 9.000 Naturschutzgebiete. Viele davon sind nicht größer als 50 Hektar.",
+      "Außerdem gibt es 16 Nationalparks. Der älteste ist der Nationalpark Bayerischer Wald, der 1970 eröffnet hat. Der kleinste ist der Nationalpark Jasmund auf der Insel Rügen.",
+      "Der jüngste Nationalpark ist Hunsrück-Hochwald. Er liegt in Rheinland-Pfalz und im Saarland und ist rund 10.230 Hektar groß. 75 Prozent der Fläche bleiben dort fast unberührt.",
+      "Das größte Schutzgebiet dieser Art ist das Schleswig-Holsteinische Wattenmeer an der Nordsee. Solche Gebiete sind wichtig, weil dort viele Tiere und Pflanzen einen ruhigen Lebensraum finden."
+     ],
+     "v": [["beschließen", "принимать (решение, закон)"], ["ersetzen", "заменять"], ["entstehen", "возникать"], ["der Hektar", "гектар"], ["eröffnen", "открывать(ся)"], ["die Insel", "остров"], ["die Fläche", "площадь"], ["unberührt", "нетронутый"]],
+     "q": [
+      {"k": "rf", "s": "Das Bundesnaturschutzgesetz ist 1935 entstanden", "a": false},
+      {"k": "rf", "s": "Der Nationalpark Jasmund liegt auf Rügen", "a": true},
+      {"k": "rf", "s": "Der Nationalpark Hunsrück-Hochwald liegt in Bayern", "a": false},
+      {"k": "rf", "s": "Seit 1976 sind mehr als 7.000 neue Naturschutzgebiete entstanden", "a": true}
+     ]
+    },
+    "B1": {
+     "t": "50 Jahre Bundesnaturschutzgesetz: So schützt Deutschland seine Natur",
+     "x": [
+      "Vor 50 Jahren wurde in Deutschland das Bundesnaturschutzgesetz verabschiedet. Das Gesetz von 1976 löste das Reichsnaturschutzgesetz aus dem Jahr 1935 ab und bildet bis heute die Grundlage für den Naturschutz im Land.",
+      "Seitdem wurden mehr als 7.000 zusätzliche Naturschutzgebiete ausgewiesen. Heute gibt es über 9.000 davon, viele sind allerdings nicht größer als 50 Hektar. Dazu kommen 104 Naturparks und knapp 9.000 Landschaftsschutzgebiete.",
+      "Besonders bekannt sind die 16 Nationalparks. Der älteste ist der Nationalpark Bayerischer Wald, der 1970 eröffnet wurde, also noch vor dem Gesetz. Der kleinste ist der Nationalpark Jasmund auf Rügen, das größte Schutzgebiet dieser Art ist das Schleswig-Holsteinische Wattenmeer mit 441.500 Hektar.",
+      "Der jüngste Nationalpark ist Hunsrück-Hochwald. Er wurde 2015 ausgewiesen und umfasst rund 10.230 Hektar in Rheinland-Pfalz und im Saarland. 75 Prozent seiner Fläche sollen fast unberührt bleiben.",
+      "Außerdem gibt es in Deutschland 18 Biosphärenreservate. Dort sollen Natur und Menschen gemeinsam ihren Platz finden: In diesen Gebieten wird nicht nur geschützt, sondern auch gewirtschaftet."
+     ],
+     "v": [["verabschieden", "принимать (закон)"], ["ablösen", "сменять, заменять"], ["die Grundlage", "основа"], ["ausweisen", "объявлять (охраняемой территорией)"], ["das Landschaftsschutzgebiet", "охраняемый ландшафт"], ["umfassen", "охватывать, включать"], ["das Biosphärenreservat", "биосферный заповедник"], ["wirtschaften", "хозяйствовать"]],
+     "q": [
+      {"k": "mc", "q": "Welches Gesetz wurde 1976 abgelöst?", "o": ["Das Reichsnaturschutzgesetz", "Das Waldgesetz", "Das Jagdgesetz"], "c": 0},
+      {"k": "mc", "q": "Welches ist das größte Schutzgebiet dieser Art?", "o": ["Der Bayerische Wald", "Das Schleswig-Holsteinische Wattenmeer", "Hunsrück-Hochwald"], "c": 1},
+      {"k": "rf", "s": "Der Nationalpark Bayerischer Wald ist älter als das Bundesnaturschutzgesetz", "a": true},
+      {"k": "rf", "s": "In Deutschland gibt es 104 Nationalparks", "a": false}
+     ]
+    },
+    "B2": {
+     "t": "Ein halbes Jahrhundert Bundesnaturschutzgesetz: Schutzgebiete von der Küste bis zum Mittelgebirge",
+     "x": [
+      "Seit einem halben Jahrhundert regelt das Bundesnaturschutzgesetz, wie Deutschland mit seiner Natur umgeht. Mit seiner Verabschiedung im Jahr 1976 wurde das Reichsnaturschutzgesetz von 1935 abgelöst, das bis dahin in der Bundesrepublik fortgegolten hatte.",
+      "Die Bilanz lässt sich in Zahlen fassen: Seit 1976 sind mehr als 7.000 zusätzliche Naturschutzgebiete hinzugekommen, insgesamt sind es inzwischen über 9.000. Viele von ihnen sind allerdings nicht größer als 50 Hektar. Hinzu kommen 104 Naturparks und knapp 9.000 Landschaftsschutzgebiete.",
+      "Das Aushängeschild des Naturschutzes sind die 16 Nationalparks. Der älteste, der Nationalpark Bayerischer Wald, wurde bereits 1970 eröffnet und ist damit älter als das Gesetz selbst. Den kleinsten Nationalpark bildet Jasmund auf Rügen, das größte Schutzgebiet dieser Art ist mit 441.500 Hektar das Schleswig-Holsteinische Wattenmeer.",
+      "Jüngster Zugang ist der Nationalpark Hunsrück-Hochwald, der 2015 ausgewiesen wurde und rund 10.230 Hektar in Rheinland-Pfalz und im Saarland umfasst. Auf 75 Prozent seiner Fläche soll sich die Natur weitgehend ohne menschliche Eingriffe entwickeln. Ergänzt wird das System durch 18 Biosphärenreservate, in denen Schutz und nachhaltige Nutzung miteinander verbunden werden sollen.",
+      "Die Zahl der Gebiete ist dabei nicht alles. Naturschützer betonen seit Langem, kleine, isolierte Flächen reichten für viele Arten nicht aus; entscheidend sei, dass Lebensräume miteinander verbunden würden. Zugleich beanspruchen auch Landwirtschaft und Siedlungsbau Flächen, sodass Naturschutz auch nach 50 Jahren eine Frage des Ausgleichs unterschiedlicher Interessen bleibt."
+     ],
+     "v": [["umgehen mit", "обращаться с"], ["fortgelten", "продолжать действовать"], ["das Aushängeschild", "визитная карточка"], ["der Zugang", "пополнение"], ["der Eingriff", "вмешательство"], ["die Nutzung", "использование"], ["der Lebensraum", "среда обитания"], ["beanspruchen", "претендовать, занимать"]],
+     "q": [
+      {"k": "mc", "q": "Was gilt für den Nationalpark Bayerischer Wald?", "o": ["Er ist der jüngste Nationalpark", "Er ist älter als das Bundesnaturschutzgesetz", "Er liegt auf Rügen"], "c": 1},
+      {"k": "mc", "q": "Wie viele Biosphärenreservate gibt es laut Text?", "o": ["18", "16", "104"], "c": 0},
+      {"k": "mc", "q": "Was betonen Naturschützer laut Text?", "o": ["Kleine Gebiete reichten völlig aus", "Nationalparks seien überflüssig", "Lebensräume sollten miteinander verbunden werden"], "c": 2},
+      {"k": "rf", "s": "Der Nationalpark Hunsrück-Hochwald wurde 2015 ausgewiesen", "a": true}
+     ]
+    }
+   }
+  },
+  {
+   "id": "bob",
+   "topic": "Sport",
+   "ru": "Немецкий бобслеист Адам Аммур выиграл в Кортина-д’Ампеццо и двойку, и четвёрку, обойдя Франческо Фридриха",
+   "img": "data/news/img/2026-12-21-bob-foto.webp",
+   "alt": "Ein Viererbob fährt bei einer Weltmeisterschaft in Winterberg durch den Eiskanal",
+   "credit": {"author": "Groman123", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0", "page": "https://commons.wikimedia.org/wiki/File:2015_Bobsleigh_World_Championships_in_Winterberg_-_Four_man_race_-_Latvian_team.jpg"},
+   "src": {"name": "Sportschau", "url": "https://www.sportschau.de/wintersport/bob/ammour-besiegt-angeschlagenen-friedrich-auch-im-vierer,bob-vierer-cortina-100.html"},
+   "lv": {
+    "A1": {
+     "t": "Adam Ammour gewinnt zweimal",
+     "x": [
+      "Adam Ammour fährt Bob. Er kommt aus Deutschland und ist 25 Jahre alt.",
+      "Am Wochenende ist ein Weltcup in Cortina d'Ampezzo. Der Ort liegt in Italien.",
+      "Am Samstag fährt Ammour im Zweierbob. Er gewinnt.",
+      "Am Sonntag fährt er im Viererbob. Drei Kollegen sitzen mit ihm im Bob. Wieder gewinnt Ammour.",
+      "Zweiter ist Francesco Friedrich. Er kommt auch aus Deutschland. Er ist nur 0,32 Sekunden langsamer."
+     ],
+     "v": [["fahren", "ехать, ездить"], ["der Bob", "боб"], ["das Wochenende", "выходные"], ["gewinnen", "побеждать, выигрывать"], ["der Kollege", "коллега"], ["wieder", "снова"], ["Zweiter", "второй"], ["langsamer", "медленнее"]],
+     "q": [
+      {"k": "rf", "s": "Adam Ammour ist 25 Jahre alt", "a": true},
+      {"k": "rf", "s": "Cortina d'Ampezzo liegt in Deutschland", "a": false},
+      {"k": "rf", "s": "Francesco Friedrich ist im Viererbob Zweiter", "a": true}
+     ]
+    },
+    "A2": {
+     "t": "Doppelsieg für Adam Ammour in Cortina",
+     "x": [
+      "Der deutsche Bobpilot Adam Ammour hat beim Weltcup in Cortina d'Ampezzo in Italien zwei Rennen gewonnen. Der 25-Jährige kommt aus Frankfurt.",
+      "Am Samstag hat er zuerst das Rennen im Zweierbob gewonnen. Am Sonntag ist er dann im Viererbob gestartet. Mit ihm sind Alexander Schüller, Joshua Tasche und Tim Becker gefahren.",
+      "Auch dieses Rennen hat Ammour gewonnen. Zweiter ist Francesco Friedrich geworden. Er war nur 0,32 Sekunden langsamer. Friedrich ist Rekordweltmeister, das heißt, er hat mehr WM-Titel gewonnen als alle anderen.",
+      "Den dritten Platz hat Patrick Baumgartner belegt. Er ist Italiener, für ihn war es also ein Heimrennen.",
+      "Viele Sportler kennen die Bahn in Cortina gut, weil dort im Februar 2026 Wettbewerbe der Olympischen Winterspiele stattgefunden haben. Für Ammour ist das Wochenende ein großer Erfolg gewesen."
+     ],
+     "v": [["der Bobpilot", "пилот боба"], ["das Rennen", "гонка, заезд"], ["zuerst", "сначала"], ["der Rekordweltmeister", "рекордсмен по титулам чемпиона мира"], ["den Platz belegen", "занять место"], ["das Heimrennen", "домашняя гонка"], ["die Olympischen Winterspiele", "зимние Олимпийские игры"], ["der Erfolg", "успех"]],
+     "q": [
+      {"k": "rf", "s": "Ammour hat am Samstag das Rennen im Zweierbob gewonnen", "a": true},
+      {"k": "rf", "s": "Friedrich war im Viererbob schneller als Ammour", "a": false},
+      {"k": "rf", "s": "Patrick Baumgartner ist Italiener", "a": true},
+      {"k": "rf", "s": "Ammour ist allein im Viererbob gefahren", "a": false}
+     ]
+    },
+    "B1": {
+     "t": "Bob-Weltcup in Cortina: Ammour gewinnt auch im Vierer",
+     "x": [
+      "Beim Bob-Weltcup in Cortina d'Ampezzo hat Adam Ammour ein erfolgreiches Wochenende erlebt. Nachdem der 25-Jährige aus Frankfurt am Samstag bereits im Zweierbob gesiegt hatte, gewann er am Sonntag, dem 20. Dezember, auch das Rennen im Viererbob.",
+      "In seinem Schlitten saßen die Anschieber Alexander Schüller, Joshua Tasche und Tim Becker. Am Ende war das Team 0,32 Sekunden schneller als der Bob von Francesco Friedrich.",
+      "Friedrich ist Rekordweltmeister und gilt seit vielen Jahren als einer der erfolgreichsten Bobpiloten der Welt. Dass er von einem jüngeren Landsmann geschlagen wurde, zeigt, wie stark die Konkurrenz im deutschen Bobsport ist.",
+      "Den dritten Platz belegte der Italiener Patrick Baumgartner, der damit vor heimischem Publikum auf das Podest fuhr.",
+      "Die Bahn in Cortina wurde im Februar 2026 für die Olympischen Winterspiele von Mailand und Cortina genutzt. Für Ammour war das Weltcup-Wochenende kurz vor Weihnachten ein großer Erfolg."
+     ],
+     "v": [["erfolgreich", "успешный"], ["siegen", "побеждать"], ["der Schlitten", "сани"], ["der Anschieber", "разгоняющий (в бобслее)"], ["der Landsmann", "соотечественник"], ["schlagen", "побеждать, обыгрывать"], ["die Konkurrenz", "конкуренция"], ["heimisch", "местный, домашний"], ["das Podest", "пьедестал"]],
+     "q": [
+      {"k": "mc", "q": "Wann gewann Ammour das Rennen im Zweierbob?", "o": ["Am Freitag", "Am Samstag", "Am Sonntag"], "c": 1},
+      {"k": "mc", "q": "Wie groß war der Abstand zu Friedrich im Viererbob?", "o": ["0,32 Sekunden", "0,23 Sekunden", "3,2 Sekunden"], "c": 0},
+      {"k": "rf", "s": "Patrick Baumgartner wurde Dritter", "a": true},
+      {"k": "rf", "s": "Die Bahn in Cortina wurde bei den Olympischen Winterspielen 2026 nicht genutzt", "a": false}
+     ]
+    },
+    "B2": {
+     "t": "Wachablösung im Eiskanal? Ammour bezwingt Friedrich erneut",
+     "x": [
+      "Adam Ammour hat beim Weltcup in Cortina d'Ampezzo ein Ausrufezeichen gesetzt. Nach seinem Sieg im Zweierbob am Samstag entschied der 25-jährige Frankfurter am Sonntag auch das Rennen im Viererbob für sich. Gemeinsam mit seinen Anschiebern Alexander Schüller, Joshua Tasche und Tim Becker verwies er Rekordweltmeister Francesco Friedrich mit 0,32 Sekunden Vorsprung auf Rang zwei.",
+      "Friedrich sei dabei angeschlagen gewesen, berichtete die Sportschau. Bemerkenswert ist dennoch, dass ihn ein deutlich jüngerer Landsmann gleich in beiden Disziplinen hinter sich ließ.",
+      "Komplettiert wurde das Podium vom Italiener Patrick Baumgartner, der sich über einen Podestplatz auf heimischem Eis freuen konnte. Die Bahn in Cortina war im Februar Schauplatz der Olympischen Winterspiele von Mailand und Cortina; entsprechend gut kennen sie die Spitzenteams.",
+      "Im deutschen Bobsport gilt die Konkurrenz im eigenen Lager seit Jahren als besonders groß. Friedrich hat die Disziplin über lange Zeit geprägt wie kaum ein anderer Pilot. Dass nun ein Vertreter der jüngeren Generation siegt, wirft die Frage nach einem allmählichen Generationswechsel auf.",
+      "Ob es sich um eine dauerhafte Wachablösung handelt, wird sich allerdings erst im weiteren Verlauf der Saison zeigen. Ein einzelnes Wochenende ist im Weltcup nur eine Momentaufnahme, zumal Form und Material über den Winter stark schwanken können. Für Ammour ist der Doppelerfolg kurz vor Weihnachten aber in jedem Fall ein starkes Signal."
+     ],
+     "v": [["ein Ausrufezeichen setzen", "громко заявить о себе"], ["jemanden auf Rang zwei verweisen", "отодвинуть кого-то на второе место"], ["angeschlagen", "не в лучшей форме, с травмой"], ["der Landsmann", "соотечественник"], ["komplettieren", "дополнять, завершать"], ["der Schauplatz", "место действия"], ["die Wachablösung", "смена караула (поколений)"], ["die Momentaufnahme", "моментальный снимок"], ["schwanken", "колебаться"]],
+     "q": [
+      {"k": "mc", "q": "Welchen Vorsprung hatte Ammour im Viererbob?", "o": ["0,32 Sekunden", "0,52 Sekunden", "Eine Sekunde"], "c": 0},
+      {"k": "mc", "q": "Was berichtete die Sportschau über Friedrich?", "o": ["Er habe sein Material gewechselt", "Er sei angeschlagen gewesen", "Er beende seine Karriere"], "c": 1},
+      {"k": "mc", "q": "Was sagt der Text über einen Generationswechsel?", "o": ["Er ist bereits sicher", "Er wurde von Friedrich angekündigt", "Ob er dauerhaft ist, zeigt sich erst im Verlauf der Saison"], "c": 2},
+      {"k": "rf", "s": "Ammour gewann in Cortina nur das Rennen im Viererbob", "a": false}
+     ]
+    }
+   }
+  }
+ ]
+}
