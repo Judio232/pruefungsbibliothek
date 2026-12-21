@@ -3525,10 +3525,10 @@ body.vk-ls-on{overflow:hidden}
   ${L.length ? `<div class="sec-title">Уже были здесь</div><div class="who">${L.map(n => `<button class="btn small" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}`;
     const inp = $('#nk'), pw = $('#pw'), err = $('#nkerr'), b1 = $('#nkgo'), b2 = $('#nknew'); (inp.value ? pw : inp).focus(); if (NICKMSG) { err.textContent = NICKMSG; NICKMSG = '' }
     const go = async create => { err.className = 'ferr'; err.textContent = create ? 'Создаю профиль…' : 'Вхожу…'; b1.disabled = b2.disabled = true;
-      const r = await accEnter(inp.value.trim(), pw.value, create); b1.disabled = b2.disabled = false; if (!r.ok) { err.textContent = r.msg; return } err.textContent = ''; location.hash = ''; route() };
+      const r = await accEnter(inp.value.trim(), pw.value, create); b1.disabled = b2.disabled = false; if (!r.ok) { err.textContent = r.msg; return } err.textContent = ''; location.hash = ''; window.route() };
     $('#nf').onsubmit = e => { e.preventDefault(); go(!!cl) }; b2.onclick = () => go(!cl);
     $$('.who .btn', $('#app')).forEach(b => b.onclick = async () => { const n = b.dataset.n;
-      if (accTok(n)) { const s = await ACC.signIn0(n); if (s && s.ok === false) { err.textContent = s.msg; return } await accPull(n); P = store.get(); W = wstore.get(); location.hash = ''; route(); setTimeout(obMaybe, 400); return }
+      if (accTok(n)) { const s = await ACC.signIn0(n); if (s && s.ok === false) { err.textContent = s.msg; return } await accPull(n); P = store.get(); W = wstore.get(); location.hash = ''; window.route(); setTimeout(obMaybe, 400); return }
       ACC.claim = n; accViewNick() });
   }
   /* ---------- первый запуск (03.12): как настройка iPhone. Привет → цель → уровень → слов в день → профиль → короткий тур → готово.
@@ -3566,7 +3566,7 @@ body.vk-ls-on{overflow:hidden}
   }
   function obDone() {
     LS.set('dv_onb', '1'); clearInterval(OB.hi); document.body.classList.remove('vk-ob-on'); const ob = $('#vk-ob'); if (ob) ob.remove();
-    OB.ex = false; location.hash = ''; route(); setTimeout(obMaybe, 400);
+    OB.ex = false; location.hash = ''; window.route(); setTimeout(obMaybe, 400);
   }
   function obApply() {
     if (!NICK) return;
@@ -3766,8 +3766,8 @@ body.vk-ls-on{overflow:hidden}
     try { const s0 = LS.set; LS.set = (k, v) => { s0(k, v); if (NICK && k !== accTokK(NICK) && accKeyRe(nkey(NICK)).test(k)) accSoon() } } catch (e) { }
     addEventListener('pagehide', () => { if (ACC.t) { clearTimeout(ACC.t); ACC.t = 0; accPush(true) } });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && ACC.t) { clearTimeout(ACC.t); ACC.t = 0; accPush(true) } });
-    if (NICK && !accTok(NICK)) { ACC.claim = NICK; NICK = ''; LS.del('dv_nick'); P = {}; W = {}; if ($('#app') && $('#app').children.length) route() }   /* старый профиль без пароля: сначала пароль */
-    else if (NICK) accPull(NICK).then(ch => { if (ch > 0 && /^(|me|vk|lv-[a-z0-9]+)$/.test(location.hash.slice(1))) route() }).catch(() => 0).then(() => setTimeout(obMaybe, 300));
+    if (NICK && !accTok(NICK)) { ACC.claim = NICK; NICK = ''; LS.del('dv_nick'); P = {}; W = {}; if ($('#app') && $('#app').children.length) window.route() }   /* старый профиль без пароля: сначала пароль */
+    else if (NICK) accPull(NICK).then(ch => { if (ch > 0 && /^(|me|vk|lv-[a-z0-9]+)$/.test(location.hash.slice(1))) window.route() }).catch(() => 0).then(() => setTimeout(obMaybe, 300));
   });
 
   return { route, homeTile, afterEx, profileStats, load };
