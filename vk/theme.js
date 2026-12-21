@@ -94,7 +94,10 @@
   function mapFg(c) {
     const [L, C, h] = toLch(c);
     if (C < N) return L < .72 ? fromLch(at(FG, L), .012, WARM) : null;
-    return L < .68 ? fromLch(Math.min(.8, .68 + (.68 - L) * .3), C, h) : null;
+    if (L >= .68) return null;
+    /* тёмный цветной текст (зелёный на зелёной карточке) ночью почти белый с оттенком, иначе он тусклый */
+    const to = Math.min(.92, .74 + (.68 - L) * .45);
+    return fromLch(to, to > .85 ? Math.min(C, .06) : C, h);
   }
   /* ink: линия нарисована самим цветом (рамка, стрелка), а не тенью под кнопкой */
   function mapEdge(c, ink) {
