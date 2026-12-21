@@ -257,6 +257,8 @@ html[data-theme=dark] .nw-lv:not(.on) .nw-lc img{filter:grayscale(1) brightness(
 img[src*="img/ui_say"]{filter:var(--dvL,none) var(--dvD,invert(1))}
 html[data-theme=dark] .vk-p2c .dd:not(.on){background:#3d3931}
 html[data-theme=dark] #app .vk-gf img{background:#3a3027}
+html[data-theme=dark] #nwtile{background:#423f3b;box-shadow:inset 0 0 0 1px #5c5851,0 4px 0 #2b2925}
+html[data-theme=dark] #app .vk-hd .vk-hcard{background:#423f3b;box-shadow:0 3px 0 #2b2925}
 html[data-theme=dark] [style*="background:#"]{--dvL:initial!important;--dvD: !important}
 :where(html[data-theme=dark]) body :where([style*="background:#"]){color:var(--dvL,var(--l-text)) var(--dvD,var(--text))}
 `;
@@ -306,7 +308,7 @@ html[data-theme=dark] [style*="background:#"]{--dvL:initial!important;--dvD: !im
     const mt = document.querySelector('meta[name="theme-color"]');
     if (mt) mt.content = t === 'dark' ? '#151412' : '#faf7f0';
     document.querySelectorAll('.dv-th').forEach(paint);
-    logos(); tint();
+    logos();
   }
   /* логотип: чёрные буквы на тёмном фоне не видны, ночью берём светлый вариант */
   function logos() {
@@ -315,19 +317,6 @@ html[data-theme=dark] [style*="background:#"]{--dvL:initial!important;--dvD: !im
       if (!im.dataset.day) im.dataset.day = im.getAttribute('src');
       const want = d ? 'img/logo_jd_dark.webp?v=1221' : im.dataset.day;
       if (im.getAttribute('src') !== want) im.setAttribute('src', want);
-    });
-  }
-  /* подложки под 3D-иконками: цвет задан в style, ночью нужен тёмный оттенок того же тона */
-  function tint() {
-    if (get() !== 'dark') return;
-    document.querySelectorAll('.gtile .ib:not([data-dvn]),.vk-mode .im:not([data-dvn])').forEach(el => {
-      el.dataset.dvn = 1;
-      try {
-        const c = parse((el.style.backgroundColor || getComputedStyle(el).getPropertyValue('--t')).trim());
-        if (!c) return;
-        const [, C, h] = toLch(c);
-        el.style.setProperty('--dvN', fmt(fromLch(.32, Math.min(Math.max(C * 1.5, .03), .06), h), 1));
-      } catch (e) { }
     });
   }
   function button(cls) {
@@ -341,7 +330,7 @@ html[data-theme=dark] [style*="background:#"]{--dvL:initial!important;--dvD: !im
     if (hd && !hd.querySelector('.dv-th')) { const ref = hd.querySelector('.vk-hdb'); hd.insertBefore(button('iconbtn'), ref || null) }
     const top = document.getElementById('dk-top');
     if (top && !top.querySelector('.dv-th')) { const me = top.querySelector('.dk-me'); top.insertBefore(button('dk-th'), me || null) }
-    logos(); tint();
+    logos();
   }
   const css = document.createElement('style'); css.id = 'dv-th-css';
   css.textContent = `
@@ -354,7 +343,6 @@ html[data-theme=dark] [style*="background:#"]{--dvL:initial!important;--dvD: !im
 #dk-top .dv-th{width:48px;height:48px;border-radius:16px;margin-left:auto}
 #dk-top .dv-th+.dk-me{margin-left:0}
 #app .vk-hd .vk-hdt .dv-th{order:2;width:48px;height:48px;box-shadow:0 3px 0 var(--line)}
-html[data-theme=dark] .gtile .ib[style*="--dvN"],html[data-theme=dark] #app .vk-mode .im[style*="--dvN"]{background:var(--dvN)!important}
 `;
   document.head.append(css);
 
