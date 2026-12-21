@@ -292,8 +292,8 @@ html[data-theme=dark] [style*="background:#"]{--dvL:initial!important;--dvD: !im
   }
 
   /* ---------- переключатель ---------- */
-  const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.35 5.35l1.55 1.55M17.1 17.1l1.55 1.55M5.35 18.65l1.55-1.55M17.1 6.9l1.55-1.55"/></svg>';
-  const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.1A8.6 8.6 0 0 1 9.9 3.8a8.6 8.6 0 1 0 10.3 10.3Z"/></svg>';
+  const SUN = '<img src="img/ui_sun.webp" alt="" width="34" height="34">';
+  const MOON = '<img src="img/ui_moon.webp" alt="" width="34" height="34">';
   const get = () => H.dataset.theme === 'dark' ? 'dark' : 'light';
   function paint(b) {
     const d = get() === 'dark';
@@ -335,11 +335,11 @@ html[data-theme=dark] [style*="background:#"]{--dvL:initial!important;--dvD: !im
   const css = document.createElement('style'); css.id = 'dv-th-css';
   css.textContent = `
 .dv-th{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.dv-th svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dv-th img{display:block;width:34px;height:34px}
 .dv-th:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.dv-th.go svg{animation:dv-th .32s cubic-bezier(.2,.9,.3,1.2)}
+.dv-th.go img{animation:dv-th .32s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes dv-th{from{transform:rotate(-70deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){.dv-th.go svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.dv-th.go img{animation:none}}
 #dk-top .dv-th{width:48px;height:48px;border-radius:16px;margin-left:auto}
 #dk-top .dv-th+.dk-me{margin-left:0}
 #app .vk-hd .vk-hdt .dv-th{order:2;width:48px;height:48px;box-shadow:0 3px 0 var(--line)}
