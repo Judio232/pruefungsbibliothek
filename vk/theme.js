@@ -254,6 +254,7 @@ html[data-theme=dark] body{background:var(--bg);color:var(--text)}
 html[data-theme=dark] .vk-nav a:not(.on) .vk-ni>img{filter:grayscale(1) brightness(1.9)}
 html[data-theme=dark] #dk-side .dk-nav a:not(.on) img{filter:grayscale(1) brightness(1.9)}
 html[data-theme=dark] .nw-lv:not(.on) .nw-lc img{filter:grayscale(1) brightness(1.8)}
+img[src*="img/ui_say"]{filter:var(--dvL,none) var(--dvD,invert(1))}
 html[data-theme=dark] [style*="background:#"]{--dvL:initial!important;--dvD: !important}
 :where(html[data-theme=dark]) body :where([style*="background:#"]){color:var(--dvL,var(--l-text)) var(--dvD,var(--text))}
 `;
