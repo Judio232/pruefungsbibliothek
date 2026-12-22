@@ -250,7 +250,7 @@ window.VKNEWS = (() => {
 .nw-done{flex:none;display:inline-flex;align-items:center;gap:3px;padding:4px 9px;border-radius:999px;background:#fdeee0;color:#a4500e;font:800 13px/1 Nunito,system-ui,sans-serif}
 .nw-done.ok{background:#e2f4ea;color:var(--ok-text)}.nw-done svg{width:14px;height:14px}
 .nw-days{display:flex;flex-wrap:wrap;gap:8px}
-.nw-day{padding:8px 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);font-weight:800;font-size:14px;color:var(--text);text-decoration:none}
+.nw-day{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);font-weight:800;font-size:14px;color:var(--text);text-decoration:none}
 .nw-day.on{background:#fff8df}
 .nw-foot{margin-top:22px}
 .nw-art{padding-bottom:10px}

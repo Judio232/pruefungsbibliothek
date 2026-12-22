@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="ru"><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name="description" content="Видеоуроки, слова, игры и задания как на экзамене: telc, Goethe, ÖIF, DTZ."><meta property="og:type" content="website"><meta property="og:site_name" content="JudioDeutsch"><meta property="og:locale" content="ru_RU"><meta property="og:url" content="https://judio232.github.io/pruefungsbibliothek/"><meta property="og:title" content="JudioDeutsch: немецкий с нуля до C1"><meta property="og:description" content="Видеоуроки, слова, игры и задания как на экзамене: telc, Goethe, ÖIF, DTZ."><meta property="og:image" content="https://judio232.github.io/pruefungsbibliothek/img/og.jpg?v=1"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Пип в наушниках рядом с телевизором, надпись «Немецкий с нуля до C1»"><meta name="twitter:card" content="summary_large_image"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Prüfungsbibliothek mit Pip</title>
@@ -10,7 +10,7 @@
 :root{
   --bg:#faf7f0;--panel:#fff;--panel-2:#f1ece0;--text:#1c1b19;--muted:#6f695e;--line:#e2dac9;
   --brand:#dd0000;--brand-edge:#a80000;--brand-bg:#fde9e6;--brand-text:#b30000;
-  --gold:#ffce00;--gold-edge:#d1a400;--gold-bg:#fff5c9;--gold-text:#7a5b00;
+  --gold:#ffce00;--on-gold:#1c1b19;--gold-edge:#d1a400;--gold-bg:#fff5c9;--gold-text:#7a5b00;
   --ok:#188846;--ok-edge:#12693a;--ok-bg:#dff5e3;--ok-text:#146c34;
   --warn:#a8540a;--warn-bg:#fdecd8;--warn-edge:#e2b98a;
   --blue:#2f6fd0;--blue-bg:#e3edfc;--blue-text:#1d4f9c;
@@ -18,7 +18,7 @@
   color-scheme:light;
 }
 /* Тёмная тема (21.12): базовые цвета. Остальное перекрашивает vk/theme.js */
-html[data-theme=dark]{
+html[data-theme=dark]{--on-gold:#1c1b19;
   --bg:#151412;--panel:#1f1d1a;--panel-2:#2a2722;--text:#f6f1e6;--muted:#b5ad9d;--line:#39352e;
   --brand:#dd0000;--brand-edge:#8f0000;--brand-bg:#3b1c18;--brand-text:#ff8f80;
   --gold:#ffce00;--gold-edge:#b89400;--gold-bg:#372e10;--gold-text:#f5d35c;
@@ -51,8 +51,8 @@ p{margin:0 0 10px}
 .iconbtn[aria-disabled="true"]{opacity:.35;pointer-events:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;padding:12px 16px;font-weight:750;min-height:50px;cursor:pointer;background:var(--panel);color:var(--text);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);transition:transform .08s,box-shadow .08s;text-decoration:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--line),inset 0 0 0 2px var(--line)}
-.btn.primary{background:var(--brand);color:#fff;box-shadow:0 4px 0 var(--brand-edge)}
-.btn.primary:active{box-shadow:0 0 0 var(--brand-edge)}
+.btn.primary{background:var(--gold);color:var(--on-gold);box-shadow:0 4px 0 var(--gold-edge)}
+.btn.primary:active{box-shadow:0 0 0 var(--gold-edge)}
 .btn.go{background:var(--ok);color:#fff;box-shadow:0 4px 0 var(--ok-edge)}
 .btn.go:active{box-shadow:0 0 0 var(--ok-edge)}
 .btn.small{min-height:40px;padding:8px 12px;border-radius:12px;font-size:14px;box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line)}
@@ -455,7 +455,7 @@ mark.mk.auto{background:transparent;border-bottom:2px dashed var(--mk-u-edge)}
 <div class="flagbar"></div>
 <div id="app"><div class="loading"><div><img src="img/pip_normal.webp" alt=""><p>Пип открывает библиотеку…</p></div></div></div>
 
-<script src="vk/vk.js?v=1222-th1"></script>
+<script src="vk/vk.js?v=1222-ui1"></script>
 <script src="vk/theme.js?v=1221-th7"></script>
 <script>
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
