@@ -29,7 +29,9 @@ window.VKNEWS = (() => {
   const day = d => DAY[d] || (DAY[d] = get('data/news/' + d + '.json').catch(e => { delete DAY[d]; throw e }));
   const st = () => { try { return JSON.parse(localStorage.getItem('dvnews')) || {} } catch (e) { return {} } };
   const stSet = o => { try { localStorage.setItem('dvnews', JSON.stringify(o)) } catch (e) { } };
-  const curLv = () => { const l = st().lv; return LVS.includes(l) ? l : 'A2' };
+  /* 22.12: пока уровень новостей не выбран вручную, берём уровень из настройки профиля */
+  const obLv = () => { try { const v = NICK ? localStorage.getItem('vklv:' + nkey(NICK)) : ''; return { A0: 'A1', C1: 'B2' }[v] || v } catch (e) { return '' } };
+  const curLv = () => { const l = st().lv || obLv(); return LVS.includes(l) ? l : 'A2' };
   const setLv = l => { const o = st(); o.lv = l; stSet(o) };
   const res = (d, id, lv) => (st().r || {})[d + '/' + id + '/' + lv];
   const setRes = (d, id, lv, v) => { const o = st(); (o.r = o.r || {})[d + '/' + id + '/' + lv] = v; stSet(o) };

@@ -141,6 +141,7 @@ const VK = (() => {
   const lastKey = () => LS.get('vklast:' + nkey(NICK));
   const setLastKey = k => LS.set('vklast:' + nkey(NICK), k);
   const wcLast = () => { const v = LS.get('vkwclv:' + nkey(NICK)); return /^(A0|A1|A2|B1|B2|C1)$/.test(v || '') ? v : '' };
+  const wcBegun = () => Object.keys(P).some(k => k.startsWith('vc'));   /* уровень слов ставит и настройка, поэтому «Продолжить» только после первой карточки */
   const wcHref = () => wcLast() ? '#vk-w-' + wcLast() + '-go' : '#vk-w';
 
   /* неверные варианты должны быть правдоподобными: та же часть речи, похожая длина, сначала слова этого же урока.
@@ -626,7 +627,7 @@ const VK = (() => {
   const BK = { db: null, t: 0 };
   const bkOpen = () => new Promise((res, rej) => { try { const r = indexedDB.open('dv_backup', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) } catch (e) { rej(e) } });
   const bkDo = async (mode, fn) => { const db = BK.db || (BK.db = await bkOpen()); return new Promise((res, rej) => { const tx = db.transaction('kv', mode), rq = fn(tx.objectStore('kv')); tx.oncomplete = () => res(rq && rq.result); tx.onerror = tx.onabort = () => rej(tx.error) }) };
-  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vkart:|dv_wcdir$|vksub$|dv_goal$|dv_wctype$|dv_swh$|dv_wcau$|dv_wcprs$)/;
+  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vklv:|vkgoal:|vkart:|dv_wcdir$|vksub$|dv_goal$|dv_wctype$|dv_swh$|dv_wcau$|dv_wcprs$)/;
   const bkNow = async () => { try { const o = {}; for (const k of Object.keys(localStorage)) if (BK_RE.test(k)) { o[k] = localStorage.getItem(k); if (/^dvp:/.test(k)) { try { JSON.parse(o[k]) } catch (er) { return } } } await bkDo('readwrite', st => st.put({ at: Date.now(), o }, 'ls')) } catch (e) { } };
   const bkSave = () => { clearTimeout(BK.t); BK.t = setTimeout(bkNow, 3000) };
   async function bkRestore() {
@@ -1669,6 +1670,18 @@ const VK = (() => {
   /* плитка на главной */
   /* шапка главной по макету пользователя: приветствие, словарь и профиль кнопками, карточка «Продолжить».
      index.html не трогаем: перестраиваем готовую шапку сразу после отрисовки главной */
+  /* 22.12: первый шаг на главной по цели и уровню из настройки. Пока не открыто ни одно задание и ни один урок */
+  const myLv = () => { const v = LS.get('vklv:' + nkey(NICK)) || wcLast(); return /^(A0|A1|A2|B1|B2|C1)$/.test(v) ? v : '' };
+  function firstStep() {
+    const lk = lastKey(); if (lk) return { k: 'Продолжить', b: 'Дальше', im: 'lc_' + lvOf(lk).toLowerCase(), href: '#vk-' + lk, t: 'Урок ' + kLabel(lk), s: 'Видеокурс', key: lk };
+    const lv = myLv(), goal = LS.get('vkgoal:' + nkey(NICK)) || ''; if (!lv) return null;
+    const l = lv.toLowerCase(), E = (IDX.levels[l] || {}).exams, o = { k: 'Начни отсюда', b: 'Начать' };
+    if (goal === 'exam' && E) return { ...o, im: 'ob_g_exam', href: '#lv-' + l, t: 'Экзамен ' + lv, s: 'Выбери свой: ' + Object.values(E).map(x => x.name).filter(x => !/Beruf|Pflege/.test(x)).join(', ') };
+    if (goal === 'work' && E && E[l + '-beruf']) return { ...o, im: 'ob_g_work', href: '#ex-' + l + '-beruf', t: lv + ' Beruf', s: 'Задания экзамена для работы' };
+    if (goal === 'citizen' && !/^A[01]$/.test(lv) && IDX.levels.de) return { ...o, im: 'ob_g_citizen', href: '#lv-de', t: 'Einbürgerungstest', s: 'Тест на гражданство' };
+    const cl = lv === 'A0' ? 'A00' : lv;
+    return { ...o, im: 'lc_' + cl.toLowerCase(), href: '#vk-' + cl, t: 'Видеокурс ' + cl, s: 'Первый урок уровня', cl };
+  }
   function homeHead() {
     const hero = $('#app > .hero'); if (!hero) return;
     const nx = hero.nextElementSibling, last = nx && nx.matches('a.item') ? nx : null;
@@ -1683,11 +1696,18 @@ const VK = (() => {
       const im = $('img', last), t = $('.t', last), sb = $('.s', last);
       hd.append(mkEl(`<a class="vk-cnt" href="${esc(last.getAttribute('href'))}"><span class="ib"><img src="${esc(im ? im.getAttribute('src') : 'img/ui_star.webp')}" alt=""></span><div class="grow"><div class="k">Продолжить</div><div class="t">${esc(t ? t.textContent : '')}</div><div class="s">${esc(sb ? sb.textContent.replace(/^Продолжить\s*[·,]\s*/, '') : '')}</div></div><span class="btn primary small">${IC.play}Дальше</span></a>`));
       last.remove();
+    } else {
+      const f = firstStep();
+      if (f) {
+        const c = mkEl(`<a class="vk-cnt" href="${esc(f.href)}"><span class="ib"><img src="img/${f.im}.webp" alt=""></span><div class="grow"><div class="k">${f.k}</div><div class="t">${esc(f.t)}</div><div class="s">${esc(f.s)}</div></div><span class="btn primary small">${IC.play}${f.b}</span></a>`);
+        hd.append(c);
+        if (f.key || f.cl) load().then(() => { const L = f.key ? BYKEY[f.key] : lessonsOf(f.cl).find(x => x.has); if (!L) { if (f.cl) { c.href = '#vk-w-' + f.cl + '-go'; $('.t', c).textContent = 'Слова ' + f.cl; $('.s', c).textContent = 'Карточки уровня' } return } c.href = '#vk-' + L.key; $('.t', c).textContent = 'Урок ' + kLabel(L.key); $('.s', c).textContent = L.title }).catch(() => { });
+      }
     }
     { const ps = $('.vk-psay', hd), cn = $('.vk-cnt', hd), card = mkEl('<div class="vk-hcard"></div>'); if (ps) { ps.replaceWith(card); card.append(ps); if (cn) card.append(cn) } }
     if (!lsWorks()) hd.append(mkEl('<div class="note">Браузер не даёт сохранять прогресс на этом устройстве (приватный режим или запрет хранения). Войди в Claude, тогда прогресс сохранится в облаке.</div>'));
     hero.replaceWith(hd);
-    { const wl = wcLast(), wb = mkEl(`<a class="vk-wcb" href="${wcHref()}"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Популярные слова</div><div class="s"><span data-n>Слова от A0 до C1</span></div></div><span class="btn small go">${wl ? 'Продолжить ' + wl : 'Начать'}</span></a>`);
+    { const wl = wcLast(), wb = mkEl(`<a class="vk-wcb" href="${wcHref()}"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Популярные слова</div><div class="s"><span data-n>Слова от A0 до C1</span></div></div><span class="btn small go">${wl && wcBegun() ? 'Продолжить ' + wl : 'Начать'}</span></a>`);
       hd.after(wb); prgTile(wb); wcIdx().then(() => { const n = Object.values(WCI || {}).reduce((x, y) => x + (y.n || 0), 0), el = $('[data-n]', wb); if (n && el) el.textContent = `${nf(n)} ${ru(n, 'слово', 'слова', 'слов')} от A0 до C1` }).catch(() => { }) }
     { const st = $$('#app > .sec-title').find(x => x.textContent.trim() === 'Игры'), g = st && st.nextElementSibling && st.nextElementSibling.matches('.gtiles') ? st.nextElementSibling : null;
       if (st && g) { const ims = $$('a.gtile img', g).slice(0, 3).map(i => i.getAttribute('src')), n = $$('a.gtile', g).length + 1;
@@ -1698,7 +1718,7 @@ const VK = (() => {
     $$('#app .lvl[href^="#lv-"]:not(.wide) .tiny').forEach(t => { const b = $('b', t); if (b) t.innerHTML = `<b>${esc(b.textContent)}</b><span>упр.</span>` });
     $$('#app .lvl[href^="#lv-"]:not(.wide) .code').forEach(c => { const k = c.textContent.trim().toLowerCase(); if (/^[ab][12]$/.test(k)) c.innerHTML = `<img class="vk-lc" src="img/lc_${k}.webp" alt="${k.toUpperCase()}">` });
   }
-  { const s = document.createElement('script'); s.src = 'vk/news.js'; document.head.append(s) }
+  { const s = document.createElement('script'); s.src = 'vk/news.js?v=1222-lv1'; document.head.append(s) }
   /* 12.12: раскладка для ПК (меню слева, поиск сверху, главная в две колонки) */
   { const s = document.createElement('script'); s.src = 'vk/desk.js?v=1212-live1'; s.async = false; document.head.append(s) }
   const exDirty = () => /^#e-/.test(location.hash) && !!document.querySelector('#app .po.sel') && !(document.querySelector('#result') && document.querySelector('#result').children.length);
@@ -2173,12 +2193,13 @@ const VK = (() => {
     const t = h === '' ? 'home' : /^gc?-[a-z]/.test(h) || h === 'vk-games' ? 'games' : h === 'vk' ? 'vk' : /^vk-news/.test(h) ? 'news' : h === 'vk-w' || h === 'dict' ? 'go' : '';
     $$('[data-t]', NAV).forEach(a => { const on = a.dataset.t === t; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
     const g = goalGet(), st = g.last >= today() - 1 ? g.st || 0 : 0, fi = $('.vk-nfi', NAV); fi.hidden = !st; $('b', fi).textContent = st;
-    $('.vk-nfl', NAV).textContent = navLL() || wcLast() ? 'Продолжить' : 'Учить';
+    $('.vk-nfl', NAV).textContent = navLL() || wcBegun() ? 'Продолжить' : 'Учить';
     const bd = $('.vk-nbd', NAV); bd.hidden = !NAV_DUE; bd.textContent = NAV_DUE > 99 ? '99+' : NAV_DUE;
     if (Date.now() - NAV_DT > 20000) { NAV_DT = Date.now(); wcDueTotal().then(n => { if (n !== NAV_DUE) { NAV_DUE = n; navDraw() } }) }
   }
   addEventListener('hashchange', () => { if (NICK && NAV_LEARN.test(location.hash)) LS.set('dvll:' + nkey(NICK), location.hash); if (!/^#(e-\d|vk-mist)/.test(location.hash)) sessionStorage.removeItem('dv_mrun'); navDraw() });
   setTimeout(navDraw, 600);
+  document.addEventListener('dv:view', navDraw);   /* 22.12: после настройки и входа адрес не меняется, поэтому меню рисуем и при показе экрана */
   const flameHtml = g => g.n > GOAL ? '' : `<span class="vk-fl${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%" title="Дневная цель: ${GOAL} верных карточек"><img src="img/pip_fire.webp" alt=""><b>${Math.min(g.n, GOAL)}/${GOAL}</b></span>`;
   const ARR_L = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg>';
   const ARR_R = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg>';
@@ -3586,7 +3607,8 @@ body.vk-ls-on{overflow:hidden}
   function obApply() {
     if (!NICK) return;
     LS.set(obKey(), '1');
-    if (OB.lv) LS.set('vkwclv:' + nkey(NICK), OB.lv);
+    if (OB.lv) { LS.set('vkwclv:' + nkey(NICK), OB.lv); LS.set('vklv:' + nkey(NICK), OB.lv) }
+    if (OB.goal) LS.set('vkgoal:' + nkey(NICK), OB.goal);
     LS.set('dv_goaln', String(OB.n)); try { GOAL = OB.n } catch (e) { }
     try { logE('onb', { goal: OB.goal, lv: OB.lv, n: OB.n }) } catch (e) { }
   }
