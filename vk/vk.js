@@ -3702,8 +3702,9 @@ a.btn.go,.btn.small.go,.btn.go.vk-intgo{background:var(--gold);color:var(--on-go
 #app .card,#app .item,#app .start,#app .hero,#app .vk-sum,#app .vk-isl,#app .vk-cnt,#app .vk-p2x,#app .vk-p2s,#app .vk-p2c,#app .vk-p2a>div,#app .vk-prgb,#app .stats>div{border-radius:20px}
 #app .card,#app .start,#app .hero,#app .vk-sum,#app .vk-p2x,#app .vk-p2s,#app .vk-p2c,#app .vk-p2a>div,#app .vk-prgb,#app .stats>div,#app .vk-plb{box-shadow:0 3px 0 var(--line)}
 /* кнопка занятия в нижнем меню: слово под ней и кольцо шагов вместо чёрной цифры */
-.vk-nav .vk-nbd{display:none}.vk-nav a.vk-nf{min-width:84px;gap:9px;padding:2px 0 0}
+.vk-nav .vk-nbd{display:none}.vk-nav a.vk-nf{min-width:84px;gap:18px;padding:2px 0 0}
 .vk-nav .vk-nfb,.vk-nav .vk-nf:active .vk-nfb{background:none;box-shadow:none;isolation:isolate}
+@media(max-width:640px){.vk-nav .vk-nfb{margin-top:-34px}body.vk-hasnav #app{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(116px + env(safe-area-inset-bottom,0px))}}
 .vk-nrg{position:absolute;left:-11px;top:-9px;z-index:-1;width:76px;height:76px;pointer-events:none}.vk-nrg .bk{fill:var(--panel)}.vk-nrg .sg{fill:none;stroke:#ddd5c3;stroke-width:4;stroke-linecap:round}.vk-nrg .sg.on{stroke:var(--ok)}
 html[data-theme=dark] .vk-nrg .sg:not(.on){stroke:#5a5347}
 .vk-nav .vk-nfl{position:relative;font-size:13px;font-weight:850;line-height:1;color:var(--text)}
