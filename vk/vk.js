@@ -262,6 +262,9 @@ const VK = (() => {
       if (h === 'vk-mist') return viewMist();
       if (h === 'vk-weak') return viewWeak();
       if (h === 'vk-rev') return viewRev();
+      if (h === 'vk-mix') return runMix();
+      if (h === 'vk-day') return viewDay();
+      if (h === 'vk-w-day') return runWC(null, 1);
       if (h === 'vk-art') return viewArtErr();
       if (h === 'vk-g') return viewTags();
       if (h === 'vk-w') return viewWC();
@@ -627,7 +630,7 @@ const VK = (() => {
   const BK = { db: null, t: 0 };
   const bkOpen = () => new Promise((res, rej) => { try { const r = indexedDB.open('dv_backup', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) } catch (e) { rej(e) } });
   const bkDo = async (mode, fn) => { const db = BK.db || (BK.db = await bkOpen()); return new Promise((res, rej) => { const tx = db.transaction('kv', mode), rq = fn(tx.objectStore('kv')); tx.oncomplete = () => res(rq && rq.result); tx.onerror = tx.onabort = () => rej(tx.error) }) };
-  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vklv:|vkgoal:|vkart:|dv_wcdir$|vksub$|dv_goal$|dv_wctype$|dv_swh$|dv_wcau$|dv_wcprs$)/;
+  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vklv:|vkgoal:|vkpl:|vkart:|dv_wcdir$|vksub$|dv_goal$|dv_wctype$|dv_swh$|dv_wcau$|dv_wcprs$)/;
   const bkNow = async () => { try { const o = {}; for (const k of Object.keys(localStorage)) if (BK_RE.test(k)) { o[k] = localStorage.getItem(k); if (/^dvp:/.test(k)) { try { JSON.parse(o[k]) } catch (er) { return } } } await bkDo('readwrite', st => st.put({ at: Date.now(), o }, 'ls')) } catch (e) { } };
   const bkSave = () => { clearTimeout(BK.t); BK.t = setTimeout(bkNow, 3000) };
   async function bkRestore() {
@@ -735,7 +738,7 @@ const VK = (() => {
       box.onkeydown = e => { if (box.dataset.lk || e.ctrlKey || e.metaKey || e.altKey) return; const b = $$('[data-o]', box)['1234'.indexOf(e.key)]; if (b && e.key.length === 1) { e.preventDefault(); e.stopPropagation(); b.click() } };
       box.onclick = e => {
         const b = e.target.closest('[data-o]'); if (!b || box.dataset.lk) return; e.stopPropagation(); box.dataset.lk = 1;
-        const right = q.opts[+b.dataset.o] === q.a; if (right) ok++;
+        const right = q.opts[+b.dataset.o] === q.a; if (right) { ok++; goalAdd() }
         $$('.opt', box).forEach(x => { x.classList.add('locked'); if (q.opts[+x.dataset.o] === q.a) x.classList.add('right'); else if (x === b) x.classList.add('wrong') });
         $('.vk-tfb', box).innerHTML = `<div class="fb ${right ? 'ok' : 'no'}">${right ? 'Верно.' : 'Не совсем.'} ${esc(q.why || '')}</div><button class="btn small primary" type="button" data-nx style="margin-top:8px">${qi + 1 < qs.length ? 'Дальше' : 'Итог'}</button>`;
         $('[data-nx]', box).onclick = ev => { ev.stopPropagation(); qi++; show() };
@@ -944,7 +947,7 @@ const VK = (() => {
       const it = items[qi]; $('.vp-qn', host).innerHTML = '';
       $('.vp-qt', host).textContent = items.length > 1 ? `${qi + 1} / ${items.length}` : '';
       renderQ($('.vp-qb', host), Object.assign({ kind: 'mc' }, it.q), good => {
-        res[it.k] = res[it.k] !== false && good; qi++;
+        res[it.k] = res[it.k] !== false && good; qi++; if (good) goalAdd();
         if (qi < items.length) return vpRes(host, it.q, good, 'Дальше', () => { $('.vp-res', host).remove(); step() });
         Object.keys(res).forEach(k => saveSeg(+k, res[k])); vpMarks(); if (TL.draw) TL.draw();
         const bad = Object.keys(res).map(Number).filter(k => !res[k]);
@@ -1253,7 +1256,7 @@ const VK = (() => {
         : `<div class="empty"><img src="img/pip_normal.webp" alt=""><p>Конспект и упражнения к этому уроку Пип ещё готовит: расшифровка видео в работе. Пока можно посмотреть урок.</p></div>`}
     ${next ? `<a class="item" href="#vk-${next.key}" style="margin-top:18px"><span class="vk-num${next.no > 99 ? ' l' : ''}" style="background:${LVBG[next.lv]}"><small>урок</small>${next.no}</span><div class="grow"><div class="t">${esc(next.title)}</div><div class="s">Следующий урок</div></div><div class="r">${IC.chev}</div></a>` : ''}</div></div>`;
     wBtn($('#vkw'), key); $('#vkw').onclick = () => { if (watched(key)) save('vw' + key, { done: 0, s: 0, t: 0 }); else save('vw' + key, { done: 1, s: 0, t: 0 }); wBtn($('#vkw'), key) };
-    ytListen(); vpInit(L, j);
+    ytListen(); vpInit(L, j); if (j) plBar();
     if (!j) { scrollTo(0, 0); return }
     const draw = () => { $$('#vkt button').forEach(b => { b.classList.toggle('on', b.dataset.t === TAB); b.setAttribute('aria-selected', b.dataset.t === TAB) }); const c = $('#vkc'); c.innerHTML = ''; ({ notes: tabNotes, words: tabWords, games: tabGames, test: tabTest, exam: tabExam })[TAB](c, L, j); mkAfter(c) };
     $('#vkt').onclick = e => { const b = e.target.closest('button'); if (!b) return; TAB = b.dataset.t; draw() };
@@ -1284,7 +1287,7 @@ const VK = (() => {
       auWarm(items.slice(0, 4).map(w => w.de));
       const rate = (w, r) => { if (r === 'grad') return null; const ok = r === 'ok', id = 'vx' + L.key + '.v' + w.i, prev = P[id] ? Object.assign({}, P[id]) : null; mark(L.key + '.v' + w.i, ok);
         return () => { if (prev) P[id] = Object.assign(prev, { ts: Date.now() }); else P[id] = { done: 0, s: 0, t: 0, ts: Date.now() }; store.set(P); cloudDirty(id) } };
-      fcDeck(body, shuf(items), { rate, pool: items, end: (okL, noL, again) => {
+      fcDeck(body, shuf(items), { rate, pool: items, end: (okL, noL, again) => { lesAdd(L.key).catch(() => { });
         const nNo = noL.length;
         const end = mkEl(`<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>${nNo ? 'Слова урока выучены' : 'Все слова урока знаешь'}</h2><p class="muted">${nNo ? 'Трудные слова попадут в «Повтор ошибок», чтобы вернуться к ним позже.' : (wl ? `Дальше все слова уровня ${wl} с повтором по дням.` : 'Слова урока закреплены.')}</p><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знал сразу</span></div><div class="no"><b>${nNo}</b><span>трудных выучил</span></div></div>${hardHtml(noL)}<div class="btns"></div></div>`);
         const bs = $('.btns', end), btn = (t, cls, fn) => { const b = mkEl(`<button class="btn ${cls}" type="button">${t}</button>`); b.onclick = fn; bs.append(b); return b };
@@ -1334,7 +1337,7 @@ const VK = (() => {
   /* один и тот же вопрос встречается в разных уроках: в одном тесте он нужен один раз */
   const qKey = q => [q.gap || q.p || '', q.big || '', q.a || ''].join('|').toLowerCase().replace(/\s+/g, ' ');
   const uniqQ = qs => { const seen = new Set(); return qs.filter(q => { const k = qKey(q); if (seen.has(k)) return false; seen.add(k); return true }) };
-  function runQuiz({ title, back, qs, pid, pass, intro, onEnd, onPass, doneHref, doneLabel, whereTitle }) {
+  function runQuiz({ title, back, qs, pid, pass, intro, onEnd, onPass, doneHref, doneLabel, whereTitle, fin }) {
     document.onkeydown = null; qs = uniqQ(qs);
     if (!qs.length) { $('#app').innerHTML = topbar(back, esc(title)) + '<div class="empty"><img src="img/pip_happy.webp" alt=""><p>Здесь пока нечего повторять.</p></div>'; return }
     let i = 0, ok = 0; const wrong = [];
@@ -1348,7 +1351,7 @@ const VK = (() => {
       const box = $('#vkq'), nb = $('#vkn');
       const finish = good => {
         if (good) ok++; else wrong.push(q); STREAK = good ? STREAK + 1 : 0; $('.gstat span').textContent = STREAK;
-        mark(q.id, good); nb.disabled = false; nb.focus();
+        if (q.on) q.on(good); else mark(q.id, good); if (good) goalAdd(); nb.disabled = false; nb.focus();
       };
       renderQ(box, q, finish);
       nb.onclick = () => { i++; if (i < qs.length) step(); else end() };
@@ -1358,14 +1361,14 @@ const VK = (() => {
       document.onkeydown = null;
       const p = ok / qs.length, good = pass == null || p >= pass;
       if (pid) saveBest(pid, ok, qs.length, pass);
-      if (good && onPass) onPass();
+      if (good && onPass) onPass(); if (fin) fin();
       const lkey = pid && pid.startsWith('vq') && pass != null && good ? pid.slice(2) : null;
-      let nextL = null; if (lkey && BYKEY[lkey]) { save('vw' + lkey, { done: 1, s: 0, t: 0 }); const ls_ = seqOf(BYKEY[lkey]); nextL = ls_[ls_.findIndex(x => x.key === lkey) + 1] || null }
+      let nextL = null; if (lkey && BYKEY[lkey]) { save('vw' + lkey, { done: 1, s: 0, t: 0 }); lesAdd(lkey).then(n => { const e = $('#app .vk-okline'); if (n && e) e.textContent += ` Завтра повторим ${plWords(n)} из урока.` }).catch(() => { }); const ls_ = seqOf(BYKEY[lkey]); nextL = ls_[ls_.findIndex(x => x.key === lkey) + 1] || null }
       const img = p === 1 ? 'pip_fire' : good ? 'pip_happy' : 'pip_sad';
       SND.play(pass == null ? (p >= .7 ? 'win' : 'lose') : good ? 'win' : 'lose');
       $('#app').innerHTML = topbar(back, esc(title)) + `<div class="start done"><img src="img/${img}.webp" alt=""><h2>${ok} / ${qs.length} · ${pct(ok, qs.length)}%</h2>${stars(ok, qs.length)}
       <p class="muted">${pass == null ? (wrong.length ? 'Ошибки остаются в повторе, пока не ответишь верно два раза подряд.' : 'Без ошибок.') : good ? (p === 1 ? 'Без единой ошибки, зачёт.' : 'Зачёт. Ошибки ниже, их можно повторить.') : `До зачёта нужно ${Math.round(pass * 100)} %. Посмотри объяснения ниже и попробуй ещё раз.`}</p>
-      ${lkey ? `<p class="small vk-okline">Урок пройден!${nextL && nextL.lv !== 'GR' ? ` Дальше урок ${nextL.no}.` : ''}</p>` : ''}
+      ${lkey ? `<p class="small vk-okline">Урок пройден.${nextL && nextL.lv !== 'GR' ? ` Дальше урок ${nextL.no}.` : ''}</p>` : ''}
       <div class="btns">${nextL ? `<a class="btn go" href="#vk-${nextL.key}">Урок ${nextL.no}${IC.chev}</a>` : ''}${wrong.length ? `<button class="btn primary" id="vkr">Повторить ошибки · ${wrong.length}</button>` : ''}<button class="btn" id="vka">Ещё раз</button>${good && doneHref ? `<a class="btn go" href="#${doneHref}">${doneLabel}${IC.chev}</a>` : `<a class="btn" href="#${back}">Готово</a>`}</div></div>
       ${wrong.length ? `<div class="sec-title">${whereTitle || 'Где это объясняют'}</div><div class="list">${wrong.map(q => whereRow(q)).join('')}</div>` : ''}`;
       const r = $('#vkr'); if (r) r.onclick = () => runQuiz({ title: 'Ошибки: ' + title, back, qs: wrong.map(q => Object.assign({}, q, { opts: q.opts ? shuf(q.opts) : q.opts })), intro: 'Те же вопросы, варианты перемешаны.' });
@@ -1376,7 +1379,7 @@ const VK = (() => {
   }
   function whereRow(q) {
     const L = BYKEY[q.key]; if (!L) return '';
-    const t = q.t != null ? q.t : null; const ans = q.kind === 'build' || q.kind === 'fix' ? q.a : (q.gap ? q.gap.replace('___', q.a) : q.big ? q.big + ': ' + q.a : q.a);
+    const t = q.t != null ? q.t : null; const ans = q.kind === 'build' || q.kind === 'fix' ? q.a : (q.gap ? q.gap.replace('___', q.a) : q.big ? q.big.replace(/[.!?]$/, '') + ': ' + q.a : q.a);
     return `<a class="item" data-vko="${L.key}" href="#vk-${L.key}${t ? '@' + t : ''}"><img class="vk-lvi" src="img/lc_${L.lv.toLowerCase()}.webp" alt="${L.lv}"><div class="grow"><div class="t" lang="de">${esc(ans)}</div><div class="s">Урок ${kLabel(L.key)} · ${esc(L.title)}${t ? (L.lv === 'GR' ? ' · пересмотреть объяснение с ' : ' · смотреть с ') + fmtT(t) : ''}</div></div><div class="r">${IC.chev}</div></a>`;
   }
   function renderQ(box, q, done) {
@@ -1666,14 +1669,145 @@ const VK = (() => {
     scrollTo(0, 0);
   }
 
+  /* ---------- 22.12: план на сегодня. Одна очередь на день: слова, пройденное (темы и ошибки уроков), урок, экзамен.
+     vkpl:<ник> = {d: день, sg: цель|уровень, L: [{k, h: ссылка, t, s, im, ok: когда сделан, …}]}. Собирается один раз в день ---------- */
+  const PLK = () => 'vkpl:' + nkey(NICK), PL_T = 2;
+  const plGet = () => { if (!NICK) return null; try { const o = JSON.parse(LS.get(PLK()) || 'null'); return o && o.d === today() && o.L && o.L.length ? o : null } catch (e) { return null } };
+  const plSet = o => LS.set(PLK(), JSON.stringify(o));
+  const plSig = () => (LS.get('vkgoal:' + nkey(NICK)) || '') + '|' + myLv() + '|' + GOAL;
+  const plCur = o => o ? o.L.find(x => !x.ok) : null;
+  const plTs = (re, from) => Object.entries(P).some(([id, v]) => re.test(id) && v && (v.ts || 0) >= from);
+  const oldErr = () => openErr('').filter(([id, v]) => dayOfTs(v.ts || 0) < today() && BYKEY[id.slice(0, id.indexOf('.'))]);   /* сегодняшние ошибки спросим завтра */
+  let PLP = null, PLPK = '', PLM = 0, PLF = null;
+  function plEnsure() {
+    const o = plGet(), sg = plSig(); if (o && (o.sg === sg || o.L.some(x => x.ok))) return Promise.resolve(o);
+    const k = nkey(NICK) + today() + sg; if (PLP && PLPK === k) return PLP;
+    PLPK = k; return PLP = plMake(sg).then(r => { if (r) plSet(r); return r }).catch(e => { PLP = null; throw e });
+  }
+  function plLesson() {
+    const lk = BYKEY[lastKey() || ''], open = L => L && L.has && !passed(L.key); if (open(lk)) return lk;
+    if (lk) { const q = seqOf(lk), i = q.indexOf(lk), n = q.slice(i + 1).find(open) || q.find(open); if (n) return n }
+    const lv = lk ? homeLv(lk) : myLv() === 'A0' ? 'A00' : myLv(); if (!lv) return null;
+    const O = ['A00', 'A0', 'A1', 'A2', 'B1', 'B2', 'C1']; for (const l of O.slice(O.indexOf(lv))) { const n = lessonsOf(l).find(open); if (n) return n } return null;
+  }
+  function plExam(goal) {
+    const m = mqDue()[0]; if (m) return { h: `#e-${m.si}-${m.id}`, t: 'Исправить ошибку', s: mqTitle(m.si, m.id), im: 'vk_test' };
+    const gl = getLast(), [si, id] = String(gl || '').split('-').map(Number), sc = gl ? SECS[si] : null, und = r => !(P[r[0]] && P[r[0]].done);
+    if (sc) {
+      const i = sc.list.findIndex(r => r[0] === id); let S = sc, r = sc.list.slice(Math.max(0, i)).find(und) || sc.list.find(und);
+      if (!r) { S = SECS.find(x => x.lv === sc.lv && x.exam === sc.exam && x.list.some(und)); r = S && S.list.find(und) }
+      if (r) return { h: `#e-${SECS.indexOf(S)}-${r[0]}`, t: secLbl(S), s: r[1], im: 'vk_test' };
+    }
+    const f = goal ? firstStep(1) : null; return f && !f.cl ? { h: f.href, t: f.t, s: f.s, im: 'vk_test' } : null;
+  }
+  async function plMake(sg) {
+    await load(); const ds = await allDecks(), all = Object.values(ds).flat(), day = 864e5, now = Date.now();
+    const lk = BYKEY[lastKey() || ''], goal = LS.get('vkgoal:' + nkey(NICK)) || '', exG = /^(exam|work|citizen)$/.test(goal);
+    const lv = myLv() || (lk ? WOF[homeLv(lk)] : ''), any = Object.values(P).some(v => v && v.done); if (!lv && !any) return null;
+    const t0 = new Date().setHours(0, 0, 0, 0), L = []; let min = 0;
+    const due = Math.min(WC_N, wcCap(all.filter(isDue).length)), fresh = lv && ds[lv] ? ds[lv].filter(w => !wst(w)).length : 0, nw = due >= 15 ? 0 : Math.min(GOAL, WC_N - due, fresh);
+    if (due + nw) { min += (due * 8 + nw * 35) / 60; L.push({ k: 'w', h: '#vk-w-day', t: due ? 'Слова' : 'Новые слова', s: due ? [`${due} повторить`, nw ? `${nw} ${ru(nw, 'новое', 'новых', 'новых')}` : ''].filter(Boolean).join(', ') : `${plWords(nw)} уровня ${lv}`, im: 'ui_review', lv, nw, sd: sdGet().length }) }
+    const nt = Math.min(3, dueTopics().filter(([k]) => BYKEY[k]).length), ne = Math.min(10 - nt * 2, oldErr().length);
+    if (nt + ne) { min += (nt * 2 + ne) / 3; L.push({ k: 'm', h: '#vk-mix', t: 'Вспомнить пройденное', s: [nt ? `${nt} ${ru(nt, 'тема', 'темы', 'тем')}` : '', ne ? `${ne} ${ru(ne, 'ошибка', 'ошибки', 'ошибок')}` : ''].filter(Boolean).join(', '), im: 'ic_puzzle' }) }
+    const rec = plTs(/^v[pqwt][A-Z]/, now - 14 * day), lsn = !exG || (lk && rec) ? plLesson() : null;
+    if (lsn) { min += Math.min(12, lsn.dur / 60 / 3); L.push({ k: 'l', h: '#vk-' + lsn.key, t: 'Урок ' + kLabel(lsn.key), s: lsn.title, im: 'ic_pipbook', ids: [], ok: plTs(/^v[qw][A-Z]/, t0) ? now : 0 }) }
+    const ex = exG || mqDue().length || plTs(/^\d+$/, now - 14 * day) || !lsn ? plExam(exG) : null;
+    if (ex) { min += 5; L.push({ k: 'e', ...ex, ok: plTs(/^\d+$/, t0) ? now : 0 }) }
+    return L.length ? { d: today(), sg, min: Math.max(5, Math.round(min / 5) * 5), L } : null;
+  }
+  function plDone(k) {
+    const o = plGet(), it = o && o.L.find(x => x.k === k); if (!it || it.ok) return;
+    it.ok = Date.now(); plSet(o); PLF = { k, h: location.hash }; plBar(); plHook(); navDraw();
+  }
+  function plNote(id, v) {
+    if (PLM || !NICK || !v || !v.done) return; id = String(id); const h = location.hash;
+    if (/^\d+$/.test(id)) { if (/^#e-/.test(h)) { for (let i = 0; i < (v.s || 0); i++) goalAdd(); plDone('e') } return }
+    if (/^v[qw][A-Z]/.test(id)) return plDone('l');
+    if (/^vt[A-Z]/.test(id) && /^#vk-[A-Z]/.test(h)) { const o = plGet(), it = o && o.L.find(x => x.k === 'l'); if (!it || it.ok || it.ids.includes(id)) return; it.ids.push(id); plSet(o); if (it.ids.length >= PL_T) plDone('l'); else plBar() }
+  }
+  const plNextA = () => { const n = plCur(plGet()); return `<a class="btn primary vk-pln" href="${n ? esc(n.h) : '#vk-day'}">${n ? 'Дальше: ' + esc(n.t) : 'Итог дня'}${IC.chev}</a>` };
+  /* шаг сделан: на экране итога первой стоит кнопка следующего шага */
+  function plHook() {
+    if (!PLF || PLF.h !== location.hash || $('.vk-lesson') || $('.vk-pln')) return;
+    const res = $('#result'), bs = res && res.children.length ? res : $('#app .start.done .btns'); if (!bs) return;
+    $$('.btn.primary,.btn.go', bs).forEach(b => b.classList.remove('primary', 'go'));
+    if (bs === res) $$('#app .actions .btn.primary').forEach(b => b.classList.remove('primary'));
+    bs.insertAdjacentHTML(bs === res ? 'beforeend' : 'afterbegin', plNextA());
+  }
+  addEventListener('hashchange', () => { if (PLF && PLF.h !== location.hash) PLF = null });
+  new MutationObserver(() => { try { plHook() } catch (e) { } }).observe(document.body, { childList: true, subtree: true });
+  /* полоска плана в уроке: сколько тем осталось до конца шага, потом кнопка дальше */
+  function plBar() {
+    const top = $('#app > .top'), old = $('#app > .vk-plb'), o = plGet(), it = o && o.L.find(x => x.k === 'l'); if (old) old.remove();
+    if (!top || !it || !$('.vk-lesson') || (it.ok && !(PLF && PLF.k === 'l'))) return;
+    const c = Math.min(PL_T, it.ids.length);
+    top.after(mkEl(it.ok ? `<div class="vk-plb ok"><img src="img/pip_happy.webp" alt=""><b>Урок на сегодня готов</b>${plNextA()}</div>`
+      : `<div class="vk-plb"><b>${c ? 'Осталась 1 тема' : 'Разбери 2 темы или сдай тест'}</b><i class="${c > 0 ? 'on' : ''}"></i><i></i></div>`));
+  }
+  const plWords = n => `${n} ${ru(n, 'слово', 'слова', 'слов')}`;
+  async function plTom() {
+    await load(); const td = today(), all = Object.values(await allDecks()).flat(), n = Math.min(WC_N, all.filter(w => { const p = wst(w); return p && p.t <= td + 1 }).length);
+    const o = plGet(), hl = o && o.L.some(x => x.k === 'l'), L = hl ? plLesson() : null, e = !L && o && o.L.some(x => x.k === 'e');
+    const r = [n ? plWords(n) + ' на повтор' : '', L ? 'урок ' + kLabel(L.key) : e ? 'новое задание экзамена' : ''].filter(Boolean); return r.length ? 'Завтра: ' + r.join(' и ') : 'Завтра будет новый план';
+  }
+  const weekH = () => { const td = today(), g = goalGet(), act = new Set(), mon = td - (new Date().getDay() + 6) % 7; Object.values(P).forEach(v => { if (v && v.ts) act.add(dayOfTs(v.ts)) }); if (g.last) act.add(g.last);
+    return [0, 1, 2, 3, 4, 5, 6].map(i => { const d = mon + i, on = act.has(d); return `<div class="dd${on ? ' on' : ''}${d === td ? ' td' : ''}${d > td ? ' fu' : ''}" title="${on ? 'Занимался' : ''}"></div>` }).join('') };
+  const weekCard = st => `<div class="vk-p2c"><div class="h"><b>Эта неделя</b><span><img src="img/ui_flame.webp" alt="">${st} ${ru(st, 'день', 'дня', 'дней')}</span></div><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>${weekH()}</div></div>`;
+  function plCard(o, more) {
+    const cur = plCur(o), n = o.L.filter(x => x.ok).length;
+    if (!cur) { const c = mkEl(`<div class="vk-pl all"><div class="vk-plall"><img src="img/ui_win.webp" alt=""><div class="grow"><b>План на сегодня готов</b><span data-tom>Завтра будет новый план</span></div></div><div class="btns"><a class="btn" href="${esc(more || '#vk')}">Ещё немного</a><a class="btn" href="#vk-day">Итог дня</a></div></div>`);
+      plTom().then(t => { $('[data-tom]', c).textContent = t }).catch(() => { }); return c }
+    return mkEl(`<div class="vk-pl"><div class="vk-plh"><b>План на сегодня</b><span>${n ? `${n} из ${o.L.length}` : `около ${o.min} минут`}</span></div>
+      <ol>${o.L.map(x => `<li class="${x.ok ? 'ok' : x === cur ? 'cur' : ''}"><a href="${esc(x.h)}"><img src="img/${esc(x.im)}.webp" alt=""><span class="grow"><b>${esc(x.t)}</b><i>${esc(x.s)}</i></span><span class="c" aria-label="${x.ok ? 'Сделано' : 'Ещё не сделано'}">${x.ok ? SV_CHK : ''}</span></a></li>`).join('')}</ol>
+      <a class="btn primary" href="${esc(cur.h)}">${IC.play}${n ? 'Продолжить' : 'Начать'}</a></div>`);
+  }
+  function plFill(slot, cn, likely) {
+    const more = cn ? cn.getAttribute('href') : '', old = () => cn ? slot.replaceWith(cn) : slot.remove(), o = plGet();
+    if (o && (o.sg === plSig() || o.L.some(x => x.ok))) { const h = $('.vk-hint', slot.parentElement); if (h && !plCur(o)) h.textContent = 'На сегодня всё, отдыхай'; return slot.replaceChildren(plCard(o, more)) }
+    if (!likely) return old();
+    slot.replaceChildren(mkEl('<div class="vk-pl wait" aria-busy="true"><div class="vk-plh"><b>План на сегодня</b></div><ol><li></li><li></li><li></li></ol></div>'));
+    plEnsure().then(p => p ? slot.replaceChildren(plCard(p, more)) : old()).catch(old);
+  }
+  function viewDay() {
+    const o = plGet(), cur = plCur(o); if (!o || cur) { location.replace('#'); return }
+    const td = today(), g = goalGet(), st = g.last >= td - 1 ? g.st || 0 : 0, by = re => Object.entries(P).filter(([id, v]) => re.test(id) && v && v.done && v.ts && dayOfTs(v.ts) === td).length;
+    const T = [[by(/^vc/), 'слово', 'слова', 'слов'], [by(/^vt/), 'тема', 'темы', 'тем'], [by(/^\d+$/), 'задание', 'задания', 'заданий']].filter(x => x[0]).map(x => `<div><b>${nf(x[0])}</b><span>${ru(x[0], x[1], x[2], x[3])}</span></div>`);
+    $('#app').innerHTML = topbar('', 'Итог дня') + `<div class="start done vk-day"><img src="img/pip_fire.webp" alt=""><h2>${st > 1 ? `${st} ${ru(st, 'день', 'дня', 'дней')} подряд` : 'План на сегодня готов'}</h2><p class="muted" data-tom>Завтра будет новый план</p>
+      ${T.length ? `<div class="stats" style="grid-template-columns:repeat(${T.length},minmax(0,1fr))">${T.join('')}</div>` : ''}${weekCard(st)}<div class="btns"><a class="btn primary" href="#">На главную</a></div></div>`;
+    SND.play('win'); scrollTo(0, 0); plTom().then(t => { const e = $('#app .vk-day [data-tom]'); if (e) e.textContent = t }).catch(() => { });
+  }
+  /* «Вспомнить пройденное»: темы, которым пора на проверку, вперемешку со старыми ошибками из уроков */
+  async function runMix() {
+    loading('Пип собирает вопросы…'); const qs = [], seen = new Set(), uni = q => { const k = qKey(q); return seen.has(k) ? false : (seen.add(k), true) }; let nt = 0;
+    for (const [k, i] of dueTopics()) {
+      if (nt >= 3) break; const L = BYKEY[k]; if (!L) continue; let j; try { j = await lesson(k) } catch (e) { continue }
+      const tq = j ? tQs(L, j, i).slice(0, 2).map(q => ({ ...q, kind: 'mc' })).filter(uni) : []; if (!tq.length) continue; nt++;
+      const r = { c: 0, ok: 0 }; tq.forEach(q => qs.push({ ...q, id: tId(k, i), key: k, t: j.notes[i].t | 0, on: good => { r.c++; if (good) r.ok++; if (r.c === tq.length) tSave(k, i, r.ok === r.c) } }));
+    }
+    for (const [id] of oldErr()) { if (qs.length >= 10) break; const d = id.indexOf('.'), k = id.slice(0, d); try { const lvd = await lvLoad(lvOf(k)), q = lvd[k] && itemQ(k, lvd[k], id.slice(d + 1), lvd); if (q && uni(q)) qs.push(q) } catch (e) { } }
+    if (location.hash !== '#vk-mix') return;
+    if (!qs.length) { $('#app').innerHTML = topbar('', 'Вспомнить пройденное') + '<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>Всё помнишь</h2><p class="muted">Сейчас повторять нечего.</p><div class="btns"><a class="btn primary" href="#">На главную</a></div></div>'; scrollTo(0, 0); return plDone('m') }
+    runQuiz({ title: 'Вспомнить пройденное', back: '', qs: shuf(qs), fin: () => plDone('m') });
+  }
+  const tSave = (k, i, good) => { const id = tId(k, i), c = pr(id); if (good) { const bx = Math.min(TIV.length - 1, Math.max(1, ((c && c.done && c.s) || 0) + 1)); save(id, { done: 1, s: bx, t: today() + TIV[bx] }) } else save(id, { done: 0, s: 0, t: 0 }) };
+  /* слова пройденного урока сами встают на повтор со следующего дня. Берём карточку из колоды: там картинка, пример и озвучка */
+  async function lesAdd(key) {
+    const j = await lesson(key), L = BYKEY[key], ds = await allDecks(); if (!j || !L) return 0;
+    const lv = WOF[homeLv(L)], M = new Map(), N = new Map(), full = d => String(d || '').trim().replace(/\s*\(.*?\)/g, '').toLowerCase();
+    for (const l of [lv, ...WLV.filter(x => x !== lv)]) for (const w of ds[l] || []) { const a = full(w.de), b = nw(w.de) + (artOf(w.de) ? '|n' : ''); if (!M.has(a)) M.set(a, w); if (!N.has(b)) N.set(b, w) }
+    let n = 0; PLM = 1;
+    try { for (const v of j.vocab || []) { const w = M.get(full(v.de)) || N.get(nw(v.de) + (artOf(v.de) ? '|n' : '')); if (!w || wst(w)) continue; save(wid(w), { done: 1, s: 0, t: today() + 1, iv: 0, e: 2.5, lp: 0 }); n++ } } finally { PLM = 0 }
+    return n;
+  }
+
   /* ---------- hooks for the rest of the site ---------- */
   /* плитка на главной */
   /* шапка главной по макету пользователя: приветствие, словарь и профиль кнопками, карточка «Продолжить».
      index.html не трогаем: перестраиваем готовую шапку сразу после отрисовки главной */
   /* 22.12: первый шаг на главной по цели и уровню из настройки. Пока не открыто ни одно задание и ни один урок */
   const myLv = () => { const v = LS.get('vklv:' + nkey(NICK)) || wcLast(); return /^(A0|A1|A2|B1|B2|C1)$/.test(v) ? v : '' };
-  function firstStep() {
-    const lk = lastKey(); if (lk) return { k: 'Продолжить', b: 'Дальше', im: 'lc_' + lvOf(lk).toLowerCase(), href: '#vk-' + lk, t: 'Урок ' + kLabel(lk), s: 'Видеокурс', key: lk };
+  function firstStep(ex) {
+    const lk = lastKey(); if (lk && !ex) return { k: 'Продолжить', b: 'Дальше', im: 'lc_' + lvOf(lk).toLowerCase(), href: '#vk-' + lk, t: 'Урок ' + kLabel(lk), s: 'Видеокурс', key: lk };
     const lv = myLv(), goal = LS.get('vkgoal:' + nkey(NICK)) || ''; if (!lv) return null;
     const l = lv.toLowerCase(), E = (IDX.levels[l] || {}).exams, o = { k: 'Начни отсюда', b: 'Начать' };
     if (goal === 'exam' && E) return { ...o, im: 'ob_g_exam', href: '#lv-' + l, t: 'Экзамен ' + lv, s: 'Выбери свой: ' + Object.values(E).map(x => x.name).filter(x => !/Beruf|Pflege/.test(x)).join(', ') };
@@ -1691,20 +1825,21 @@ const VK = (() => {
     const st0 = (() => { try { const g = goalGet(); return g.last >= today() - 1 ? g.st || 0 : 0 } catch (e) { return 0 } })(), nw = (() => { try { return myWords().length } catch (e) { return 0 } })();
     const hd = mkEl(`<div class="vk-hd vk-hdD"><div class="vk-hdt"><a class="vk-logo" href="#" aria-label="JudioDeutsch, на главную"><img src="img/logo_jd.webp?v=1203b" alt="JudioDeutsch"></a>${st0 ? `<span class="vk-hfl" title="${st0} ${ru(st0, 'день', 'дня', 'дней')} подряд"><i class="vk-hfn" data-d="${String(st0).length}"><img src="img/ui_streak_n.webp" alt=""><b>${st0}</b></i><span>${ru(st0, 'день', 'дня', 'дней')} подряд</span></span>` : '<span class="vk-hfl off"><i class="vk-hfn" data-d="1"><img src="img/ui_streak_n.webp" alt=""><b>0</b></i><i>Начни серию сегодня</i></span>'}<a class="iconbtn vk-hdb" href="#dict" aria-label="Мои слова: слова, которые ты выделил в заданиях" title="Мои слова"><img src="img/ic_pipdict.webp" alt="">${nw ? `<b class="vk-hdc">${nw > 99 ? '99+' : nw}</b>` : ''}</a><a class="vk-ava" href="#me" aria-label="Мой профиль" title="Мой профиль"><img src="img/ui_profile.webp" alt=""></a></div>
       <div class="vk-psay"><img src="img/pip_happy.webp" alt=""><div class="vk-bub"><b>Hallo, ${esc(NICK)}!</b><span class="vk-hint">${done ? `Решено ${nf(done)} ${ru(done, 'упражнение', 'упражнения', 'упражнений')}. Продолжим?` : 'С чего начнём?'}</span></div></div></div>`);
-    if (typeof wcDueTotal === 'function') wcDueTotal().then(n => { const h = $('.vk-hint', hd); if (h && n > 0) h.textContent = `Повторим ${n} ${ru(n, 'слово', 'слова', 'слов')}, потом урок?` }).catch(() => { });
+    { const e = exGet(), left = e && e.d ? Math.ceil((new Date(e.d + 'T12:00') - Date.now()) / 864e5) : -1, h = $('.vk-hint', hd); if (h && left >= 0) h.textContent = left ? `До экзамена ${left} ${ru(left, 'день', 'дня', 'дней')}` : 'Сегодня экзамен. Удачи' }
+    let cn0 = null;
     if (last) {
       const im = $('img', last), t = $('.t', last), sb = $('.s', last);
-      hd.append(mkEl(`<a class="vk-cnt" href="${esc(last.getAttribute('href'))}"><span class="ib"><img src="${esc(im ? im.getAttribute('src') : 'img/ui_star.webp')}" alt=""></span><div class="grow"><div class="k">Продолжить</div><div class="t">${esc(t ? t.textContent : '')}</div><div class="s">${esc(sb ? sb.textContent.replace(/^Продолжить\s*[·,]\s*/, '') : '')}</div></div><span class="btn primary small">${IC.play}Дальше</span></a>`));
+      cn0 = (mkEl(`<a class="vk-cnt" href="${esc(last.getAttribute('href'))}"><span class="ib"><img src="${esc(im ? im.getAttribute('src') : 'img/ui_star.webp')}" alt=""></span><div class="grow"><div class="k">Продолжить</div><div class="t">${esc(t ? t.textContent : '')}</div><div class="s">${esc(sb ? sb.textContent.replace(/^Продолжить\s*[·,]\s*/, '') : '')}</div></div><span class="btn primary small">${IC.play}Дальше</span></a>`));
       last.remove();
     } else {
       const f = firstStep();
       if (f) {
         const c = mkEl(`<a class="vk-cnt" href="${esc(f.href)}"><span class="ib"><img src="img/${f.im}.webp" alt=""></span><div class="grow"><div class="k">${f.k}</div><div class="t">${esc(f.t)}</div><div class="s">${esc(f.s)}</div></div><span class="btn primary small">${IC.play}${f.b}</span></a>`);
-        hd.append(c);
+        cn0 = c;
         if (f.key || f.cl) load().then(() => { const L = f.key ? BYKEY[f.key] : lessonsOf(f.cl).find(x => x.has); if (!L) { if (f.cl) { c.href = '#vk-w-' + f.cl + '-go'; $('.t', c).textContent = 'Слова ' + f.cl; $('.s', c).textContent = 'Карточки уровня' } return } c.href = '#vk-' + L.key; $('.t', c).textContent = 'Урок ' + kLabel(L.key); $('.s', c).textContent = L.title }).catch(() => { });
       }
     }
-    { const ps = $('.vk-psay', hd), cn = $('.vk-cnt', hd), card = mkEl('<div class="vk-hcard"></div>'); if (ps) { ps.replaceWith(card); card.append(ps); if (cn) card.append(cn) } }
+    { const ps = $('.vk-psay', hd), slot = mkEl('<div class="vk-plw"></div>'), card = mkEl('<div class="vk-hcard"></div>'); if (ps) { ps.replaceWith(card); card.append(ps, slot); plFill(slot, cn0, !!(cn0 || done)) } }
     if (!lsWorks()) hd.append(mkEl('<div class="note">Браузер не даёт сохранять прогресс на этом устройстве (приватный режим или запрет хранения). Войди в Claude, тогда прогресс сохранится в облаке.</div>'));
     hero.replaceWith(hd);
     { const wl = wcLast(), wb = mkEl(`<a class="vk-wcb" href="${wcHref()}"><span class="vk-wcc" aria-hidden="true"><img src="img/wc_apple.webp" alt=""><b lang="de">der Apfel</b><i>яблоко</i></span><div class="grow"><div class="t">Популярные слова</div><div class="s"><span data-n>Слова от A0 до C1</span></div></div><span class="btn small go">${wl && wcBegun() ? 'Продолжить ' + wl : 'Начать'}</span></a>`);
@@ -1721,7 +1856,7 @@ const VK = (() => {
   }
   { const s = document.createElement('script'); s.src = 'vk/news.js?v=1222-lv2'; document.head.append(s) }
   /* 12.12: раскладка для ПК (меню слева, поиск сверху, главная в две колонки) */
-  { const s = document.createElement('script'); s.src = 'vk/desk.js?v=1212-live1'; s.async = false; document.head.append(s) }
+  { const s = document.createElement('script'); s.src = 'vk/desk.js?v=1222-pl1'; s.async = false; document.head.append(s) }
   const exDirty = () => /^#e-/.test(location.hash) && !!document.querySelector('#app .po.sel') && !(document.querySelector('#result') && document.querySelector('#result').children.length);
   addEventListener('beforeunload', e => { if (exDirty()) { e.preventDefault(); e.returnValue = '' } });
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || !exDirty() || a.getAttribute('href') === location.hash) return;
@@ -1864,10 +1999,8 @@ const VK = (() => {
   function p2Render(wl, l) {
     const hero = $('#app > .hero'); if (location.hash !== '#me' || !hero || $('#app .vk-p2')) return;
     const sync = $('.sync', hero), lvl = (() => { try { return wcLast() || '' } catch (e) { return '' } })();
-    const td = today(), g = goalGet(), st = g.last >= td - 1 ? g.st || 0 : 0, act = new Set();
-    Object.values(P).forEach(v => { if (v && v.ts) act.add(dayOfTs(v.ts)) }); if (g.last) act.add(g.last);
-    const wd = (new Date().getDay() + 6) % 7, mon = td - wd, MN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-    const days = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = mon + i, on = act.has(d); return `<div class="dd${on ? ' on' : ''}${d === td ? ' td' : ''}${d > td ? ' fu' : ''}" title="${on ? 'Занимался' : ''}"></div>` }).join('');
+    const td = today(), g = goalGet(), st = g.last >= td - 1 ? g.st || 0 : 0;
+    const MN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
     let ex = 0; Object.entries(P).forEach(([id, v]) => { if (v && v.done && /^\d+$/.test(id)) ex++ });
     const aw = [[st >= 7, 'ui_flame', 'Неделя подряд', `${Math.min(st, 7)} / 7`], [l > 0, 'ui_win', 'Первый урок', l ? 'сдан' : 'впереди'], [ex >= 100, 'ui_star', '100 заданий', `${Math.min(ex, 100)} / 100`]];
     const exH = () => { const e = exGet(); if (!e || !e.n) return `<button class="vk-p2x empty" type="button" id="p2ex"><img src="img/ui_win.webp" alt=""><div class="grow"><b>Мой экзамен</b><span>Выбери экзамен и дату, Пип посчитает дни</span></div><span class="go">Выбрать</span></button>`;
@@ -1875,7 +2008,7 @@ const VK = (() => {
       return `<button class="vk-p2x" type="button" id="p2ex">${lc ? `<img src="img/lc_${lc.toLowerCase()}.webp" alt="${lc}">` : '<img src="img/ui_win.webp" alt="">'}<div class="grow"><b>${esc(e.n)}</b><span>${dt ? `Экзамен ${dt.getDate()} ${MN[dt.getMonth()]}` : 'Дата не выбрана'}</span></div>${left != null && left >= 0 ? `<div class="d">${left}<small>${ru(left, 'день', 'дня', 'дней')}</small></div>` : ''}</button>` };
     const box = mkEl(`<div class="vk-p2wrap"><div class="vk-p2"><div class="av"><img src="img/pip_happy.webp" alt=""></div><div class="grow"><b>${esc(NICK)}</b><span>${sync ? esc(sync.textContent) : ''}</span><div class="ch">${lvl ? `<i>${lvl}</i>` : ''}${wl ? `<i>${nf(wl)} ${ru(wl, 'слово', 'слова', 'слов')}</i>` : ''}${st ? `<i>${st} ${ru(st, 'день', 'дня', 'дней')} подряд</i>` : ''}</div></div></div>
       <div id="p2exw">${exH()}</div>
-      <div class="vk-p2c"><div class="h"><b>Эта неделя</b><span><img src="img/ui_flame.webp" alt="">${st} ${ru(st, 'день', 'дня', 'дней')}</span></div><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>${days}</div></div>
+      ${weekCard(st)}
       <div class="sec-title">Награды</div><div class="vk-p2a">${aw.map(([on, ic, t, s2]) => `<div class="${on ? '' : 'off'}"><img src="img/${ic}.webp" alt=""><b>${t}</b><span>${s2}</span></div>`).join('')}</div>
       <button class="vk-p2s" type="button" id="p2snd" role="switch" aria-checked="${SND.on()}"><b>Звуки на сайте</b><span>Верный ответ, ошибка, итог теста</span><i></i></button></div>`);
     hero.replaceWith(box);
@@ -1967,7 +2100,7 @@ const VK = (() => {
     const topH = top.length >= 2000 ? `<div class="vk-top"><div class="h"><b>2000 самых частых слов</b><span><b>${nf(tk)}</b> / 2000</span></div><div class="bar thin"><i style="width:${tk / 20}%"></i></div><div class="s">Это около 80% живой речи</div></div>` : '';
     const backH = capC.back && dueAll ? `<div class="vk-back"><img src="img/pip_happy.webp" alt=""><div class="grow"><div class="t">С возвращением!</div><div class="s">${!due ? 'На сегодня хватит. Остальные слова разложены на следующие дни.' : dueAll > due ? `Начнём с ${due} самых важных слов. Остальные ${nf(dueAll - due)} разложим на следующие дни.` : `Повторим ${due} ${ru(due, 'слово', 'слова', 'слов')}, которые тебя ждали. Это пара минут.`}</div></div></div>` : capC.cap && dueAll > due ? `<div class="vk-back sm"><div class="grow"><div class="s">Сегодня ${capC.cap} повторов. Остальные ${nf(dueAll - due)} разложены на следующие дни, чтобы не было завала.</div></div></div>` : '';
     $('#app').innerHTML = topbar('', 'Карточки слов') + backH + `
-    <div class="vk-goal"><div class="vk-gf${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%"><img src="img/pip_fire.webp" alt=""></div><div class="grow"><div class="t">${g.n >= GOAL ? 'Цель на сегодня выполнена' : 'Цель на сегодня'}</div><div class="s"><b>${Math.min(g.n, GOAL)} / ${GOAL}</b> верных карточек${g.st ? ` · ${g.st} ${ru(g.st, 'день', 'дня', 'дней')} подряд` : ''}</div><div class="vk-gsel" role="group" aria-label="Цель в день">${[5, 10, 20].map(n => `<button type="button" data-goaln="${n}" class="${n === GOAL ? 'on' : ''}" aria-pressed="${n === GOAL}">${n}</button>`).join('')}</div></div></div>
+    <div class="vk-goal"><div class="vk-gf${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%"><img src="img/pip_fire.webp" alt=""></div><div class="grow"><div class="t">${g.n >= GOAL ? 'Цель на сегодня выполнена' : 'Цель на сегодня'}</div><div class="s"><b>${Math.min(g.n, GOAL)} / ${GOAL}</b> верных ответов${g.st ? ` · ${g.st} ${ru(g.st, 'день', 'дня', 'дней')} подряд` : ''}</div><div class="vk-gsel" role="group" aria-label="Цель в день">${[5, 10, 20].map(n => `<button type="button" data-goaln="${n}" class="${n === GOAL ? 'on' : ''}" aria-pressed="${n === GOAL}">${n}</button>`).join('')}</div></div></div>
     <div class="vk-gst"><div class="a"><b>${nf(due)}</b><span>повторить</span></div><div class="b"><b>${nf(lern)}</b><span>учу</span></div><div class="c"><b>${nf(ln)}</b><span>выучено</span></div></div>
     ${qkH}${(() => { const sn = Object.values(st).reduce((a, x) => a + x.seen, 0); return sn ? `<a class="item" href="#vk-w-radio"><img class="ic" src="img/ui_listen.webp" alt=""><div class="grow"><div class="t">Слушать в дороге</div><div class="s">Пип читает твои слова, ты повторяешь вслух</div></div><div class="r">${IC.chev}</div></a>` : '' })()}${topH}
     <a class="btn primary block vk-gogo" href="${goHref}">${due ? 'Начать повтор' : 'Учить новые слова'}</a>
@@ -2123,7 +2256,7 @@ const VK = (() => {
     else return;
     mqSet(q);
   }
-  function mqWrap() { const o = window.save; if (typeof o !== 'function' || o.mq) return; window.save = Object.assign(function (id, v) { const r = o.apply(this, arguments); try { mqNote(id, v) } catch (er) { } try { dayMark() } catch (er) { } return r }, { mq: 1 }) }
+  function mqWrap() { const o = window.save; if (typeof o !== 'function' || o.mq) return; window.save = Object.assign(function (id, v) { const r = o.apply(this, arguments); try { mqNote(id, v) } catch (er) { } try { plNote(id, v) } catch (er) { } try { dayMark() } catch (er) { } return r }, { mq: 1 }) }
   /* vk.js грузится раньше основного скрипта, поэтому save оборачиваем после загрузки страницы */
   addEventListener('DOMContentLoaded', mqWrap); addEventListener('hashchange', mqWrap); setTimeout(mqWrap, 0);
   const mqTitle = (si, id) => { const sc = SECS[si], x = sc && sc.list.find(r => r[0] === id); return x ? x[1] : 'Задание ' + id };
@@ -2168,11 +2301,11 @@ const VK = (() => {
     const d = mqDue().length, w = weakStats()[0];
     after.insertAdjacentHTML('afterend', `<div class="vk-prg"><a class="vk-prgb${d ? ' on' : ''}" href="#vk-mist"><img src="img/ui_review.webp" alt=""><div><b>Работа над ошибками</b><span>${d ? `${d} ${ru(d, 'задание', 'задания', 'заданий')} на сегодня` : 'на сегодня всё'}</span></div></a><a class="vk-prgb" href="#vk-weak"><img src="img/ui_progress.webp" alt=""><div><b>Слабые места</b><span>${w ? `${esc(secLbl(w.sc))}, ${w.pct}%` : 'пока мало данных'}</span></div></a></div>`);
   }
-  /* 03.12: нижнее меню на телефоне. Пип по центру продолжает учёбу с того места, где остановился; на Пипе число слов к повторению, у «Главной» серия дней */
-  const NAV_SHOW = /^(|me|dict|vk|vk-w|vk-games|vk-mist|vk-weak|vk-news(-\d{4}-\d\d-\d\d)?|lv-[a-z0-9]+|s-\d+)$/, NAV_LEARN = /^#(e-\d+-\d+|vk-w-[A-Za-z0-9]+-go|vk-(?!w-)[A-Z0-9]+_\d+|g-[a-z]+)$/;
+  /* 03.12: нижнее меню на телефоне. Пип по центру продолжает учёбу с того места, где остановился; на Пипе число шагов до конца плана, у «Главной» серия дней */
+  const NAV_SHOW = /^(|me|dict|vk-day|vk|vk-w|vk-games|vk-mist|vk-weak|vk-news(-\d{4}-\d\d-\d\d)?|lv-[a-z0-9]+|s-\d+)$/, NAV_LEARN = /^#(e-\d+-\d+|vk-w-[A-Za-z0-9]+-go|vk-(?!w-)[A-Z0-9]+_\d+|g-[a-z]+)$/;
   let NAV, NAV_DUE = 0, NAV_DT = 0;
   const navLL = () => { const h = NICK ? LS.get('dvll:' + nkey(NICK)) : ''; return h && NAV_LEARN.test(h) ? h : '' };
-  const navGo = () => navLL() || wcHref();
+  const navGo = () => { const c = plCur(plGet()); return c ? c.h : navLL() || wcHref() };
   const navGames = () => { const el = [...document.querySelectorAll('#app .vk-sec')].find(x => /^\s*игры\s*$/i.test((x.querySelector('h2') || x).textContent)); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) };
   const navExam = () => { const el = $('#app .vk-sec'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) };
   function navDraw() {
@@ -2180,7 +2313,7 @@ const VK = (() => {
       NAV = document.createElement('nav'); NAV.className = 'vk-nav'; NAV.setAttribute('aria-label', 'Разделы');
       NAV.innerHTML = `<a class="vk-nt" data-t="home" href="#"><span class="vk-ni"><img src="img/ui_home.webp" alt=""><span class="vk-nfi" hidden><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1.5c1 3.6 3.6 5.4 5.6 8.2 1.9 2.6 3.4 5.3 3.4 8.6 0 5-4 8.7-9 8.7s-9-3.7-9-8.7c0-3.4 1.6-6 3.3-7.9.3 1.9 1.2 3.2 2.5 3.8C8.6 9.3 10 5.2 12 1.5z"/></svg><b></b></span></span>Главная</a>`
         + `<a class="vk-nt" data-t="games" href="#"><span class="vk-ni"><img src="img/ui_games.webp" alt=""></span>Игры</a>`
-        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить: продолжить с того места, где остановился"><span class="vk-nfb"><img src="img/pip_nav.webp?v=1203h" alt=""><b class="vk-nbd" hidden></b></span><span class="vk-nfl">Учить</span></a>`
+        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить по плану на сегодня"><span class="vk-nfb"><img src="img/pip_nav.webp?v=1203h" alt=""><b class="vk-nbd" hidden></b></span><span class="vk-nfl">Учить</span></a>`
         + `<a class="vk-nt" data-t="vk" href="#vk"><span class="vk-ni"><img src="img/ic_pipbook.webp" alt=""></span>Курс</a>`
         + `<a class="vk-nt" data-t="news" href="#vk-news"><span class="vk-ni"><img src="img/ui_news.webp" alt=""></span>Новости</a>`;
       document.body.appendChild(NAV);
@@ -2194,14 +2327,14 @@ const VK = (() => {
     const t = h === '' ? 'home' : /^gc?-[a-z]/.test(h) || h === 'vk-games' ? 'games' : h === 'vk' ? 'vk' : /^vk-news/.test(h) ? 'news' : h === 'vk-w' || h === 'dict' ? 'go' : '';
     $$('[data-t]', NAV).forEach(a => { const on = a.dataset.t === t; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
     const g = goalGet(), st = g.last >= today() - 1 ? g.st || 0 : 0, fi = $('.vk-nfi', NAV); fi.hidden = !st; $('b', fi).textContent = st;
-    $('.vk-nfl', NAV).textContent = navLL() || wcBegun() ? 'Продолжить' : 'Учить';
+    const po = plGet(), pn = po ? po.L.filter(x => !x.ok).length : 0; NAV_DUE = pn; $('.vk-nfl', NAV).textContent = !pn && (navLL() || wcBegun()) ? 'Продолжить' : 'Учить';
     const bd = $('.vk-nbd', NAV); bd.hidden = !NAV_DUE; bd.textContent = NAV_DUE > 99 ? '99+' : NAV_DUE;
-    if (Date.now() - NAV_DT > 20000) { NAV_DT = Date.now(); wcDueTotal().then(n => { if (n !== NAV_DUE) { NAV_DUE = n; navDraw() } }) }
+    if (!po && Date.now() - NAV_DT > 20000) { NAV_DT = Date.now(); plEnsure().then(o => { if (o) navDraw() }).catch(() => { }) }
   }
   addEventListener('hashchange', () => { if (NICK && NAV_LEARN.test(location.hash)) LS.set('dvll:' + nkey(NICK), location.hash); if (!/^#(e-\d|vk-mist)/.test(location.hash)) sessionStorage.removeItem('dv_mrun'); navDraw() });
   setTimeout(navDraw, 600);
   document.addEventListener('dv:view', navDraw);   /* 22.12: после настройки и входа адрес не меняется, поэтому меню рисуем и при показе экрана */
-  const flameHtml = g => g.n > GOAL ? '' : `<span class="vk-fl${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%" title="Дневная цель: ${GOAL} верных карточек"><img src="img/pip_fire.webp" alt=""><b>${Math.min(g.n, GOAL)}/${GOAL}</b></span>`;
+  const flameHtml = g => g.n > GOAL ? '' : `<span class="vk-fl${g.n >= GOAL ? ' on' : ''}" style="--p:${Math.min(100, g.n / GOAL * 100)}%" title="Дневная цель: ${GOAL} верных ответов"><img src="img/pip_fire.webp" alt=""><b>${Math.min(g.n, GOAL)}/${GOAL}</b></span>`;
   const ARR_L = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg>';
   const ARR_R = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg>';
   const IC_BOOK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c3-1.3 6-1.3 9 .8 3-2.1 6-2.1 9-.8V19c-3-1.3-6-1.3-9 .8-3-2.1-6-2.1-9-.8z"/><path d="M12 6.3V19.8"/></svg>';
@@ -2557,20 +2690,21 @@ const VK = (() => {
       return mkEl(`<div class="start done"><img src="img/pip_fire.webp" alt=""><h2>Быстрый повтор пройден</h2><p class="muted">${more ? 'Ещё раз эти слова попрошу примерно через час. Так они держатся дольше.' : 'Завтра эти слова вернутся в обычном повторе.'}</p><div class="btns"><a class="btn primary" href="#vk-w">К карточкам</a></div></div>`) } });
   }
 
-  async function runWC(lv) {
-    let ds; try { await wcIdx(); await wimgLoad(); ds = lv ? { [lv]: await wcDeck(lv) } : await allDecks() } catch (e) { return location.hash.startsWith('#vk-w-') ? fail() : undefined }
+  async function runWC(lv, day) {
+    let ds; const dI = day ? (plGet() || { L: [] }).L.find(x => x.k === 'w') : null, nlv = lv || (dI && dI.lv) || ''; try { await wcIdx(); await wimgLoad(); ds = lv ? { [lv]: await wcDeck(lv) } : await allDecks() } catch (e) { return location.hash.startsWith('#vk-w-') ? fail() : undefined }
     const hash = location.hash; if (!hash.startsWith('#vk-w-')) return;
-    const all = Object.values(ds).flat(), back = 'vk-w'; if (lv) LS.set('vkwclv:' + nkey(NICK), lv);
+    const all = Object.values(ds).flat(), back = day ? '' : 'vk-w'; if (lv) LS.set('vkwclv:' + nkey(NICK), lv);
     const due = all.filter(isDue).sort((a, b) => wst(a).t - wst(b).t || wst(a).s - wst(b).s);
     if (!lv) { const cap = wcCap(due.length); if (cap < due.length) { due.sort((a, b) => (a.fr || 99999) - (b.fr || 99999)); due.length = cap } }
     let round = due.slice(0, WC_N);
-    const PK = 'vkwpk:' + nkey(NICK) + ':' + (lv || ''), byId = new Map(all.map(w => [wid(w), w]));
+    const PK = 'vkwpk:' + nkey(NICK) + ':' + nlv, byId = new Map(all.map(w => [wid(w), w]));
     let pend = []; try { pend = JSON.parse(LS.get(PK) || '[]').map(id => byId.get(id)).filter(w => w && !wst(w)) } catch (e) { }
     pend = pend.slice(0, Math.max(0, WC_N - round.length)); round = round.concat(pend);
     const pIds = new Set(pend.map(wid)), savePk = L => LS.set(PK, JSON.stringify(pend.concat(L).map(wid)));
-    const nNew = lv && round.length < WC_N ? Math.max(0, Math.min(WC_NEW - pend.length, WC_N - round.length)) : 0, cand = nNew ? all.filter(w => !wst(w) && !pIds.has(wid(w))).slice(0, nNew * 4) : [];
-    const head = topbar(back, lv ? lv + ' · карточки' : 'Повтор слов', lv ? `<a class="btn small vk-wlist" href="#vk-w-${lv}">Список</a>` : '');
-    const empty = () => { $('#app').innerHTML = head + `<div class="start done"><img src="img/pip_fire.webp" alt=""><h2>Повторять нечего</h2><p class="muted">Все слова на сегодня повторены. Возьми новые в любом уровне.</p><div class="btns"><a class="btn primary" href="#vk-w">К уровням</a></div></div>` };
+    const lim = day ? (dI ? dI.nw - Math.max(0, sdGet().length - dI.sd) : 0) : WC_NEW;
+    const nNew = nlv && round.length < WC_N ? Math.max(0, Math.min(lim - pend.length, WC_N - round.length)) : 0, cand = nNew ? (day ? ds[nlv] || [] : all).filter(w => !wst(w) && !pIds.has(wid(w))).slice(0, nNew * 4) : [];
+    const head = topbar(back, lv ? lv + ' · карточки' : day ? 'Слова' : 'Повтор слов', lv ? `<a class="btn small vk-wlist" href="#vk-w-${lv}">Список</a>` : '');
+    const empty = () => { $('#app').innerHTML = head + `<div class="start done"><img src="img/pip_fire.webp" alt=""><h2>Повторять нечего</h2><p class="muted">Все слова на сегодня повторены. Возьми новые в любом уровне.</p><div class="btns"><a class="btn primary" href="#vk-w">К уровням</a></div></div>`; if (day) plDone('w') };
     if (!round.length && !cand.length && lv) round = shuf(all).slice(0, WC_N);
     if (!round.length && !cand.length) return empty();
     $('#app').innerHTML = head + '<div id="vkfc"></div>'; scrollTo(0, 0);
@@ -2584,11 +2718,11 @@ const VK = (() => {
       else { iv = 1; t = td + 1 }
       if (p) wcCapHit(); save(id, { done: 1, s: ivBox(iv), t, iv, e: Math.round(e * 100) / 100, lp });
       return () => { if (prev) P[id] = Object.assign(prev, { ts: Date.now() }); else P[id] = { done: 0, s: 0, t: 0, ts: Date.now() }; store.set(P); cloudDirty(id) } };
-    fcDeck($('#vkfc'), round, { rate, pool: all, fresh: w => !wst(w), end: (okL, hardL, again) => {
+    fcDeck($('#vkfc'), round, { rate, pool: all, fresh: w => !wst(w), end: (okL, hardL, again) => { plDone('w');
       const nH = hardL.length, left = all.filter(isDue).length + (lv ? all.filter(w => !wst(w)).length : 0);
       const end = mkEl(`<div class="start done"><img src="img/pip_happy.webp" alt=""><h2>${nH ? 'Все слова круга выучены' : 'Все слова круга знаешь'}</h2><p class="muted">${sdNext(sdGet()) ? 'Через 15 минут загляни в быстрый повтор новых слов, потом ещё раз через час. Завтра они вернутся в карточках.' : nH ? 'Трудные слова покажу завтра, потом через 3 дня, неделю и дальше. Так они уходят в долгую память.' : 'Знакомые слова вернутся через несколько дней, чтобы не забылись.'}</p><div class="fc-sum"><div class="ok"><b>${okL.length}</b><span>знал сразу</span></div><div class="no"><b>${nH}</b><span>трудных выучил</span></div></div>${hardHtml(hardL)}<div class="btns"></div></div>`);
       const bs = $('.btns', end), add = (t, cls, fn) => { const b = mkEl(`<button class="btn ${cls}" type="button">${t}</button>`); b.onclick = fn; bs.append(b) };
-      if (left) add('Следующие карточки', 'primary', () => runWC(lv)); if (nH) add('Закрепить трудные', left ? '' : 'primary', again);
+      if (left) add('Следующие карточки', 'primary', () => runWC(lv, day)); if (nH) add('Закрепить трудные', left ? '' : 'primary', again);
       bs.append(mkEl(`<a class="btn" href="#${back}">${lv ? 'Все слова ' + lv : 'К уровням'}</a>`)); return end } });
   }
 
@@ -3457,6 +3591,29 @@ a.btn.go,.btn.small.go,.btn.go.vk-intgo{background:var(--gold);color:var(--on-go
 .vk-ibtn{background:var(--gold);color:var(--on-gold)!important;box-shadow:0 4px 0 var(--gold-edge)}.vk-ibtn:active{box-shadow:0 1px 0 var(--gold-edge)}
 /* 22.12: заголовки следующих блоков на карте читаются так же, как у текущего */
 #app .vk-road .vk-isl.dim>summary>:not(.dots){opacity:1}
+/* 22.12: план на сегодня */
+#app .vk-pl{margin-top:12px;padding-top:12px;border-top:2px solid #f1eee6}
+.vk-plh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.vk-plh b{font-size:18px;font-weight:900}.vk-plh span{font-size:14px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.vk-pl ol{list-style:none;margin:6px 0 12px;padding:0}
+.vk-pl li a{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 0;color:inherit;text-decoration:none}
+.vk-pl li img{flex:none;width:44px;height:44px;object-fit:contain}
+.vk-pl li .grow{min-width:0}.vk-pl li b{display:block;font-size:16px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.vk-pl li i{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;margin-top:1px;font-style:normal;font-size:14px;color:var(--muted)}
+.vk-pl li .c{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;box-sizing:border-box;border:2.5px solid color-mix(in srgb,currentColor 26%,transparent)}
+.vk-pl li .c svg{width:18px;height:18px}
+.vk-pl li.cur .c{border-color:var(--gold-edge)}
+.vk-pl li.ok .c{background:var(--ok);border-color:transparent;background-clip:border-box;color:#fff}.vk-pl li.ok b{color:var(--muted)}
+.vk-pl>.btn{display:flex;justify-content:center;width:100%;box-sizing:border-box}
+.vk-pl.wait li{height:44px;margin:16px 0;border-radius:12px;background:#f1eee6}
+.vk-plall{display:flex;align-items:center;gap:14px;padding:4px 0 14px}.vk-plall img{flex:none;width:72px;height:72px;object-fit:contain}
+.vk-plall b{display:block;font-size:19px;font-weight:900;line-height:1.2}.vk-plall span{display:block;margin-top:4px;font-size:15px;color:var(--muted)}
+.vk-pl.all .btn{flex:1 1 130px;justify-content:center;white-space:nowrap}
+.vk-plb{display:flex;align-items:center;gap:6px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}
+.vk-plb b{flex:1;font-size:15px;font-weight:800;line-height:1.25}
+.vk-plb i{flex:none;width:28px;height:8px;border-radius:4px;background:#e2dccc}.vk-plb i.on{background:var(--gold)}
+.vk-plb.ok{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}.vk-plb.ok img{width:44px;height:44px;object-fit:contain}.vk-plb.ok b{flex:1;font-size:17px}.vk-plb.ok .btn{flex:1 1 100%;justify-content:center}
+#app #result>.vk-pln{display:flex;justify-content:center;margin-top:14px}
+#app .vk-day .stats,#app .vk-day .vk-p2c{width:100%;box-sizing:border-box;margin-top:4px}#app .vk-day .vk-p2c .dd{max-width:52px;width:100%;margin:0 auto;box-sizing:border-box}
 /* 22.12: поиск на главной под приветствием */
 #app>.vk-hsr{margin:12px 0}#app>.vk-hsr+#res:not(:empty){margin:0 0 14px}
 /* 22.12: всё, что нажимают пальцем, не ниже 40 px */
@@ -3605,7 +3762,7 @@ a.btn.go,.btn.small.go,.btn.go.vk-intgo{background:var(--gold);color:var(--on-go
   const OB_LV = [['A0', 'С нуля'], ['A1', 'Начальный'], ['A2', 'Базовый'], ['B1', 'Средний'], ['B2', 'Выше среднего'], ['C1', 'Продвинутый']];
   const OB_N = [[5, 'Спокойно', '5 слов, около 3 минут'], [10, 'Обычно', '10 слов, около 5 минут'], [20, 'Интенсивно', '20 слов, около 10 минут']];
   /* обзор нижнего меню, по шагу на раздел */
-  const OB_TOUR = [['img/ui_home.webp', 'Главная', 'Экзамены по уровням, слова и карточка «Продолжить». Отсюда удобно начинать день'], ['img/ui_games.webp', 'Игры', 'Артикли, неправильные глаголы, идиомы. Короткие раунды, когда нет сил на урок'], ['img/pip_nav.webp', 'Кнопка с Пипом', 'Главная кнопка. Одно нажатие, и ты продолжаешь с того места, где остановился: урок или карточки со словами. Число на ней показывает, сколько слов пора повторить'], ['img/ic_pipbook.webp', 'Курс', 'Видеоуроки с нуля до C1 и грамматика. После каждого урока короткий тест'], ['img/ui_news.webp', 'Новости', 'Каждую неделю свежий выпуск под твой уровень. Незнакомое слово Пип переведёт и сохранит в «Мои слова»']];
+  const OB_TOUR = [['img/ui_home.webp', 'Главная', 'План на сегодня, экзамены по уровням и слова. Отсюда удобно начинать день'], ['img/ui_games.webp', 'Игры', 'Артикли, неправильные глаголы, идиомы. Короткие раунды, когда нет сил на урок'], ['img/pip_nav.webp', 'Кнопка с Пипом', 'Главная кнопка. Одно нажатие, и ты занимаешься по плану на сегодня. Число на ней показывает, сколько шагов осталось'], ['img/ic_pipbook.webp', 'Курс', 'Видеоуроки с нуля до C1 и грамматика. После каждого урока короткий тест'], ['img/ui_news.webp', 'Новости', 'Каждую неделю свежий выпуск под твой уровень. Незнакомое слово Пип переведёт и сохранит в «Мои слова»']];
   const OB_TK = ['t0', 't1', 't2', 't3', 't4'];
   const OB_ST = ['hi', 'goal', 'lv', 'n', 'th', 'acc', ...OB_TK, 'done'];
   const OB_CHK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';

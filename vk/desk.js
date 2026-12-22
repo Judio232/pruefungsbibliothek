@@ -133,7 +133,7 @@ body.dk.dk-hp #app .vk-hdD .vk-hdt,body.dk.dk-hp #app .dk-hide{display:none!impo
       const k = cur(h); side.querySelectorAll('.dk-nav a').forEach(a => { const o = a.dataset.k === k; a.classList.toggle('on', o); if (o) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
       const lb = $('.vk-nav .vk-nfl'), bd = $('.vk-nav .vk-nbd'), due = bd && !bd.hidden ? parseInt(bd.textContent, 10) || 0 : 0;
       $('.dk-go b', side).textContent = lb && lb.textContent.trim() === 'Учить' ? 'Учить' : 'Продолжить';
-      $('.dk-go small', side).textContent = due ? `${due} ${ru(due, 'слово', 'слова', 'слов')} на повтор` : 'Урок или карточки слов';
+      $('.dk-go small', side).textContent = due ? `${ru(due, 'Остался', 'Осталось', 'Осталось')} ${due} ${ru(due, 'шаг', 'шага', 'шагов')} на сегодня` : 'Урок или карточки слов';
       let prem = true, wl = 0; try { const s = window.PRO && window.PRO.sub; if (s) { prem = s.until > Date.now(); wl = !prem && s.welcome > Date.now() ? s.welcome : 0 } } catch (e) { }
       $('.dk-pro', side).hidden = prem;
       const pc = $('.dk-pro', side); pc.classList.toggle('wel', !!wl); $('.dk-wc', side).hidden = !wl; $('.dk-pr img', side).src = wl ? 'img/pip_fire.webp' : 'img/pip_normal.webp';
