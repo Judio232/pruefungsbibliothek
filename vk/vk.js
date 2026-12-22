@@ -449,13 +449,17 @@ const VK = (() => {
   }
   /* урок открыт, когда сданы мини-тесты всех предыдущих уроков уровня, у которых есть тест */
   const finDone = lv => { const f = pr('vf' + lv); return !!(f && f.done) };
-  function lockOf(L) { if (L.lv === 'GR' || finDone(L.lv)) return null; for (const x of lessonsOf(L.lv)) { if (x.key === L.key) return null; if (x.has && !passed(x.key)) return x } return null }
+  /* 22.12: «Пропустить» на экране закрытого урока. Открытый так урок остаётся открытым; сдал его тест, открыт и следующий. Пропущенные уроки не зачитываются */
+  const opK = () => 'vkopn:' + nkey(NICK), opGet = () => { try { return NICK ? JSON.parse(LS.get(opK()) || '[]') : [] } catch (e) { return [] } };
+  const opAdd = k => { const a = opGet(); if (NICK && !a.includes(k)) LS.set(opK(), JSON.stringify(a.concat(k).slice(-60))) };
+  function lockOf(L) { if (L.lv === 'GR' || finDone(L.lv)) return null; let lk = null, pv = null; for (const x of lessonsOf(L.lv)) { if (x.key === L.key) break; if (x.has) { pv = x; if (!lk && !passed(x.key)) lk = x } } return !lk || pv && passed(pv.key) || opGet().includes(L.key) ? null : lk }
   const lockIc = () => IC.vklock || (IC.vklock = svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'));
   const homeIc = () => '<img src="img/ui_home.webp" alt="" width="30" height="30" style="width:30px;height:30px;object-fit:contain">';   /* объёмный домик в стиле остальных иконок сайта */
   const homeBtn = () => `<a class="iconbtn" href="#" aria-label="На главную">${homeIc()}</a>`;
   function viewLocked(L, lk) {
     const need = lessonsOf(L.lv).filter(x => x.no < L.no && x.has && !passed(x.key)).length, n = Math.min(loadOf(L.lv).jump, Math.max(4, need * 2));
-    $('#app').innerHTML = topbar('vk-' + L.lv, `<span class="muted">${L.lv} · урок ${L.no}</span>`, homeBtn()) + `<div class="start done vk-lockv"><img src="img/vk_test.webp" alt=""><h2>Уже смотрел уроки до ${L.no}-го?</h2><p class="muted">Пройди быстрый тест: ${n} ${ru(n, 'вопрос', 'вопроса', 'вопросов')} по пропущенным урокам, чтобы освежить память. Сдашь, и урок ${L.no} откроется, а ${need} ${ru(need, 'пропущенный урок', 'пропущенных урока', 'пропущенных уроков')} Пип зачтёт. Если ошибёшься, он подскажет, какие темы пересмотреть.</p><div class="btns"><a class="btn primary" href="#vk-${L.key}-jump">Быстрый тест · ${n} ${ru(n, 'вопрос', 'вопроса', 'вопросов')}</a><a class="btn" href="#vk-${lk.key}">Идти по порядку: урок ${lk.no}</a></div></div>`;
+    $('#app').innerHTML = topbar('vk-' + L.lv, `<span class="muted">${L.lv} · урок ${L.no}</span>`, homeBtn()) + `<div class="start done vk-lockv"><img src="img/vk_test.webp" alt=""><h2>Уже смотрел уроки до ${L.no}-го?</h2><p class="muted">Пройди быстрый тест: ${n} ${ru(n, 'вопрос', 'вопроса', 'вопросов')} по пропущенным урокам, чтобы освежить память. Сдашь, и урок ${L.no} откроется, а ${need} ${ru(need, 'пропущенный урок', 'пропущенных урока', 'пропущенных уроков')} Пип зачтёт. Если ошибёшься, он подскажет, какие темы пересмотреть.</p><div class="btns"><a class="btn primary" href="#vk-${L.key}-jump">Быстрый тест · ${n} ${ru(n, 'вопрос', 'вопроса', 'вопросов')}</a><a class="btn" href="#vk-${lk.key}">Идти по порядку: урок ${lk.no}</a></div><button class="vk-prskip" id="vklkskp" type="button">Пропустить и открыть урок ${L.no}</button></div>`;
+    $('#vklkskp').onclick = () => { opAdd(L.key); const h = '#vk-' + L.key; if (location.hash === h) viewLesson(L.key); else location.hash = h };
     scrollTo(0, 0);
   }
   /* спросить Пипа по теме урока (capability sample; переписка живёт до перезагрузки) */
@@ -631,7 +635,7 @@ const VK = (() => {
   const BK = { db: null, t: 0 };
   const bkOpen = () => new Promise((res, rej) => { try { const r = indexedDB.open('dv_backup', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) } catch (e) { rej(e) } });
   const bkDo = async (mode, fn) => { const db = BK.db || (BK.db = await bkOpen()); return new Promise((res, rej) => { const tx = db.transaction('kv', mode), rq = fn(tx.objectStore('kv')); tx.oncomplete = () => res(rq && rq.result); tx.onerror = tx.onabort = () => rej(tx.error) }) };
-  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vklv:|vkgoal:|vkpl:|vkrs:|vkart:|dv_wcdir$|vksub$|dv_goal$|dv_wctype$|dv_swh$|dv_wcau$|dv_wcprs$)/;
+  const BK_RE = /^(dv_nick$|dv_nicks$|dvp:|dvd:|dvlast:|vklast:|vkwclv:|vklv:|vkgoal:|vkpl:|vkrs:|vkopn:|vkart:|dv_wcdir$|vksub$|dv_goal$|dv_wctype$|dv_swh$|dv_wcau$|dv_wcprs$)/;
   const bkNow = async () => { try { const o = {}; for (const k of Object.keys(localStorage)) if (BK_RE.test(k)) { o[k] = localStorage.getItem(k); if (/^dvp:/.test(k)) { try { JSON.parse(o[k]) } catch (er) { return } } } await bkDo('readwrite', st => st.put({ at: Date.now(), o }, 'ls')) } catch (e) { } };
   const bkSave = () => { clearTimeout(BK.t); BK.t = setTimeout(bkNow, 3000) };
   async function bkRestore() {
@@ -2907,7 +2911,8 @@ const VK = (() => {
 
 #app .vk-prg .opt.sel{box-shadow:inset 0 0 0 3px var(--blue-text),0 4px 0 var(--line)}
 #app .vk-prg .opt.right{opacity:.4;box-shadow:inset 0 0 0 2px var(--ok),0 4px 0 var(--ok-edge)}#app .vk-prg .opt.wrong{box-shadow:inset 0 0 0 3px var(--warn-edge),0 4px 0 var(--warn-edge);background:var(--warn-bg)}
-#app .vk-tskip{margin-top:8px}#app .fc-card.tight:not(.mc) .fc-f{gap:8px}#app .fc-card.tight:not(.mc) .fc-f .vk-wim img{max-height:72px}#app .fc-card.tight:not(.mc) .fc-f .vk-wim.emo{width:72px}#app .fc-card.tight:not(.mc) .fc-f .fc-r{font-size:24px}#app .fc-card.tight .vk-tskip{margin-top:0}#app .vk-prskip{margin-top:14px;border:0;background:none;font:inherit;font-size:15px;font-weight:800;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}
+#app .vk-tskip{margin-top:8px}#app .fc-card.tight:not(.mc) .fc-f{gap:8px}#app .fc-card.tight:not(.mc) .fc-f .vk-wim img{max-height:72px}#app .fc-card.tight:not(.mc) .fc-f .vk-wim.emo{width:72px}#app .fc-card.tight:not(.mc) .fc-f .fc-r{font-size:24px}#app .fc-card.tight .vk-tskip{margin-top:0}#app .vk-lockv .btns{flex-direction:column;flex-wrap:nowrap;max-width:420px;margin-inline:auto}#app .vk-lockv .btns>.btn{flex:none;width:100%}#app .vk-lockv .vk-prskip{margin-top:2px}
+#app .vk-prskip{margin-top:14px;border:0;background:none;font:inherit;font-size:15px;font-weight:800;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}
 #app .vk-pk{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 #app .vk-pkh{display:flex;flex-direction:column;gap:2px;text-align:center}#app .vk-pkh b{font-size:19px}
 #app .vk-pkz{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-radius:18px;padding:16px 18px;font:inherit;font-weight:850;font-size:17px;cursor:pointer}
@@ -3865,6 +3870,7 @@ html[data-theme=dark] #app .vk-bn .pr>i{background:rgba(255,255,255,.2)!importan
       if (typeof sv !== 'string') continue; const i = name.indexOf(':'); const key = i < 0 ? name + ':' + k : name.slice(0, i) + ':' + k + name.slice(i);
       const lv = localStorage.getItem(key);
       if (lv == null) { localStorage.setItem(key, sv); ch++; continue }
+      if (name === 'vkopn') { let A = [], B = []; try { A = JSON.parse(lv || '[]'); B = JSON.parse(sv || '[]') } catch (e) { } const u = [...new Set(A.concat(B))]; if (u.length > A.length) { localStorage.setItem(key, JSON.stringify(u)); ch++ } continue }
       if (name === 'vkrs') { if ((pj(sv).ts || 0) > (pj(lv).ts || 0)) { localStorage.setItem(key, sv); ch++ } continue }
       if (name === 'dvp' || name === 'dvd') { const a = pj(lv), b = pj(sv); let c = 0; for (const [id, v] of Object.entries(b)) { if (!v || typeof v !== 'object') continue; const cur = a[id]; if (!cur || (v.ts || 0) > (cur.ts || 0)) { a[id] = v; c++ } } if (c) { localStorage.setItem(key, JSON.stringify(a)); ch += c } }
     }
