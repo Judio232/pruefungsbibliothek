@@ -3353,6 +3353,18 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 #vk-ob .ob-cell:has(.ob-gi)+.ob-cell::before{left:70px}
 #vk-ob .ob-ck{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid #4a463e;color:transparent;font-style:normal;transition:background .15s,border-color .15s}
 #vk-ob .on>.ob-ck{background:#ffce00;border-color:#ffce00;color:#151412}
+/* 22.12: шаг выбора темы */#vk-ob .ob-ths{flex:none;margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#vk-ob .ob-thc{min-width:0;display:flex;flex-direction:column;gap:0;padding:8px;border:0;border-radius:22px;background:#1f1d1a;box-shadow:inset 0 0 0 2px #2e2b26;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
+#vk-ob .ob-thc.on{background:#2a2618;box-shadow:inset 0 0 0 2px #ffce00}
+#vk-ob .ob-thp{display:block;width:100%;height:auto;aspect-ratio:39/70;max-height:38vh;object-fit:cover;object-position:50% 0;border-radius:14px}
+#vk-ob .ob-thl{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 4px 0}
+#vk-ob .ob-thl img{flex:none;width:32px;height:32px}
+#vk-ob .ob-thl b{flex:1;min-width:0;font-size:17px;font-weight:850}
+#vk-ob .ob-thl .ob-ck{width:24px;height:24px}
+#vk-ob .ob-thc.on .ob-ck{background:#ffce00;border-color:#ffce00;color:#151412}
+@media(max-height:600px){#vk-ob .ob-thp{max-height:26vh}}
+@media(max-width:389px){#vk-ob .ob-thl{gap:6px}#vk-ob .ob-thl b{font-size:16px}#vk-ob .ob-thl>img{width:26px;height:26px}}
+@media(max-width:350px){#vk-ob .ob-thl>img{display:none}}
 #vk-ob .ob-lv{flex:none;margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #vk-ob .ob-lvc{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-height:86px;padding:12px 16px;border:0;border-radius:18px;background:#1f1d1a;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .15s}
 #vk-ob .ob-lvc b{font-size:26px;line-height:1;font-weight:900;letter-spacing:-.02em;transition:color .15s}
@@ -3569,7 +3581,7 @@ body.vk-ls-on{overflow:hidden}
   }
   /* ---------- первый запуск (03.12): как настройка iPhone. Привет → цель → уровень → слов в день → профиль → короткий тур → готово.
      Показывается только новому человеку: на устройстве нет ника, нет списка «уже были здесь» и dv_onb ≠ 1 ---------- */
-  const OB = { i: 0, goal: '', lv: '', n: 10, login: false, back: 0, hi: 0 };
+  const OB = { i: 0, goal: '', lv: '', n: 10, th: '', login: false, back: 0, hi: 0 };
   const obNeed = () => !NICK && !ACC.claim && !(typeof nicks === 'function' && nicks().length) && LS.get('dv_onb') !== '1';
   const OB_HI = ['Hallo', 'Привет', 'Привіт', 'Hello', 'Cześć', 'Salut', 'Merhaba', 'Ciao'];
   const OB_GOALS = [['exam', 'Сдать экзамен', 'telc, Goethe, ÖSD'], ['work', 'Работа', 'Профессия и общение с коллегами'], ['citizen', 'Гражданство', 'Einbürgerungstest'], ['life', 'Жизнь в Германии', 'Магазин, врач, документы'], ['self', 'Для себя', 'Фильмы, поездки, интерес к языку']];
@@ -3578,7 +3590,7 @@ body.vk-ls-on{overflow:hidden}
   /* обзор нижнего меню, по шагу на раздел */
   const OB_TOUR = [['img/ui_home.webp', 'Главная', 'Экзамены по уровням, слова и карточка «Продолжить». Отсюда удобно начинать день'], ['img/ui_games.webp', 'Игры', 'Артикли, неправильные глаголы, идиомы. Короткие раунды, когда нет сил на урок'], ['img/pip_nav.webp', 'Кнопка с Пипом', 'Главная кнопка. Одно нажатие, и ты продолжаешь с того места, где остановился: урок или карточки со словами. Число на ней показывает, сколько слов пора повторить'], ['img/ic_pipbook.webp', 'Курс', 'Видеоуроки с нуля до C1 и грамматика. После каждого урока короткий тест'], ['img/ui_news.webp', 'Новости', 'Каждую неделю свежий выпуск под твой уровень. Незнакомое слово Пип переведёт и сохранит в «Мои слова»']];
   const OB_TK = ['t0', 't1', 't2', 't3', 't4'];
-  const OB_ST = ['hi', 'goal', 'lv', 'n', 'acc', ...OB_TK, 'done'];
+  const OB_ST = ['hi', 'goal', 'lv', 'n', 'th', 'acc', ...OB_TK, 'done'];
   const OB_CHK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const OB_BACK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   function obOpen() { OB.i = 0; OB.login = false; OB.ex = false; document.body.classList.add('vk-ob-on'); obView(1) }
@@ -3596,7 +3608,8 @@ body.vk-ls-on{overflow:hidden}
     let i = OB.i + d;
     if (d > 0 && OB_ST[OB.i] === 'hi' && OB.login) i = OB_ST.indexOf('acc');
     if (d < 0 && OB_ST[OB.i] === 'acc' && OB.login) i = 0;
-    if (OB.ex && d > 0 && OB_ST[OB.i] === 'n') { obApply(); i = OB_ST.indexOf('t0') }
+    if (OB_ST[i] === 'th' && !window.DVTHEME) i += d;   /* 22.12: шаг темы только там, где тема есть */
+    if (OB.ex && d > 0 && OB_ST[i] === 'acc') { obApply(); i = OB_ST.indexOf('t0') }
     if (OB.ex && d < 0 && OB_ST[OB.i] === 'goal') return;
     OB.i = Math.max(0, Math.min(OB_ST.length - 1, i)); obView(d);
   }
@@ -3619,9 +3632,9 @@ body.vk-ls-on{overflow:hidden}
   function obView(d) {
     const k = OB_ST[OB.i]; clearInterval(OB.hi);
     let ob = $('#vk-ob'); if (!ob) { ob = mkEl('<div id="vk-ob" role="dialog" aria-modal="true" aria-label="Настройка"></div>'); document.body.append(ob) }
-    const setup = ['goal', 'lv', 'n', 'acc'].indexOf(k), tour = OB_TK.indexOf(k);
+    const SU = ['goal', 'lv', 'n', ...(window.DVTHEME ? ['th'] : []), 'acc'], setup = SU.indexOf(k), tour = OB_TK.indexOf(k);
     const back = OB.i > (OB.ex ? 1 : 0) && k !== 'done' && !(tour >= 0 && OB.i === OB_ST.indexOf('t0')) ? `<button class="ob-back" type="button" aria-label="Назад">${OB_BACK}</button>` : '';
-    const tot = OB.ex ? 3 : 4, pc = j => Math.round(j / tot * 100) + '%';
+    const tot = SU.length - (OB.ex ? 1 : 0), pc = j => Math.round(j / tot * 100) + '%';
     const top = setup >= 0 ? `<div class="ob-top">${back}${OB.login ? '' : `<div class="ob-bar" aria-hidden="true"><i style="--w:${pc(setup + 1)};--f:${pc(d < 0 ? setup + 2 : setup)}"></i></div><span class="ob-cnt">${setup + 1} из ${tot}</span>`}</div>`
       : tour >= 0 ? `<div class="ob-top t3">${back || '<span></span>'}<div class="ob-dots" aria-hidden="true">${OB_TK.map((x, j) => `<i class="${j === tour ? 'on' : ''}"></i>`).join('')}</div><button class="ob-skip" type="button">Пропустить</button></div>` : '';
     const art = k === 'done' ? `<div class="ob-art" aria-hidden="true"><div class="ob-ring"></div><img class="ob-pip" src="img/pip_fire.webp" alt=""></div>` : '';
@@ -3637,6 +3650,9 @@ body.vk-ls-on{overflow:hidden}
       body = `<h2 class="ob-h">Какой у тебя уровень?</h2><p class="ob-sub">Если не уверен, выбери пониже. Поменять можно в любой момент</p><div class="ob-lv" role="radiogroup">${OB_LV.map(([v, t]) => `<button class="ob-lvc${OB.lv === v ? ' on' : ''}" type="button" role="radio" aria-checked="${OB.lv === v}" data-l="${v}"><b>${v}</b><small>${t}</small><i class="ob-ck">${OB_CHK}</i></button>`).join('')}</div>`; ok = !!OB.lv;
     } else if (k === 'n') {
       body = `<h2 class="ob-h">Сколько слов в день?</h2><p class="ob-sub">Лучше понемногу, но каждый день</p>${obCells(OB_N.map(([v, t, x]) => [v, t, x.split(', ')[1].replace(/^./, c => c.toUpperCase())]), OB.n, 'n', v => `<span class="ob-ic ob-num" aria-hidden="true">${v}</span>`)}`;
+    } else if (k === 'th') {
+      if (!OB.th) { let v = ''; try { v = localStorage.getItem('dv_theme') } catch (e) { } OB.th = v || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') }
+      body = `<h2 class="ob-h">Светлая или тёмная тема?</h2><p class="ob-sub">Поменять можно в любой момент: кнопка с солнцем или луной вверху главной</p><div class="ob-ths" role="radiogroup" aria-label="Тема">${[['light', 'Светлая', 'ui_sun'], ['dark', 'Тёмная', 'ui_moon']].map(([v, t, im]) => `<button class="ob-thc${OB.th === v ? ' on' : ''}" type="button" role="radio" aria-checked="${OB.th === v}" data-th="${v}"><img class="ob-thp" src="img/ob_th_${v}.webp?v=1222" alt="" width="390" height="700"><span class="ob-thl"><img src="img/${im}.webp" alt="" width="32" height="32"><b>${t}</b><i class="ob-ck">${OB_CHK}</i></span></button>`).join('')}</div>`;
     } else if (k === 'acc') {
       const on = ACC.on;
       body = `<h2 class="ob-h">${OB.login ? 'Вход в профиль' : 'Создай профиль'}</h2><p class="ob-sub">${OB.login ? 'Введи свой ник и пароль' : 'Пип сохранит прогресс, и ты продолжишь с любого устройства'}</p>
@@ -3657,7 +3673,7 @@ body.vk-ls-on{overflow:hidden}
     const bk = $('.ob-back', ob); if (bk) bk.onclick = () => obGo(-1);
     const sk = $('.ob-skip', ob); if (sk) sk.onclick = () => { OB.i = OB_ST.indexOf('done'); obView(1) };
     const pick = (sel, attr, set) => $$(sel, ob).forEach(b => b.onclick = () => { set(b.dataset[attr]); $$(sel, ob).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)) }); upd() });
-    pick('[data-g]', 'g', v => OB.goal = v); pick('[data-l]', 'l', v => OB.lv = v); pick('[data-n]', 'n', v => OB.n = +v);
+    pick('[data-g]', 'g', v => OB.goal = v); pick('[data-l]', 'l', v => OB.lv = v); pick('[data-n]', 'n', v => OB.n = +v); pick('[data-th]', 'th', v => OB.th = v);
     if (k === 'hi') {
       /* длинное приветствие ужимается, чтобы не вылезать за край */
       const sp = $('.ob-hello span', ob), box = sp.parentNode, fit = () => { sp.style.fontSize = ''; const w = box.clientWidth, s = sp.scrollWidth; if (s > w) sp.style.fontSize = Math.floor(w / s * 100) / 100 + 'em' }; let j = 0;
@@ -3684,7 +3700,7 @@ body.vk-ls-on{overflow:hidden}
       $('.ob-alt', ob).onclick = () => { OB.login = !OB.login; obView(0) };
       return;
     }
-    nb.onclick = () => k === 'done' ? obDone() : obGo(1);
+    nb.onclick = () => { if (k === 'th' && window.DVTHEME) window.DVTHEME.set(OB.th); k === 'done' ? obDone() : obGo(1) };
   }
   /* обзор меню можно открыть ещё раз из профиля */
   window.DVTOUR = () => { OB.ex = true; OB.login = false; OB.i = OB_ST.indexOf('t0'); document.body.classList.add('vk-ob-on'); obView(1) };
