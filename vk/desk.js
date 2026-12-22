@@ -72,7 +72,8 @@ body.dk.dk-home #dk-r>:first-child{margin-top:0}
 body.dk.dk-home #dk-r a.vk-wcb{flex-wrap:wrap;gap:14px;padding:16px;margin-top:0}
 body.dk.dk-home #dk-r a.vk-wcb .grow{flex:1 1 0;min-width:0}
 body.dk.dk-home #dk-r a.vk-wcb .t{font-size:19px}
-body.dk.dk-home #dk-r a.vk-wcb .btn{display:flex;flex:1 1 100%;width:100%;box-sizing:border-box;min-height:46px;font-size:16px}
+body.dk.dk-home #dk-r{position:sticky;top:var(--dkt,88px)}
+body.dk.dk-home #dk-r a.vk-wcb .btn{background:rgba(255,255,255,.7);box-shadow:0 3px 0 rgba(20,90,55,.22);color:#0d4a2c;display:flex;flex:1 1 100%;width:100%;box-sizing:border-box;min-height:46px;font-size:16px}
 body.dk.dk-home #dk-r .nt-mast{font-size:30px}
 body.dk.dk-home #dk-r .nt-body{flex-direction:column;gap:12px}
 body.dk.dk-home #dk-r .nt-img{width:100%;max-width:none;aspect-ratio:16/9}
@@ -115,6 +116,8 @@ body.dk.dk-hp #app .vk-hdD .vk-hdt,body.dk.dk-hp #app .dk-hide{display:none!impo
     if (document.body.classList.contains('dk-hp')) [...app.children].forEach(x => { if (x.matches('.search,#res') || (x.matches('.sec-title') && /поиск по названию/i.test(x.textContent))) x.classList.add('dk-hide') });
     if (!two) { if (r) { r = null; try { if (typeof route === 'function') route() } catch (e) { } } return }
     if (!r) { r = document.createElement('div'); r.id = 'dk-r'; app.prepend(r) } else if (app.firstElementChild !== r) app.prepend(r);
+    /* колонка короче страницы: едет вместе с прокруткой и останавливается, когда виден её низ */
+    if (!r._ro) { const r0 = r, fit = () => { if (!r0.isConnected) return removeEventListener('resize', fit); r0.style.setProperty('--dkt', Math.min(88, innerHeight - r0.offsetHeight - 24) + 'px') }; r._ro = new ResizeObserver(fit); r._ro.observe(r); addEventListener('resize', fit) }
     RIGHT.forEach((sel, i) => {
       const el = [...app.children].find(x => x !== r && x.matches(sel)); if (!el) return;
       el.dataset.dk = i; const after = [...r.children].find(x => +x.dataset.dk > i); r.insertBefore(el, after || null);
@@ -133,7 +136,7 @@ body.dk.dk-hp #app .vk-hdD .vk-hdt,body.dk.dk-hp #app .dk-hide{display:none!impo
       const k = cur(h); side.querySelectorAll('.dk-nav a').forEach(a => { const o = a.dataset.k === k; a.classList.toggle('on', o); if (o) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
       const lb = $('.vk-nav .vk-nfl'), bd = $('.vk-nav .vk-nbd'), due = bd && !bd.hidden ? parseInt(bd.textContent, 10) || 0 : 0;
       $('.dk-go b', side).textContent = (lb && lb.textContent.trim()) || 'Продолжить';
-      $('.dk-go small', side).textContent = due ? `${ru(due, 'Остался', 'Осталось', 'Осталось')} ${due} ${ru(due, 'шаг', 'шага', 'шагов')} на сегодня` : 'Урок или карточки слов';
+      const rs = ($('.vk-nav .vk-nf') || { dataset: {} }).dataset.rs; $('.dk-go small', side).textContent = rs ? rs : due ? `${ru(due, 'Остался', 'Осталось', 'Осталось')} ${due} ${ru(due, 'шаг', 'шага', 'шагов')} на сегодня` : 'Урок или карточки слов';
       let prem = true, wl = 0; try { const s = window.PRO && window.PRO.sub; if (s) { prem = s.until > Date.now(); wl = !prem && s.welcome > Date.now() ? s.welcome : 0 } } catch (e) { }
       $('.dk-pro', side).hidden = prem;
       const pc = $('.dk-pro', side); pc.classList.toggle('wel', !!wl); $('.dk-wc', side).hidden = !wl; $('.dk-pr img', side).src = wl ? 'img/pip_fire.webp' : 'img/pip_normal.webp';
