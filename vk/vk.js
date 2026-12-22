@@ -1253,10 +1253,10 @@ const VK = (() => {
     ${videoHtml(L, st, !at && st)}
     <div class="row wrap" style="gap:8px;margin:10px 0 14px"><button class="btn small" id="vkw"></button>${j ? L.tags.map(t => `<a class="chip blue" href="#vk-g-${t}">${esc(IX.tags[t] ? IX.tags[t][1] : t)}</a>`).join('') : ''}${grMore(L)}</div><div id="vktl"></div>
     </div><div class="vk-tcol">${j ? `<div class="tabs vk-tabs" id="vkt" role="tablist">${[['notes', 'Конспект'], ['words', 'Слова'], ['games', 'Игры'], ['test', 'Тест'], ['exam', 'Экзамен']].map(([k, t]) => `<button type="button" role="tab" aria-selected="${TAB === k}" data-t="${k}" class="${TAB === k ? 'on' : ''}">${t}${k === 'games' && errN ? ` <span class="vk-dot">${errN}</span>` : ''}</button>`).join('')}</div><div id="vkc"></div><div id="vkask"></div>`
-        : `<div class="empty"><img src="img/pip_normal.webp" alt=""><p>Конспект и упражнения к этому уроку Пип ещё готовит: расшифровка видео в работе. Пока можно посмотреть урок.</p></div>`}
+        : `<div class="empty"><img src="img/pip_normal.webp" alt=""><p>Конспект и упражнения к этому уроку Пип ещё готовит. Пока посмотри видео.</p></div>`}
     ${next ? `<a class="item" href="#vk-${next.key}" style="margin-top:18px"><span class="vk-num${next.no > 99 ? ' l' : ''}" style="background:${LVBG[next.lv]}"><small>урок</small>${next.no}</span><div class="grow"><div class="t">${esc(next.title)}</div><div class="s">Следующий урок</div></div><div class="r">${IC.chev}</div></a>` : ''}</div></div>`;
     wBtn($('#vkw'), key); $('#vkw').onclick = () => { if (watched(key)) save('vw' + key, { done: 0, s: 0, t: 0 }); else save('vw' + key, { done: 1, s: 0, t: 0 }); wBtn($('#vkw'), key) };
-    ytListen(); vpInit(L, j); if (j) plBar();
+    ytListen(); vpInit(L, j); plBar();
     if (!j) { scrollTo(0, 0); return }
     const draw = () => { $$('#vkt button').forEach(b => { b.classList.toggle('on', b.dataset.t === TAB); b.setAttribute('aria-selected', b.dataset.t === TAB) }); const c = $('#vkc'); c.innerHTML = ''; ({ notes: tabNotes, words: tabWords, games: tabGames, test: tabTest, exam: tabExam })[TAB](c, L, j); mkAfter(c) };
     $('#vkt').onclick = e => { const b = e.target.closest('button'); if (!b) return; TAB = b.dataset.t; draw() };
@@ -1674,7 +1674,7 @@ const VK = (() => {
   const PLK = () => 'vkpl:' + nkey(NICK), PL_T = 2;
   const plGet = () => { if (!NICK) return null; try { const o = JSON.parse(LS.get(PLK()) || 'null'); return o && o.d === today() && o.L && o.L.length ? o : null } catch (e) { return null } };
   const plSet = o => LS.set(PLK(), JSON.stringify(o));
-  const plSig = () => (LS.get('vkgoal:' + nkey(NICK)) || '') + '|' + myLv() + '|' + GOAL;
+  const plSig = () => (LS.get('vkgoal:' + nkey(NICK)) || '') + '|' + myLv() + '|' + GOAL + '|2';
   const plCur = o => o ? o.L.find(x => !x.ok) : null;
   const plTs = (re, from) => Object.entries(P).some(([id, v]) => re.test(id) && v && (v.ts || 0) >= from);
   const oldErr = () => openErr('').filter(([id, v]) => dayOfTs(v.ts || 0) < today() && BYKEY[id.slice(0, id.indexOf('.'))]);   /* сегодняшние ошибки спросим завтра */
@@ -1685,7 +1685,7 @@ const VK = (() => {
     PLPK = k; return PLP = plMake(sg).then(r => { if (r) plSet(r); return r }).catch(e => { PLP = null; throw e });
   }
   function plLesson() {
-    const lk = BYKEY[lastKey() || ''], open = L => L && L.has && !passed(L.key); if (open(lk)) return lk;
+    const lk = BYKEY[lastKey() || ''], open = L => L && (L.has ? !passed(L.key) : !watched(L.key)); if (open(lk)) return lk;   /* 22.12: урок без конспекта (C1, часть B2) тоже в плане: шаг = посмотреть видео */
     if (lk) { const q = seqOf(lk), i = q.indexOf(lk), n = q.slice(i + 1).find(open) || q.find(open); if (n) return n }
     const lv = lk ? homeLv(lk) : myLv() === 'A0' ? 'A00' : myLv(); if (!lv) return null;
     const O = ['A00', 'A0', 'A1', 'A2', 'B1', 'B2', 'C1']; for (const l of O.slice(O.indexOf(lv))) { const n = lessonsOf(l).find(open); if (n) return n } return null;
@@ -1709,8 +1709,8 @@ const VK = (() => {
     if (due + nw) { min += (due * 8 + nw * 35) / 60; L.push({ k: 'w', h: '#vk-w-day', t: due ? 'Слова' : 'Новые слова', s: due ? [`${due} повторить`, nw ? `${nw} ${ru(nw, 'новое', 'новых', 'новых')}` : ''].filter(Boolean).join(', ') : `${plWords(nw)} уровня ${lv}`, im: 'ui_review', lv, nw, sd: sdGet().length }) }
     const nt = Math.min(3, dueTopics().filter(([k]) => BYKEY[k]).length), ne = Math.min(10 - nt * 2, oldErr().length);
     if (nt + ne) { min += (nt * 2 + ne) / 3; L.push({ k: 'm', h: '#vk-mix', t: 'Вспомнить пройденное', s: [nt ? `${nt} ${ru(nt, 'тема', 'темы', 'тем')}` : '', ne ? `${ne} ${ru(ne, 'ошибка', 'ошибки', 'ошибок')}` : ''].filter(Boolean).join(', '), im: 'ic_puzzle' }) }
-    const rec = plTs(/^v[pqwt][A-Z]/, now - 14 * day), lsn = !exG || (lk && rec) ? plLesson() : null;
-    if (lsn) { min += Math.min(12, lsn.dur / 60 / 3); L.push({ k: 'l', h: '#vk-' + lsn.key, t: 'Урок ' + kLabel(lsn.key), s: lsn.title, im: 'ic_pipbook', ids: [], ok: plTs(/^v[qw][A-Z]/, t0) ? now : 0 }) }
+    const rec = plTs(/^v[pqwt][A-Z]/, now - 14 * day), lsn = !exG || (lk && rec) || !plExam(exG) ? plLesson() : null;
+    if (lsn) { min += lsn.has ? Math.min(12, lsn.dur / 60 / 3) : lsn.dur / 60; L.push({ k: 'l', h: '#vk-' + lsn.key, t: 'Урок ' + kLabel(lsn.key), s: lsn.has ? lsn.title : `Видео, ${Math.round(lsn.dur / 60)} мин`, im: 'ic_pipbook', ids: [], ok: plTs(/^v[qw][A-Z]/, t0) ? now : 0 }) }
     const ex = exG || mqDue().length || plTs(/^\d+$/, now - 14 * day) || !lsn ? plExam(exG) : null;
     if (ex) { min += 5; L.push({ k: 'e', ...ex, ok: plTs(/^\d+$/, t0) ? now : 0 }) }
     return L.length ? { d: today(), sg, min: Math.max(5, Math.round(min / 5) * 5), L } : null;
@@ -1740,9 +1740,9 @@ const VK = (() => {
   function plBar() {
     const top = $('#app > .top'), old = $('#app > .vk-plb'), o = plGet(), it = o && o.L.find(x => x.k === 'l'); if (old) old.remove();
     if (!top || !it || !$('.vk-lesson') || (it.ok && !(PLF && PLF.k === 'l'))) return;
-    const c = Math.min(PL_T, it.ids.length);
+    const c = Math.min(PL_T, it.ids.length), vid = !(BYKEY[(location.hash.match(/^#vk-([A-Z0-9]+_\d+)/) || [])[1]] || { has: 1 }).has;
     top.after(mkEl(it.ok ? `<div class="vk-plb ok"><img src="img/pip_happy.webp" alt=""><b>Урок на сегодня готов</b>${plNextA()}</div>`
-      : `<div class="vk-plb"><b>${c ? 'Осталась 1 тема' : 'Разбери 2 темы или сдай тест'}</b><i class="${c > 0 ? 'on' : ''}"></i><i></i></div>`));
+      : `<div class="vk-plb"><b>${vid ? 'Посмотри видео' : c ? 'Осталась 1 тема' : 'Разбери 2 темы или сдай тест'}</b><i class="${c > 0 ? 'on' : ''}"></i>${vid ? '' : '<i></i>'}</div>`));
   }
   const plWords = n => `${n} ${ru(n, 'слово', 'слова', 'слов')}`;
   async function plTom() {
