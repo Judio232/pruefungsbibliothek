@@ -1856,7 +1856,8 @@ const VK = (() => {
   }
   { const s = document.createElement('script'); s.src = 'vk/news.js?v=1222-lv2'; document.head.append(s) }
   /* 12.12: раскладка для ПК (меню слева, поиск сверху, главная в две колонки) */
-  { const s = document.createElement('script'); s.src = 'vk/desk.js?v=1222-pl1'; s.async = false; document.head.append(s) }
+  { const s = document.createElement('script'); s.src = 'vk/desk.js?v=1222-fx1'; s.async = false; document.head.append(s) }
+  { const s = document.createElement('script'); s.src = 'vk/fx.js?v=1222-fx1'; s.async = false; document.head.append(s) }   /* 22.12: микроанимации */
   const exDirty = () => /^#e-/.test(location.hash) && !!document.querySelector('#app .po.sel') && !(document.querySelector('#result') && document.querySelector('#result').children.length);
   addEventListener('beforeunload', e => { if (exDirty()) { e.preventDefault(); e.returnValue = '' } });
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || !exDirty() || a.getAttribute('href') === location.hash) return;
@@ -2308,12 +2309,18 @@ const VK = (() => {
   const navGo = () => { const c = plCur(plGet()); return c ? c.h : navLL() || wcHref() };
   const navGames = () => { const el = [...document.querySelectorAll('#app .vk-sec')].find(x => /^\s*игры\s*$/i.test((x.querySelector('h2') || x).textContent)); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) };
   const navExam = () => { const el = $('#app .vk-sec'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) };
+  /* 22.12: кольцо вокруг кнопки с Пипом: сколько шагов плана, столько частей, зелёная = сделано */
+  function navRing(po) {
+    const b = $('.vk-nfb', NAV), k = po ? po.L.map(x => x.ok ? 1 : 0).join('') : ''; if (b.dataset.k === k) return; b.dataset.k = k; const o = $('.vk-nrg', b); if (o) o.remove();
+    const n = k.length, L = n ? 100 / n : 0, g = n > 1 ? 5.5 : 0;
+    b.insertAdjacentHTML('afterbegin', `<svg class="vk-nrg" viewBox="0 0 76 76" aria-hidden="true"><circle class="bk" cx="38" cy="38" r="37"/><circle cx="38" cy="40" r="27" fill="#d4a72c"/><circle cx="38" cy="36" r="27" fill="#f5d35c"/>${[...k].map((v, i) => `<circle class="sg${v === '1' ? ' on' : ''}" cx="38" cy="38" r="34" pathLength="100" stroke-dasharray="${(L - g).toFixed(2)} 100" stroke-dashoffset="${(-(i * L + g / 2)).toFixed(2)}" transform="rotate(-90 38 38)"/>`).join('')}</svg>`);
+  }
   function navDraw() {
     if (!NAV) {
       NAV = document.createElement('nav'); NAV.className = 'vk-nav'; NAV.setAttribute('aria-label', 'Разделы');
       NAV.innerHTML = `<a class="vk-nt" data-t="home" href="#"><span class="vk-ni"><img src="img/ui_home.webp" alt=""><span class="vk-nfi" hidden><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1.5c1 3.6 3.6 5.4 5.6 8.2 1.9 2.6 3.4 5.3 3.4 8.6 0 5-4 8.7-9 8.7s-9-3.7-9-8.7c0-3.4 1.6-6 3.3-7.9.3 1.9 1.2 3.2 2.5 3.8C8.6 9.3 10 5.2 12 1.5z"/></svg><b></b></span></span>Главная</a>`
         + `<a class="vk-nt" data-t="games" href="#"><span class="vk-ni"><img src="img/ui_games.webp" alt=""></span>Игры</a>`
-        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить по плану на сегодня"><span class="vk-nfb"><img src="img/pip_nav.webp?v=1203h" alt=""><b class="vk-nbd" hidden></b></span><span class="vk-nfl">Учить</span></a>`
+        + `<a class="vk-nf" data-t="go" href="#" aria-label="Учить по плану на сегодня"><span class="vk-nfb"><img src="img/pip_nav.webp?v=1203h" alt=""><b class="vk-nbd" hidden></b></span><span class="vk-nfl">Начать</span></a>`
         + `<a class="vk-nt" data-t="vk" href="#vk"><span class="vk-ni"><img src="img/ic_pipbook.webp" alt=""></span>Курс</a>`
         + `<a class="vk-nt" data-t="news" href="#vk-news"><span class="vk-ni"><img src="img/ui_news.webp" alt=""></span>Новости</a>`;
       document.body.appendChild(NAV);
@@ -2327,7 +2334,8 @@ const VK = (() => {
     const t = h === '' ? 'home' : /^gc?-[a-z]/.test(h) || h === 'vk-games' ? 'games' : h === 'vk' ? 'vk' : /^vk-news/.test(h) ? 'news' : h === 'vk-w' || h === 'dict' ? 'go' : '';
     $$('[data-t]', NAV).forEach(a => { const on = a.dataset.t === t; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') });
     const g = goalGet(), st = g.last >= today() - 1 ? g.st || 0 : 0, fi = $('.vk-nfi', NAV); fi.hidden = !st; $('b', fi).textContent = st;
-    const po = plGet(), pn = po ? po.L.filter(x => !x.ok).length : 0; NAV_DUE = pn; $('.vk-nfl', NAV).textContent = !pn && (navLL() || wcBegun()) ? 'Продолжить' : 'Учить';
+    const po = plGet(), pn = po ? po.L.filter(x => !x.ok).length : 0; NAV_DUE = pn; const nd = po ? po.L.length - pn : 0, w = po ? (nd ? 'Продолжить' : 'Начать') : navLL() || wcBegun() ? 'Продолжить' : 'Начать'; $('.vk-nfl', NAV).textContent = w;
+    $('.vk-nf', NAV).setAttribute('aria-label', po && pn ? `${w} занятие, сделано ${nd} из ${po.L.length}` : w + ' занятие'); navRing(po);
     const bd = $('.vk-nbd', NAV); bd.hidden = !NAV_DUE; bd.textContent = NAV_DUE > 99 ? '99+' : NAV_DUE;
     if (!po && Date.now() - NAV_DT > 20000) { NAV_DT = Date.now(); plEnsure().then(o => { if (o) navDraw() }).catch(() => { }) }
   }
@@ -3367,7 +3375,7 @@ body.vk-hasnav .vk-ret,body.vk-hasnav .vk-toast{bottom:calc(96px + env(safe-area
 .vk-hcard .vk-psay>img{width:72px;height:72px;margin:-4px 0 -2px -4px}
 .vk-hcard .vk-bub{margin:0;padding:0;background:none;box-shadow:none;border-radius:0}.vk-hcard .vk-bub::before{display:none}
 #app .vk-hcard .vk-cnt{margin-top:12px;padding:14px 0 0;border-radius:0;background:none;box-shadow:none;border-top:2px solid #f1eee6}
-.vk-nav a.vk-nt{font-size:0;gap:0;padding:8px 0 4px}.vk-nav .vk-nfl{display:none}
+.vk-nav a.vk-nt{font-size:0;gap:0;padding:8px 0 4px}
 .vk-nav a.vk-nt .vk-ni>img{transition:transform .2s cubic-bezier(.34,1.56,.64,1),width .2s,height .2s}#app~.vk-nav a.vk-nt.on .vk-ni>img,.vk-nav a.vk-nt.on .vk-ni>img{width:40px;height:40px;transform:translateY(-4px);filter:drop-shadow(0 4px 4px rgba(0,0,0,.16));opacity:1}
 .vk-i7 .sgs{display:flex;align-items:center;gap:5px;margin-top:14px}
 .vk-i7 .sg{flex:1 1 0;min-width:6px;height:24px;display:flex;align-items:center;-webkit-tap-highlight-color:transparent}
@@ -3687,6 +3695,30 @@ a.btn.go,.btn.small.go,.btn.go.vk-intgo{background:var(--gold);color:var(--on-go
 #app .vk-tile,#app .vk-gopts .opt,#app .vk-mco .opt,#app .vk-h,#app .vk-ex b,#app .vk-tbl td,#app .vk-gap,#app .vk-ru,#app .vk-tqb,#app .vk-tqp,#app .vk-rs,#app .vb-r .f,#app .vk-gcn,#app .vk-gbad b,#app .vk-hard span{overflow-wrap:anywhere}
 #app .vk-tbl{max-width:100%}
 @media(max-width:360px){.vp-nx img{width:72px}.vp-nx .grow{min-width:0}.vp-nxgo{min-width:0}}
+/* 22.12: единый вид. Белая карточка = без рамки, снизу кромка 3px, радиус 20. Цветная подложка = без рамки и кромки.
+   Заголовок раздела обычными буквами, счётчик на плитке светлый */
+#app .vk-sec{margin:36px 2px 14px}#app .vk-sec h2{text-transform:none;font-size:24px;font-weight:850;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}#app .vk-sec p{margin-top:4px;font-size:15px;line-height:1.4;text-wrap:pretty}
+#app .sec-title{margin:30px 2px 12px;font-size:19px;font-weight:850;letter-spacing:-.01em;line-height:1.2;text-transform:none;color:var(--text)}
+#app .card,#app .item,#app .start,#app .hero,#app .vk-sum,#app .vk-isl,#app .vk-cnt,#app .vk-p2x,#app .vk-p2s,#app .vk-p2c,#app .vk-p2a>div,#app .vk-prgb,#app .stats>div{border-radius:20px}
+#app .card,#app .start,#app .hero,#app .vk-sum,#app .vk-p2x,#app .vk-p2s,#app .vk-p2c,#app .vk-p2a>div,#app .vk-prgb,#app .stats>div,#app .vk-plb{box-shadow:0 3px 0 var(--line)}
+/* кнопка занятия в нижнем меню: слово под ней и кольцо шагов вместо чёрной цифры */
+.vk-nav .vk-nbd{display:none}.vk-nav a.vk-nf{min-width:84px;gap:9px;padding:2px 0 0}
+.vk-nav .vk-nfb,.vk-nav .vk-nf:active .vk-nfb{background:none;box-shadow:none;isolation:isolate}
+.vk-nrg{position:absolute;left:-11px;top:-9px;z-index:-1;width:76px;height:76px;pointer-events:none}.vk-nrg .bk{fill:var(--panel)}.vk-nrg .sg{fill:none;stroke:#ddd5c3;stroke-width:4;stroke-linecap:round}.vk-nrg .sg.on{stroke:var(--ok)}
+html[data-theme=dark] .vk-nrg .sg:not(.on){stroke:#5a5347}
+.vk-nav .vk-nfl{position:relative;font-size:13px;font-weight:850;line-height:1;color:var(--text)}
+html[data-theme=dark] #app div.vk-goal,html[data-theme=dark] #app p.vk-goal{background:#2b2118}
+#app .vk-gst>*{box-shadow:0 3px 0 var(--ge)}
+/* на белой карточке второстепенная кнопка и плитка с числом светло-бежевые, иначе видна только кромка */
+#app .vk-day .stats>div,#app .vk-day .vk-p2c{background:var(--panel-2);box-shadow:none}#app .vk-day .vk-p2c .dd:not(.on){background:var(--panel)}
+#app :is(.start,.vk-hcard,.card) .btn:not(.primary,.go,.danger,.fc-no,.fc-ok){background:var(--panel-2)}
+#app .vk-mode{border-radius:20px;box-shadow:0 4px 0 var(--line)}#app .vk-prgb:active,#app .vk-p2x:active{transform:translateY(3px);box-shadow:none}
+#app .vk-prgb{transition:transform .08s}
+#app div.vk-goal,#app p.vk-goal{box-shadow:none}
+#app .hero .say{padding:0;background:none;box-shadow:none;color:var(--muted)}#app .hero .say::before,#app .hero .say::after{display:none}
+#app .lvl:not(.wide) .tiny,#app .xtile .vk-cn{background:rgba(255,255,255,.62)}
+#app .lvl:not(.wide) .tiny b,#app .xtile .vk-cn b{color:#1c1b19}#app .lvl:not(.wide) .tiny span,#app .xtile .vk-cn span{color:rgba(28,27,25,.8);font-size:12px!important;letter-spacing:0;text-transform:none}
+@media(min-width:360px) and (max-width:640px){#app .vk-prg:has(>.vk-prgb){grid-template-columns:1fr 1fr}#app .vk-prgb{flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px}}
 `;
   const st = document.createElement('style'); st.id = 'vk-css'; st.textContent = css; (document.body || document.head).append(st);
   addEventListener('DOMContentLoaded', () => { if (document.body && st.parentNode !== document.body) document.body.append(st) });
@@ -3762,7 +3794,7 @@ a.btn.go,.btn.small.go,.btn.go.vk-intgo{background:var(--gold);color:var(--on-go
   const OB_LV = [['A0', 'С нуля'], ['A1', 'Начальный'], ['A2', 'Базовый'], ['B1', 'Средний'], ['B2', 'Выше среднего'], ['C1', 'Продвинутый']];
   const OB_N = [[5, 'Спокойно', '5 слов, около 3 минут'], [10, 'Обычно', '10 слов, около 5 минут'], [20, 'Интенсивно', '20 слов, около 10 минут']];
   /* обзор нижнего меню, по шагу на раздел */
-  const OB_TOUR = [['img/ui_home.webp', 'Главная', 'План на сегодня, экзамены по уровням и слова. Отсюда удобно начинать день'], ['img/ui_games.webp', 'Игры', 'Артикли, неправильные глаголы, идиомы. Короткие раунды, когда нет сил на урок'], ['img/pip_nav.webp', 'Кнопка с Пипом', 'Главная кнопка. Одно нажатие, и ты занимаешься по плану на сегодня. Число на ней показывает, сколько шагов осталось'], ['img/ic_pipbook.webp', 'Курс', 'Видеоуроки с нуля до C1 и грамматика. После каждого урока короткий тест'], ['img/ui_news.webp', 'Новости', 'Каждую неделю свежий выпуск под твой уровень. Незнакомое слово Пип переведёт и сохранит в «Мои слова»']];
+  const OB_TOUR = [['img/ui_home.webp', 'Главная', 'План на сегодня, экзамены по уровням и слова. Отсюда удобно начинать день'], ['img/ui_games.webp', 'Игры', 'Артикли, неправильные глаголы, идиомы. Короткие раунды, когда нет сил на урок'], ['img/pip_nav.webp', 'Кнопка с Пипом', 'Главная кнопка. Одно нажатие, и ты занимаешься по плану на сегодня. Кольцо вокруг неё показывает, сколько шагов уже сделано'], ['img/ic_pipbook.webp', 'Курс', 'Видеоуроки с нуля до C1 и грамматика. После каждого урока короткий тест'], ['img/ui_news.webp', 'Новости', 'Каждую неделю свежий выпуск под твой уровень. Незнакомое слово Пип переведёт и сохранит в «Мои слова»']];
   const OB_TK = ['t0', 't1', 't2', 't3', 't4'];
   const OB_ST = ['hi', 'goal', 'lv', 'n', 'th', 'acc', ...OB_TK, 'done'];
   const OB_CHK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';

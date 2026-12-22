@@ -319,10 +319,18 @@ html[data-theme=dark] [style*="background:#"]{--dvL:initial!important;--dvD: !im
       if (im.getAttribute('src') !== want) im.setAttribute('src', want);
     });
   }
+  /* 22.12: новая тема раскрывается кругом от солнца или луны */
+  function flip(b) {
+    const to = get() === 'dark' ? 'light' : 'dark', r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return set(to);
+    const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(() => set(to));
+    vt.ready.then(() => H.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] }, { duration: 460, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => { });
+  }
   function button(cls) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'dv-th ' + cls; paint(b);
-    b.addEventListener('click', () => { b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); set(get() === 'dark' ? 'light' : 'dark') });
+    b.addEventListener('click', () => { b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); flip(b) });
     return b;
   }
   function place() {
@@ -338,6 +346,7 @@ html[data-theme=dark] [style*="background:#"]{--dvL:initial!important;--dvD: !im
 .dv-th img{display:block;width:34px;height:34px}
 .dv-th:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .dv-th.go img{animation:dv-th .32s cubic-bezier(.2,.9,.3,1.2)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @keyframes dv-th{from{transform:rotate(-70deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.dv-th.go img{animation:none}}
 #dk-top .dv-th{width:48px;height:48px;border-radius:16px;margin-left:auto}
